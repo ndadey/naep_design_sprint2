@@ -44,7 +44,7 @@ Last updated December 16, 2026.
 
 **New pages**
 
-- `state-kit/`, `chatbot/`, `reporting-structure.html` and `deck/`.
+- `state-kit/`, `montana/`, `chatbot/`, `reporting-structure.html` and `deck/`.
 
 ## Known limits
 
@@ -70,4 +70,4 @@ page and checks for script errors, failed requests, sideways scroll and broken
 hub links, then page-specific checks: every Answer Card state renders, Texas
 and Maryland read as described above, the console chart labels stay inside the
 frame in every state and subject view, and the Front Door answers a set of
-questions as expected. On December 16, 2026, all 126 checks passed.
+questions as expected. On December 16, 2026, all 192 checks passed across the 17 pages.
