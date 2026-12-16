@@ -33,7 +33,9 @@ window.STATE_CONFIG = {
     banner: "A concept prototype for discussion. Not an official publication of NCES, the National Assessment Governing Board or the Montana Office of Public Instruction. Figures come from public NCES and Montana OPI sources.",
     checked: "2026-12-16",
     /* A link back to whatever sits one level above this site. Remove it if nothing does. */
-    home: { label: "All prototypes", href: "../" }
+    home: { label: "All prototypes", href: "../" },
+    /* The report suite this site is the worked example of. Remove it if the site stands alone. */
+    framework: { label: "How this suite is put together", href: "../report-suite.html" }
   },
 
   /* Geographic neighbors only. No "similar states" claims are made. */
@@ -67,6 +69,51 @@ window.STATE_CONFIG = {
     when: "early 2027",
     note: "The 2026 NAEP reading and math assessments were given in early 2026. State results are expected in early 2027.",
     src: "schedule"
+  },
+
+  /* The next release, in the words of its sources. The wording kit, the press kit and the teachers page use it.
+   * `nextRelease.when` above stays the general wording used in running sentences. Every line carries a source id.
+   * `contacts` are left blank on purpose: an agency fills them in, and a blank is shown as a blank. */
+  release: {
+    label: "2026 results",
+    assessmentYear: 2026,
+    date: "2027-02-25",
+    time: "12:01 AM ET",
+    where: "nationsreportcard.gov",
+    scope: "The release covers math and reading in grades 4 and 8, for the nation, the states and selected urban districts.",
+    src: "release2026",
+    embargo: [
+      { text: "All results are embargoed until the NCES commissioner releases the national data.", src: "stateguide2026" },
+      { text: "Before the release, NAEP State Coordinators receive selected data for review.", src: "stateguide2026" },
+      { text: "A state may release its own reports of its NAEP results at the same time as the official release or after it, not before.", src: "stateguide2026" },
+      { text: "NCES sets the embargo rules together with the Governing Board.", src: "policy2017" }
+    ],
+    frameworks: {
+      text: "The 2026 math and reading assessments were the first given under new frameworks. NCES is running a study to confirm that changes in scores reflect what students know and can do.",
+      src: "nces2026"
+    },
+    contacts: [
+      { role: "Press contact", name: "", title: "", phone: "", email: "" },
+      { role: "NAEP State Coordinator", name: "", title: "", phone: "", email: "" }
+    ]
+  },
+
+  /* How NAEP is given. General facts about NAEP, for readers who ask whether it reflects on a school or a
+   * classroom. `inSchool` describes the 2026 administration. Every line carries a source id. */
+  aboutNaep: {
+    sample: [
+      { text: "NAEP tests a sample. Within a sampled school, students are selected at random from the list of everyone enrolled in the grade.", src: "stateguide2026" },
+      { text: "Each student is assessed in one subject only.", src: "inschool2026" },
+      { text: "Only a small number of students take part, and each completes only a portion of the assessment.", src: "parents" },
+      { text: "NAEP does not provide scores for individual students or schools.", src: "parents" }
+    ],
+    inSchool: [
+      { text: "In 2026 the assessment was given between January 26 and March 20.", src: "inschool2026" },
+      { text: "It took a student about two hours, including transition time, directions and survey questions.", src: "inschool2026" },
+      { text: "NAEP representatives gave the assessment, working with a coordinator at the school.", src: "inschool2026" },
+      { text: "The principal and the grade 4 and grade 8 teachers of the assessed subjects were asked to complete a questionnaire.", src: "inschool2026" },
+      { text: "Information collected may not be disclosed or used in identifiable form for any other purpose, except as required by law.", src: "inschool2026" }
+    ]
   },
 
   /* NCES Mapping State Proficiency Standards Onto the NAEP Scales.
@@ -313,6 +360,42 @@ window.STATE_CONFIG = {
       label: "NAEP Assessment Schedule, National Assessment Governing Board",
       url: "https://www.nagb.gov/naep/assessment-schedule.html",
       what: "Which years produce state results, and when the 2026 results are expected."
+    },
+    release2026: {
+      short: "Governing Board release, Dec. 15, 2026",
+      label: "National Assessment Governing Board news release, December 15, 2026, on the release of the 2026 Nation’s Report Card",
+      url: "https://www.nagb.gov/news-and-events/news-releases/2026/the-2026-nation-s-report-card-to-be-released-on-february-25--202.html",
+      what: "The day and time the 2026 results become public, and what they cover."
+    },
+    stateguide2026: {
+      short: "2026 State Guide to NAEP Participation (NCES)",
+      label: "2026 State Guide to NAEP Participation, NCES",
+      url: "https://nces.ed.gov/nationsreportcard/subject/participating/pdfs/2026_naep_state_guide.pdf",
+      what: "How students are sampled, the embargo on results, and what a NAEP State Coordinator receives before a release."
+    },
+    inschool2026: {
+      short: "NAEP 2026 In Your School (NCES)",
+      label: "NAEP 2026 In Your School, grades 4 and 8 mathematics and reading, NCES",
+      url: "https://nces.ed.gov/nationsreportcard/subject/participating/pdfs/2026_naep_in_your_school_math_reading_naep_device.pdf",
+      what: "What taking part in NAEP 2026 asked of a sampled school, its students and its teachers."
+    },
+    parents: {
+      short: "NAEP information for parents (NCES)",
+      label: "The Nation’s Report Card, information for parents, NCES",
+      url: "https://www.nationsreportcard.gov/parents_alt.aspx",
+      what: "That NAEP gives no scores for individual students or schools."
+    },
+    nces2026: {
+      short: "NCES blog, Jan. 21, 2026",
+      label: "NCES blog post on the 2026 Nation’s Report Card, January 21, 2026",
+      url: "https://nces.ed.gov/learn/blog/whats-horizon-2026-nations-report-card",
+      what: "The new frameworks for the 2026 assessments, and NCES’s study of how 2026 scores compare with earlier years."
+    },
+    policy2017: {
+      short: "Governing Board release policy, 2017",
+      label: "National Assessment Governing Board policy statement on reporting, release and dissemination of NAEP results, March 4, 2017",
+      url: "https://www.nagb.gov/content/dam/nagb/en/documents/policies/reporting-release-dissemination-of-NAEP-results-policy-statement.pdf",
+      what: "Who sets the embargo rules for a release."
     }
   }
 };

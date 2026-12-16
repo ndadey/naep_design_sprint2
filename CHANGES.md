@@ -59,7 +59,11 @@ Last updated December 16, 2026.
 
 **New pages**
 
-- `state-kit/`, `montana/`, `maine/`, `maine/brief/`, `chatbot/`, `reporting-structure.html`, `deck/` and `four-test/`.
+- `state-kit/`, `report-suite.html`, `montana/`, `maine/`, `maine/brief/`, `chatbot/`, `reporting-structure.html`, `deck/` and `four-test/`.
+- `montana/` was rebuilt as the worked example of the state report suite. Every
+  page carries the same three sentences at the top, and each audience page is a
+  packet that may not reword a result. `report-suite.html` loads files from
+  `montana/`, so the two are updated together.
 - The kit's Overview opens with the four-test summary card for Montana, which
   links to `four-test/`. On a phone the short version shows first, with the full
   card one tap away. The kit gives the 2026 release date as February 25, 2027.
@@ -84,6 +88,9 @@ Last updated December 16, 2026.
   state reports and are marked unconfirmed.
 - Ask NAEP, by the rules: its figures were copied by hand from the NAEP Data
   Service for the demo. The page says to check before citing.
+- State report suite: one shared core for every reader is a judgment, not a
+  tested result. No reader from any of its audiences has tried the suite, and no
+  state agency, NCES or the Governing Board has reviewed it.
 - Four-test summary: the average, its margin of error and its higher or lower
   are calculated for the mock-up. NCES publishes no combined figure, and the
   margin rests on a cautious assumption in place of NCES's replicate weights.
@@ -99,10 +106,11 @@ and Maryland read as described above, the console chart labels stay inside the
 frame in every state and subject view, and the Front Door answers a set of
 questions as expected. The run also checks that each page shows its mock-up
 notice in the first screen, says it is not official, has one notice strip and not
-two, and keeps the notice in print view. On December 16, 2026, all 362 checks
-passed across the 20 pages.
+two, and keeps the notice in print view. On December 16, 2026, all 439 checks
+passed across the 25 pages.
 
 The hub's four-test strip keeps its styles inside a shadow root, which that run
 cannot read. A second check looks inside it at 320, 390 and 1280 pixels wide: the
 strip draws, carries its mock-up label, fits its column and links to
-`four-test/`. All 24 of its checks passed on the same day.
+`four-test/`. All 24 of its checks passed on the same day, and the same check passed on the
+kit's Overview and the Montana home page, which carry the summary too.

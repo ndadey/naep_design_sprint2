@@ -15,6 +15,7 @@
 <div id="site-header"></div>
 <main id="main">
 <div class="wrap">
+<div class="core" data-view="core" aria-label="The results, the same on every page"></div>
 <header class="hero">
   <p class="eyebrow" data-fill="Methods and sources"></p>
   <h1 data-fill="Where every number comes from"></h1>
@@ -29,8 +30,9 @@
     <div class="q"><h2>How does the site decide what to say?</h2></div>
     <p class="answer">By fixed rules, the same for every grade, subject and audience. No sentence on this site is written by hand around a number.</p>
     <div class="cards2">
-      <div class="mini"><h3>Higher, lower, not significantly different</h3><p>These words come only from the NAEP Data Service’s own significance tests: one test for each pair of years, one for the state against the nation, and one call listing every state at once for state-to-state comparisons, so that NCES’s adjustment for making many comparisons applies. The site never recomputes a test.</p></div>
-      <div class="mini"><h3>Words the site will not use</h3><p>Flat, unchanged, held steady and stable all assert that nothing changed. A result that is not significant only means NAEP could not detect a change, so the site says “not significantly different”, or on the public page “no measurable difference”.</p></div>
+      <div class="mini"><h3>One set of results for every reader</h3><p>Three sentences state the results. One function writes them, and they sit at the top of every page, word for word. Below them, a page made for one audience may choose which questions to take up, how deep to go and what to do next. It may not word a result its own way, show a result that the technical tables lack, or lead with a headline of its own. The technical tables show the estimates and NCES’s test behind each part of each sentence.</p></div>
+      <div class="mini"><h3>Higher, lower, not significantly different</h3><p>These words come only from the NAEP Data Service’s own significance tests: one test for each pair of years, one for the state against the nation, and one call listing every state at once for state-to-state comparisons, so that NCES’s adjustment for making many comparisons applies. The site never recomputes a test. The one exception is the four-test line, described below.</p></div>
+      <div class="mini"><h3>Words the site will not use</h3><p>Flat, unchanged, held steady and stable all assert that nothing changed. A result that is not significant only means NAEP could not detect a change, so the site says “not significantly different” on every page. The public page adds what that means: the difference is too small to be sure it is real.</p></div>
       <div class="mini"><h3>Margins of error and intervals</h3><p>A margin of error is 1.96 times the published standard error. An interval around a difference is the difference plus or minus 1.96 times the square root of the two squared standard errors added together. Intervals are for display. Where an interval and NCES’s test disagree, the site follows NCES.</p></div>
       <div class="mini"><h3>Rounding</h3><p>Scores are shown as whole numbers, as NCES publishes them. Differences are computed before rounding, so a difference can be one point away from what subtracting two rounded scores gives.</p></div>
       <div class="mini"><h3>The nation, and the trend line</h3><p>“The nation” is public schools nationwide, the group NCES uses when it compares a state. Trend lines start at the first year in which accommodations were permitted and the state took part, which is why math and reading start in different years.</p></div>
@@ -39,22 +41,25 @@
       <div class="mini"><h3>Claim verdicts</h3><p>Each claim is checked by a named rule against the same data. “Supported” needs a significant result in every grade and subject the claim covers. Questions about causes, grade level, districts and schools are marked as ones NAEP cannot answer. A claim that sets results from two different tests side by side is marked “Not comparable”.</p></div>
       <div class="mini"><h3>One scale at a time</h3><ul class="plain"><li>A score means something only on its own scale.</li><li>Results from two different tests are never set side by side. That covers one state’s test against another state’s test, a state scale score against a NAEP score, and a state percent proficient against a NAEP percent Proficient.</li><li>Change is compared by its direction within each test, never by levels.</li><li>NAEP is the common yardstick across states. The NCES mapping study is the bridge this site uses between a state’s standard and the NAEP scale: it places a standard on that scale and does not convert scores.</li></ul></div>
       <div class="mini"><h3>When the state test changes</h3><p>A change of test, scale or cut score is a break. No line and no sentence crosses it. The site carries one current state test. An earlier test appears only as closed history behind a marked break, and none of its results are shown.</p></div>
+      <div class="mini"><h3>The four-test line</h3><p>The four-test line, which opens the overview and sits one step below the three sentences on every other page, averages four published percentages: the share of students at or above NAEP Proficient in math and in reading, in grade 4 and in grade 8. It always comes with the average share below NAEP Basic and with the four tests behind it, and it is never set beside a state test result. NCES publishes no combined figure. The average, its margin of error and its “higher” or “lower” are calculations made for this mock-up, and the line says so.</p></div>
+      <div class="mini"><h3>How the four-test line earns its words</h3><p>Its margin of error is 1.96 times a standard error worked out two ways, with reading and math in a grade treated as unrelated and then as fully linked, taking the wider. The two grades are separate samples and are treated as unrelated both times. The margin of a difference between two averages is worked out as if the two came from separate samples, which is slightly cautious when a state is set against the nation, since the state is part of the nation’s sample. The average is called higher or lower only when the difference clears a margin worked out that way and no single test is significantly different the other way by NCES’s own test. When single tests point both ways, or the average clears its margin while a single test points the other way, it is called mixed. Otherwise the line says there is no measurable difference. The four percentages behind the average are NCES’s published values.</p></div>
     </div>
   </section>
   <section class="view" id="missing" data-view="missing" data-nav="What is missing" data-q="What does this site not have?"></section>
   <section class="view" id="update" data-nav="Updating">
     <div class="q"><h2>How is the site updated?</h2></div>
-    <p class="answer">Two files hold everything that changes: one for NAEP data and one for facts about the state. The pages and the code hold no numbers and no state names.</p>
+    <p class="answer">Three files hold everything that changes: two for NAEP data and one for facts about the state. The pages and the code hold no numbers and no state names.</p>
     <div class="cards2">
       <div class="mini"><h3>When new NAEP results are released</h3><ul class="plain">
         <li>Run the data pull for the state and replace <span class="mono">data/naep-data.js</span>.</li>
+        <li>Rebuild <span class="mono">data/four-test-extra.js</span> from the same release. It holds the extra NAEP Data Service results behind the four-test line: the nation’s series for all schools, and NCES’s tests for the share below NAEP Basic and for the state’s change against the nation’s change. For this mock-up those results were read from the service by hand and cross-checked against the main data file. The file records the date.</li>
         <li>Open this page and read the check against NCES’s published snapshot reports. Update the reference values in the state file to the new reports first.</li>
         <li>Read every page once. The sentences rewrite themselves, so check that each still reads sensibly.</li>
       </ul></div>
       <div class="mini"><h3>When something changes in the state</h3><ul class="plain">
         <li>Edit <span class="mono">data/state-config.js</span>: state test results, NCES mapping values, laws and programs, claims to check, sources.</li>
         <li>Give every new fact a source, or mark it assumed. Assumed facts are labelled on the page.</li>
-        <li>For another state, replace both files. Nothing else changes.</li>
+        <li>For another state, replace both files and <span class="mono">data/four-test-extra.js</span>. Without its own copy of that file the four-test line is not drawn. Nothing else changes.</li>
       </ul></div>
     </div>
   </section>
@@ -64,8 +69,11 @@
 <noscript><p class="wrap">This site is a mock-up: a concept prototype for discussion, not an official publication. It draws every number from its data files with JavaScript, so that no figure is typed by hand. Please turn JavaScript on to read it.</p></noscript>
 <script src="data/naep-data.js"></script>
 <script src="data/state-config.js"></script>
+<script src="data/four-test-extra.js"></script>
+<script src="assets/four-test.js"></script>
 <script src="assets/site.js"></script>
 <script src="assets/views.js"></script>
 <script src="assets/views2.js"></script>
+<script src="assets/views3.js"></script>
 </body>
 </html>

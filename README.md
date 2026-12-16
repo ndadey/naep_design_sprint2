@@ -18,7 +18,8 @@ They are static pages: no build step, no server.
 | `answer-card.html` | Synthesized answer card for grade 8 mathematics, 2024, all states and DC |
 | `state-console.html` | State Leader Console (fictional states, real national public anchors) |
 | `state-kit/` | State NAEP Microsite Kit, worked through for Montana (`index.html`, `naep-data.js`, `state-config.js`) |
-| `montana/` | Montana on NAEP: a worked single-state site with a page per audience (eight pages, `assets/`, `data/`) |
+| `report-suite.html` | The state report suite: one shared core of results, three layers of depth and a packet for each audience. It draws its example from the files in `montana/`, so the two are updated together |
+| `montana/` | Montana on NAEP: the worked example of the suite (twelve pages, `assets/`, `data/`) |
 | `maine/` | Maine state test and NAEP trends, 2015 to 2025: a worked example of comparing change within each test |
 | `maine/brief/` | Maine test trends: a one-page brief for legislators, built from the Maine page |
 | `chatbot/` | Ask NAEP, by the rules: a rule-based chatbot with no language model |

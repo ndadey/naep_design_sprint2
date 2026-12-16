@@ -572,16 +572,28 @@
 
   /* ================================================================== LAYOUT */
 
+  /* Two kinds of page. "shared" pages hold the results every reader gets: the plain words, the technical
+     tables behind them, the wording to reuse and the methods. "packet" pages repackage those same results
+     for one audience. A packet changes what follows the results, never the results, so it has no headline
+     of its own. The shared pages sit in the header, which stays on screen. The packets sit in a row under it. */
   NX.PAGES = [
-    { id: "index", href: "index.html", label: "Overview" },
-    { id: "state-leaders", href: "state-leaders.html", label: "State leaders" },
-    { id: "legislators", href: "legislators.html", label: "Legislators" },
-    { id: "press", href: "press.html", label: "Press" },
-    { id: "public", href: "public.html", label: "Public" },
-    { id: "districts", href: "districts.html", label: "Districts" },
-    { id: "researchers", href: "researchers.html", label: "Researchers" },
-    { id: "methods", href: "methods.html", label: "Methods" }
+    { id: "index", href: "index.html", label: "Results", kind: "shared" },
+    { id: "technical", href: "technical.html", label: "Technical tables", kind: "shared" },
+    { id: "comms", href: "comms.html", label: "Wording kit", kind: "shared" },
+    { id: "methods", href: "methods.html", label: "Methods", kind: "shared" },
+    { id: "state-leaders", href: "state-leaders.html", label: "State leaders", kind: "packet" },
+    { id: "legislators", href: "legislators.html", label: "Legislators", kind: "packet" },
+    { id: "press", href: "press.html", label: "Press", kind: "packet" },
+    { id: "press-kit", href: "press-kit.html", label: "Press kit", kind: "packet" },
+    { id: "public", href: "public.html", label: "Public", kind: "packet" },
+    { id: "districts", href: "districts.html", label: "Districts", kind: "packet" },
+    { id: "teachers", href: "teachers.html", label: "Teachers", kind: "packet" },
+    { id: "researchers", href: "researchers.html", label: "Researchers", kind: "packet" }
   ];
+  function pagesOf(kind) { return NX.PAGES.filter(function (p) { return p.kind === kind; }); }
+  function navLinks(kind, page) {
+    return pagesOf(kind).map(function (p) { return '<a href="' + p.href + '"' + (p.id === page ? ' aria-current="page"' : "") + ">" + p.label + "</a>"; }).join("");
+  }
 
   function chrome() {
     var page = document.body.getAttribute("data-page") || "index";
@@ -597,17 +609,31 @@
         '<span class="full">' + esc(C.site.banner) + "</span>" + (short ? '<span class="short">' + esc(short) + "</span>" : "") + "</p>" +
         (home && home.href ? '<a class="uplink" href="' + esc(home.href) + '">← ' + esc(home.label || "Up") + "</a>" : "") + "</div></div>";
       var bar = document.createElement("div"); bar.className = "site-head";
-      bar.innerHTML = '<div class="wrap"><a class="brand" href="index.html"><span>' + esc(C.site.title) + "</span> " + mk + " <small>" + esc(latest(CELLS[0])) + ' results</small></a><nav class="site-nav" aria-label="Pages">' +
-        NX.PAGES.map(function (p) { return '<a href="' + p.href + '"' + (p.id === page ? ' aria-current="page"' : "") + ">" + p.label + "</a>"; }).join("") + "</nav></div>";
+      bar.innerHTML = '<div class="wrap"><a class="brand" href="index.html"><span>' + esc(C.site.title) + "</span> " + mk + " <small>" + esc(latest(CELLS[0])) + ' results</small></a><nav class="site-nav" aria-label="The results">' +
+        navLinks("shared", page) + "</nav></div>";
       head.parentNode.insertBefore(bar, head.nextSibling);
+      /* The packets: the same results, repackaged by audience. This row scrolls away with the page, so the
+         header that stays on screen keeps its height. */
+      var row = document.createElement("div"); row.className = "packet-row";
+      row.innerHTML = '<div class="wrap"><span class="lab"><span class="long">The same results, packed for</span><span class="short">Packed for</span></span><nav class="packet-nav" aria-label="Packets by audience">' +
+        navLinks("packet", page) + "</nav></div>";
+      bar.parentNode.insertBefore(row, bar.nextSibling);
+      /* On a narrow screen both rows scroll sideways. Bring the current page's link into view. */
+      [bar, row].forEach(function (holder) {
+        var nav = holder.querySelector("nav"), cur = nav && nav.querySelector('[aria-current="page"]');
+        if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = Math.max(0, cur.offsetLeft - nav.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2);
+      });
     }
     var foot = document.getElementById("site-footer");
     if (foot) {
       foot.className = "site-foot";
       foot.innerHTML = '<div class="wrap"><div class="cols"><div><h2>About these numbers</h2><p>NAEP scores, standard errors and significance tests were pulled from the NAEP Data Service on ' + day(D.pulled) +
         " (service version " + esc(D.api.serviceVersion) + ", " + D.api.calls + " calls, " + D.api.failed + " failed). “The nation” means public schools nationwide, the group NCES uses for state comparisons. Facts about " + esc(S.name) + "’s own tests and laws were checked against their sources on " + day(C.site.checked) +
-        '. <a href="methods.html">Methods and sources</a>.</p><p>' + (status ? "<strong>" + esc(status) + ".</strong> " : "") + esc(C.site.banner) + "</p></div><div><h2>Pages</h2><ul>" +
-        NX.PAGES.map(function (p) { return '<li><a href="' + p.href + '">' + p.label + "</a></li>"; }).join("") + "</ul></div></div></div>";
+        '. <a href="methods.html">Methods and sources</a>.</p><p>' + (status ? "<strong>" + esc(status) + ".</strong> " : "") + esc(C.site.banner) + "</p>" +
+        (C.site.framework && C.site.framework.href ? '<p><a href="' + esc(C.site.framework.href) + '">' + esc(C.site.framework.label || "About this suite") + "</a></p>" : "") +
+        "</div><div><h2>The results</h2><ul>" +
+        pagesOf("shared").map(function (p) { return '<li><a href="' + p.href + '">' + p.label + "</a></li>"; }).join("") + "</ul><h2>Packed for</h2><ul>" +
+        pagesOf("packet").map(function (p) { return '<li><a href="' + p.href + '">' + p.label + "</a></li>"; }).join("") + "</ul></div></div></div>";
     }
     document.querySelectorAll("[data-fill]").forEach(function (n) { n.textContent = fill(n.getAttribute("data-fill")); });
     /* The page title is written from the template on <body>, with the status at the end. The <title> in the
@@ -675,8 +701,38 @@
   var lastW = 0, timer = null;
   window.addEventListener("resize", function () {
     clearTimeout(timer);
-    timer = setTimeout(function () { if (window.innerWidth !== lastW) { lastW = window.innerWidth; renderAll(); } }, 160);
+    timer = setTimeout(function () { if (window.innerWidth !== lastW) { lastW = window.innerWidth; renderAll(); landingLine(); } }, 160);
   });
+
+  /* Where a link to a section stops. The header stays on screen, and on a page with section tabs so do the tabs,
+     so a section has to stop below both. Otherwise its heading, the question the reader came for, is hidden. */
+  function landingLine() {
+    var head = document.querySelector(".site-head"), tabs = document.querySelector(".subnav");
+    var bars = (head ? head.offsetHeight : 0) + (tabs ? tabs.offsetHeight : 0);
+    document.documentElement.style.scrollPaddingTop = Math.max(76, bars + 8) + "px";
+  }
+  /* A link to a section of another page. The browser scrolls to the section before the views are drawn and before
+     the web fonts arrive, and each of those moves the section. So the page lines the section up again after each,
+     for a few seconds, and stops as soon as the reader moves the page. */
+  function settle() {
+    landingLine();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(landingLine);
+    var id = location.hash.slice(1); try { id = decodeURIComponent(id); } catch (err) { /* keep the text as written */ }
+    var el = id && document.getElementById(id); if (!el) return;
+    var root = document.documentElement, live = true;
+    function stop() { live = false; }
+    function go() {
+      if (!live) return;
+      landingLine();
+      var was = root.style.scrollBehavior; root.style.scrollBehavior = "auto"; el.scrollIntoView(); root.style.scrollBehavior = was;
+    }
+    ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (ev) { window.addEventListener(ev, stop, { capture: true, passive: true }); });
+    go();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { window.requestAnimationFrame(go); });
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", function () { window.requestAnimationFrame(go); });
+    window.addEventListener("load", function () { window.requestAnimationFrame(go); });
+    window.setTimeout(stop, 8000);
+  }
 
   NX.start = function () {
     /* A grade and subject can be handed to this page in the address (?cell=G8M) or by a link on another page of the site. */
@@ -684,7 +740,7 @@
     else { try { var sc = window.sessionStorage.getItem("nx-cell"); if (sc && D.cells[sc]) NX.state.cell = sc; window.sessionStorage.removeItem("nx-cell"); } catch (err) { /* storage is not available: the default grade and subject is shown */ } }
     lastW = window.innerWidth;
     chrome(); renderAll(); subnav();
-    if (location.hash && location.hash.length > 1) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+    settle();
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { NX.start(); });
   else setTimeout(function () { NX.start(); }, 0);

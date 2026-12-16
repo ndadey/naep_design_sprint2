@@ -44,7 +44,7 @@
       ["Long arc", arc, "", "Who is tested. Today’s students are a different population from those tested in " + minBase + ", and NAEP does not adjust for that."],
       ["Equity", eq, lg ? "The gap is significant in " + nOf(lg.n) + " grade and subject combinations." : "", "Groups NAEP cannot report." + (allSup.length ? " Results for " + f.list(allSup) + " are not published for " + ST + " in any grade or subject, because too few were sampled." : "")]
     ];
-    var s = '<p class="answer">There are <strong>four true headlines</strong> in these results, and each one leaves something out. A fair story pairs where ' + ST + " stands with which way it is moving.</p>";
+    var s = '<p class="answer">The results at the top of this page are the ones every reader of this site gets. There are <strong>four true ways to frame them</strong> in a headline, and each one leaves something out. A fair story pairs where ' + ST + " stands with which way it is moving.</p>";
     s += '<div class="cards2">' + cards.map(function (c) {
       return '<div class="mini"><p class="frame-tag">' + c[0] + '</p><p class="headline">' + c[1] + ".</p>" + (c[2] ? "<p>" + c[2] + "</p>" : "") + '<p class="leaves"><b>What it leaves out:</b> ' + c[3] + "</p></div>";
     }).join("") + "</div>";
@@ -74,7 +74,7 @@
     s += '<div class="scroll"><table class="data"><caption>Verbs the data has earned.</caption><thead><tr><th scope="col">NCES’s test says</th><th scope="col">You can write</th><th scope="col">Do not write</th></tr></thead><tbody>' +
       '<tr><th scope="row">' + chip("H", "Higher") + "</th><td>rose, increased, was higher than</td><td>surged, soared, unless the size supports it</td></tr>" +
       '<tr><th scope="row">' + chip("L", "Lower") + "</th><td>fell, declined, was lower than</td><td>plummeted, collapsed, unless the size supports it</td></tr>" +
-      '<tr><th scope="row">' + chip("E", "No significant difference") + "</th><td>did not change significantly, was not significantly different from</td><td>flat, unchanged, held steady, stable, stagnant</td></tr></tbody></table></div>";
+      '<tr><th scope="row">' + chip("E", "Not significantly different") + "</th><td>did not change significantly, was not significantly different from</td><td>flat, unchanged, held steady, stable, stagnant</td></tr></tbody></table></div>";
     s += h.notes([
       "<b>That nothing changed.</b> A result that is not significant means NAEP could not detect a change of this size, not that there was none.",
       "<b>Why.</b> A change in scores is not evidence about any cause."
@@ -146,20 +146,20 @@
 
   /* =================================================================== PUBLIC */
 
-  var PLAIN = { H: "Higher than the nation", L: "Lower than the nation", E: "No measurable difference from the nation" };
-  var PLAINY = { H: "Higher", L: "Lower", E: "No measurable change" };
+  /* The public packet does not reword the results. It repeats the site's own sentences, which sit at the top of every page,
+     and explains their terms. So the words for a result are the same here as everywhere else. */
+  var PLAIN = { H: "Higher than the nation", L: "Lower than the nation", E: "Not significantly different from the nation" };
+  var PLAINY = { H: "Higher", L: "Lower", E: "Not significantly different" };
+  function coreP(i) { var t = document.createElement("div"); V.summary(t); var p = t.querySelectorAll("p")[i]; return p ? p.innerHTML : ""; }
+  var GLOSS = "“Not significantly different” means the difference is too small to be sure it is real.";
 
   V.tiles = function (el) {
-    var tn = T.nation(), parts = [];
-    if (tn.H.length) parts.push("scored <strong>higher than students nationwide</strong> in " + sx.allOr(tn.H));
-    if (tn.L.length) parts.push("scored <strong>lower than students nationwide</strong> in " + sx.allOr(tn.L));
-    if (tn.E.length) parts.push("showed <strong>no measurable difference</strong> in " + sx.anyOr(tn.E));
-    var s = '<p class="answer">In ' + L + ", " + ST + "’s students " + clauses(parts) + ". NAEP tests a sample of students in grades 4 and 8 in every state, so it is the one test that lets states be compared.</p>";
+    var s = '<p class="answer">' + coreP(0) + '</p><p class="because">“The nation” means public school students nationwide. NAEP tests a sample of students in grades 4 and 8 in every state, so it is the one test that lets states be compared. Because NAEP tests a sample, small differences can be due to chance. ' + GLOSS + "</p>";
     s += '<div class="cards4">' + CELLS.map(function (k) {
       var a = q.pair(k, "ST", "mn", L), b = q.pair(k, "NP", "mn", L), c = q.vsNation(k), ap = q.num(k, "ST", "ap", L);
       return '<div class="mini"><h3>' + CELL[k].label + '</h3><p class="big">' + f.r0(a[0]) + "<small>nation " + f.r0(b[0]) + "</small></p><p>" + chip(c.code, PLAIN[c.code], "wrapok") + "</p><p>" + f.pc(ap) + " scored at or above NAEP Proficient.</p></div>";
     }).join("") + "</div>";
-    s += '<p class="because">Scores are on a scale of 0 to 500. Because NAEP tests a sample, small differences can be due to chance. “No measurable difference” means the gap is too small to be sure it is real.</p>';
+    s += '<p class="because">Scores are on a scale of 0 to 500.</p>';
     s += h.notes([
       "<b>How your child is doing.</b> NAEP gives no scores for students.",
       "<b>How your school or district is doing.</b> NAEP reports " + ST + " as a whole.",
@@ -171,11 +171,10 @@
 
   V.clocks = function (el) {
     var tp = T.prior(), t9 = T.pre(), tb = T.base();
-    function pl(t) { var p = []; if (t.H.length) p.push("<strong>higher</strong> in " + sx.allOr(t.H)); if (t.L.length) p.push("<strong>lower</strong> in " + sx.allOr(t.L)); if (t.E.length) p.push("<strong>not measurably different</strong> in " + sx.anyOr(t.E)); return clauses(p); }
-    var s = '<p class="answer">It depends on which year you compare with. Against ' + PRIOR + ", " + ST + "’s scores were " + pl(tp) + ". Against " + PRE + (+PRE === 2019 ? ", before the pandemic," : ",") + " they were " + pl(t9) + ".</p>";
+    var s = '<p class="answer">It depends on which year you compare with. ' + coreP(1) + " " + coreP(2) + '</p><p class="because">' + (+PRE === 2019 ? PRE + " was the last time the test was given before the pandemic. " : "") + GLOSS + "</p>";
     function card(title, sub, fn, yrOf) {
       return '<div class="mini"><h3>' + title + "</h3><p>" + sub + '</p><table class="data"><tbody>' + CELLS.map(function (k) {
-        var c = fn(k); return '<tr><th scope="row">' + CELL[k].label + (yrOf ? " <span style=\"font-weight:400\">(since " + yrOf(k) + ")</span>" : "") + "</th><td>" + (c ? chip(c.code, PLAINY[c.code]) + (c.code === "E" ? "" : ' <span class="mono">' + dpts(c.d) + "</span>") : "–") + "</td></tr>";
+        var c = fn(k); return '<tr><th scope="row">' + CELL[k].label + (yrOf ? " <span style=\"font-weight:400\">(since " + yrOf(k) + ")</span>" : "") + "</th><td>" + (c ? chip(c.code, PLAINY[c.code], "wrapok") + (c.code === "E" ? "" : ' <span class="mono">' + dpts(c.d) + "</span>") : "–") + "</td></tr>";
       }).join("") + "</tbody></table></div>";
     }
     s += '<div class="cards3">' +
