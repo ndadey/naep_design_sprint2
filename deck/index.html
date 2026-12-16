@@ -487,6 +487,16 @@ figcaption{font-size:max(.72rem,11px);color:var(--slate);margin-top:.55rem}
 .packs .go{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .7rem}
 .packs .go .open{font-size:.98rem}
 .pv{font-family:var(--mono);font-weight:500;font-size:max(.6rem,10px);letter-spacing:.1em;text-transform:uppercase;color:var(--slate);white-space:nowrap}
+
+/* ---------- the bottom bar never sets the page's width ----------
+   One column that may shrink to the window: a bar that needs more room than a phone has can no longer push every slide wide.
+   Under 480 px the bar drops the Full screen button and tightens up, so the link back to the prototypes (shown on the live
+   site only), Previous, the count and Next sit on one row from 320 px up. Narrower than that, the bar wraps to a second row, kept to the right. */
+body{grid-template-columns:minmax(0,1fr)}
+@media (max-width:479px){
+  .bar{flex-wrap:wrap;justify-content:flex-end;height:auto;min-height:2.5rem;gap:.3rem .5rem;padding:.3rem .7rem}
+  #fs{display:none}
+}
 </style>
 </head>
 <body>
