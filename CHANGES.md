@@ -60,6 +60,8 @@ Last updated December 16, 2026.
 **New pages**
 
 - `state-kit/`, `montana/`, `maine/`, `maine/brief/`, `chatbot/`, `reporting-structure.html`, `deck/` and `four-test/`.
+- The kit's Overview opens with the four-test summary card for Montana, which
+  links to `four-test/`.
 - The hub opens with the nation's one-line four-test summary. The block sits
   between the `four-test-strip` comments in `index.html` and is written by the
   four-test build: replace the whole block, and do not edit a figure by hand.
