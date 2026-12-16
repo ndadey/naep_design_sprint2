@@ -20,7 +20,7 @@ These are concept prototypes. They are not NCES or National Assessment Governing
 | `montana/` | Montana on NAEP: a worked single-state site with a page per audience (eight pages, `assets/`, `data/`) |
 | `chatbot/` | Ask NAEP, by the rules: a rule-based chatbot with no language model |
 | `reporting-structure.html` | A recommended reporting structure for NAEP, draft for discussion |
-| `deck/` | Reporting ideas, a 7-slide deck with four examples from the 2024 results |
+| `deck/` | Reporting ideas, a 10-slide deck with examples from the 2024 results and screenshots of the mock-ups |
 
 The first five pages started as the June 2026 set in `ndadey/neap_design_sprint1`.
 The known errors in that set were corrected here in December 2026. `CHANGES.md`
