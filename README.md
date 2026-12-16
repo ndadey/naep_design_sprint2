@@ -23,7 +23,7 @@ They are static pages: no build step, no server.
 | `maine/brief/` | Maine test trends: a one-page brief for legislators, built from the Maine page |
 | `chatbot/` | Ask NAEP, by the rules: a rule-based chatbot with no language model |
 | `reporting-structure.html` | A recommended reporting structure for NAEP, draft for discussion |
-| `deck/` | Reporting ideas, a 12-slide deck with five examples from NAEP results and screenshots of the mock-ups |
+| `deck/` | Reporting ideas, a 16-slide deck with five examples from NAEP results, screenshots of the mock-ups, a proposed shift to one shared core and a draft plan for release day |
 | `four-test/` | The four-test summary: one figure across the four NAEP tests, with the rules that keep it honest, worked for Montana and the nation |
 
 The first five pages started as the June 2026 set in `ndadey/neap_design_sprint1`.
