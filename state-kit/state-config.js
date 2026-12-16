@@ -1,14 +1,15 @@
 /* State configuration for the State NAEP Microsite Kit. This is the only file a state edits by hand (or through the setup tool). */
 window.STATE_CONFIG = {
   schema: "naep-state-kit/config@1",
+  /* demo: true marks the whole site as a mock-up: a banner label and a tag that stays on screen. A state sets it to false for its own edition. */
   demo: true,
   state: { code: "MT", name: "Montana", agency: "Montana Office of Public Instruction", agencyShort: "OPI" },
   site: {
     title: "Montana and the Nation's Report Card",
-    publisher: "Prototype for the Next Gen NAEP design sprint",
+    publisher: "Mock-up for the Next Gen NAEP design sprint",
     /* Optional link back to the page that hosts this site. A state would point it at its own assessment page. */
     home: { href: "../", label: "Next Gen NAEP prototypes" },
-    banner: "Prototype. Built for the Next Gen NAEP design sprint to show what a state agency could deploy. Montana is the worked example. This is not a publication of the Montana Office of Public Instruction or of NCES."
+    banner: "Mock-up. Not an official report. Built for the Next Gen NAEP design sprint to show what a state agency could deploy. Montana is the worked example. This is not a publication of the Montana Office of Public Instruction, the National Center for Education Statistics or the National Assessment Governing Board."
   },
   nextRelease: {
     label: "2026 results",

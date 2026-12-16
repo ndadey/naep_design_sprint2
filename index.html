@@ -84,6 +84,15 @@
 </style>
 </head>
 <body>
+<!-- mockup-banner:start (site-wide caveat: same block on every page, see README) -->
+<style>
+#mockup-banner{background:#DBA02B;color:#16213A;font:500 13.5px/1.45 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+#mockup-banner .mb-in{max-width:1080px;margin:0 auto;padding:9px 24px 10px;}
+#mockup-banner b{display:inline-block;font:700 11px/1 "IBM Plex Mono",ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;background:#16213A;color:#fff;border-radius:4px;padding:5px 7px 4px;margin-right:6px;vertical-align:1px;}
+@media(max-width:560px){#mockup-banner .mb-in{padding:8px 16px 9px;}}
+</style>
+<div id="mockup-banner" role="note" aria-label="Mock-up notice"><div class="mb-in"><b>Mock-up</b> A concept prototype for discussion, not an official NCES or NAGB product.</div></div>
+<!-- mockup-banner:end -->
 <style>
 .sn{position:sticky;top:0;z-index:100;background:#16213A;border-bottom:1px solid rgba(255,255,255,.09);font-family:"Inter",system-ui,sans-serif;}
 .sn-in{max-width:1080px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
@@ -95,8 +104,8 @@
 .sn-links a.active{color:#16213A;background:#DBA02B;font-weight:600;}
 @media(max-width:560px){.sn-in{padding:9px 16px;}.sn-links a{padding:5px 9px;font-size:12.5px;}}
 </style>
-<nav class="sn" aria-label="Prototypes"><div class="sn-in">
-<a class="sn-brand" href="index.html"><span class="st">★</span>&nbsp; Next Gen NAEP · Prototypes</a>
+<nav class="sn" aria-label="Mock-ups"><div class="sn-in">
+<a class="sn-brand" href="index.html"><span class="st">★</span>&nbsp; Next Gen NAEP · <span class="st">Mock-ups</span></a>
 <div class="sn-links">
 <a href="index.html" class="active" aria-current="page">Overview</a>
 <a href="landscape.html">Landscape</a>
@@ -235,6 +244,7 @@
   <section class="changes" aria-labelledby="chg-h">
     <h2 id="chg-h">What changed since the June version</h2>
     <ul>
+      <li><b>Mock-up notices.</b> Every page now opens with a notice that it is a mock-up: a concept prototype for discussion, not an official NCES or NAGB product. Pages that name a state agency say they are not that agency&rsquo;s publication either.</li>
       <li><b>Answer Card.</b> All 51 scores, percentages and significance labels were re-checked against the NAEP Data Service. One label was wrong: Texas now reads &ldquo;significantly below U.S.&rdquo;, as NCES reports it. The rank is gone, replaced by each score&rsquo;s margin of error. The peer comparison carries a margin of error and no longer issues a verdict.</li>
       <li><b>State Console.</b> The grade 4 reading anchor is now the public-school figure, 214 and 30% (it was the all-schools figure, 215 and 31%). The chart keeps its labels inside the frame and redraws for phone screens.</li>
       <li><b>Front Door.</b> Routing weighs the place as well as the task and no longer defaults to the home page. It adds a caution when a question asks for a cause, a single school, a district outside TUDA or an untested grade, and it says so when it cannot read a question.</li>
@@ -256,7 +266,7 @@
   </main>
 
   <footer>
-    Concept prototypes for the Next Gen NAEP Design Sprint &mdash; not live NAEP products. The Answer Card uses real data: NAEP 2024 Mathematics, Grade 8 (NCES / The Nation's Report Card) and child poverty from the U.S. Census Bureau, ACS 1-Year, 2023. The State Leader Console pairs real 2024 national public anchors with illustrative state values. The State NAEP Microsite Kit and Montana on NAEP use Montana and national NAEP results through 2024, pulled from the NAEP Data Service on December 16, 2026. First built June 2026; corrected, extended and redeployed December 16, 2026. Source: <a href="https://github.com/ndadey/naep_design_sprint2">github.com/ndadey/naep_design_sprint2</a>.
+    Mock-ups: concept prototypes for the Next Gen NAEP Design Sprint, not official NCES or NAGB products. The Answer Card uses real data: NAEP 2024 Mathematics, Grade 8 (NCES / The Nation's Report Card) and child poverty from the U.S. Census Bureau, ACS 1-Year, 2023. The State Leader Console pairs real 2024 national public anchors with illustrative state values. The State NAEP Microsite Kit and Montana on NAEP use Montana and national NAEP results through 2024, pulled from the NAEP Data Service on December 16, 2026. First built June 2026; corrected, extended and redeployed December 16, 2026. Source: <a href="https://github.com/ndadey/naep_design_sprint2">github.com/ndadey/naep_design_sprint2</a>.
   </footer>
 
 </div>

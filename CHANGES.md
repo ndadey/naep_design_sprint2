@@ -4,6 +4,21 @@ Last updated December 16, 2026.
 
 ## What changed since the June 2026 set
 
+**Mock-up notices** (December 16, 2026)
+
+- Pages now open with a notice that they are mock-ups: the label "Mock-up" and
+  a sentence saying the page is a concept prototype for discussion, not an
+  official NCES or NAGB product. The hub, Front Door, Answer Card, State
+  Console and reporting structure page share one banner. The Landscape, state
+  kit, Montana site, chatbot, Maine page and deck carry their builders' versions
+  of it, and the pages that name a state agency say they are not that agency's
+  publication.
+- The Answer Card also stamps the card itself, so a picture of one card still
+  carries the notice. The shared navigation now reads "Mock-ups".
+- Montana on NAEP carries the same label and opening words, names the Montana
+  Office of Public Instruction, and repeats the label in the header that stays
+  on screen. The footers of the hub and the three June pages open with "Mock-up".
+
 **Answer Card** (`answer-card.html`)
 
 - All 51 average scores, percentages at or above NAEP Basic and NAEP Proficient,
@@ -73,4 +88,7 @@ page and checks for script errors, failed requests, sideways scroll and broken
 hub links, then page-specific checks: every Answer Card state renders, Texas
 and Maryland read as described above, the console chart labels stay inside the
 frame in every state and subject view, and the Front Door answers a set of
-questions as expected. On December 16, 2026, all 202 checks passed across the 18 pages.
+questions as expected. The run also checks that each page shows its mock-up
+notice in the first screen, says it is not official, has one notice strip and not
+two, and keeps the notice in print view. On December 16, 2026, all 328 checks
+passed across the 18 pages.

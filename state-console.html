@@ -196,9 +196,18 @@ body{margin:0;background:#EEF1F3;}
 </style>
 </head>
 <body>
+<!-- mockup-banner:start (site-wide caveat: same block on every page, see README) -->
+<style>
+#mockup-banner{background:#DBA02B;color:#16213A;font:500 13.5px/1.45 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+#mockup-banner .mb-in{max-width:1180px;margin:0 auto;padding:9px 22px 10px;}
+#mockup-banner b{display:inline-block;font:700 11px/1 "IBM Plex Mono",ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;background:#16213A;color:#fff;border-radius:4px;padding:5px 7px 4px;margin-right:6px;vertical-align:1px;}
+@media(max-width:560px){#mockup-banner .mb-in{padding:8px 16px 9px;}}
+</style>
+<div id="mockup-banner" role="note" aria-label="Mock-up notice"><div class="mb-in"><b>Mock-up</b> A concept prototype for discussion, not an official NCES or NAGB product.</div></div>
+<!-- mockup-banner:end -->
 
 <nav class="sn"><div class="sn-in">
-<a class="sn-brand" href="index.html"><span class="st">★</span>&nbsp; Next Gen NAEP · Prototypes</a>
+<a class="sn-brand" href="index.html"><span class="st">★</span>&nbsp; Next Gen NAEP · <span class="st">Mock-ups</span></a>
 <div class="sn-links">
 <a href="index.html">Overview</a>
 <a href="landscape.html">Landscape</a>
@@ -524,7 +533,7 @@ function shell(){
   +   '</nav>'
   +   (view==='rigor' ? rigorView(stateKey,sgKey) : focusView(stateKey))
   +   '<footer class="slc-foot"><div class="srcrow">'+sourceChip('naep')+sourceChip('state')+sourceChip('map')+'</div><span>Every figure is tagged by where it comes from. NAEP alone answers Decision 2; Decision 1 joins NAEP with state-reported rates and the NCES mapping study.</span></footer>'
-  +   '<p class="slc-fix">Concept prototype for the Next Gen NAEP Design Sprint, not a live NAEP product. The three states are fictional and their values are illustrative; the cut scores and the four national anchors are real and are national public figures. Corrected December 16, 2026: the grade 4 reading anchor is now the public-school figure (214 and 30%, was 215 and 31%), and the chart keeps its labels inside the frame and redraws for phone screens.</p>'
+  +   '<p class="slc-fix">Mock-up: a concept prototype for the Next Gen NAEP Design Sprint, not an official NCES or NAGB product. The three states are fictional and their values are illustrative; the cut scores and the four national anchors are real and are national public figures. Corrected December 16, 2026: the grade 4 reading anchor is now the public-school figure (214 and 30%, was 215 and 31%), and the chart keeps its labels inside the frame and redraws for phone screens.</p>'
   + '</div></div>';
 }
 

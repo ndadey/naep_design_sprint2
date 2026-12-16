@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Maine state test and NAEP trends</title>
-<meta name="claude:search" content="A one-page comparison of Maine's state assessment trends and its NAEP results for grades 4 and 8 in reading and math, 2015 to 2025. It opens with a plain-language answer, then one chart of change in standard deviation units with every change of test marked as a break, a short side-by-side table, and the sources. Light page in navy, blue and orange. Also called a cross-program trend comparison, or a state test versus NAEP trend check.">
+<meta name="claude:search" content="A mock-up of a one-page comparison of Maine's state assessment trends and its NAEP results for grades 4 and 8 in reading and math, 2015 to 2025. It opens with a plain-language answer, then one chart of change in standard deviation units with every change of test marked as a break, a short side-by-side table, and the sources. Light page in navy, blue and orange. Also called a cross-program trend comparison, or a state test versus NAEP trend check.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
@@ -44,6 +44,11 @@ a:hover { text-decoration-thickness: 2px; }
 .hero { padding: 34px 0 6px; }
 .eyebrow { font: 600 12px/1.2 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
 .hero h1 { font-size: clamp(28px, 4.4vw, 42px); max-width: 22ch; }
+/* The notice that this page is a mock-up: first thing on the page, above the title. */
+.mock { display: flex; gap: 6px 14px; align-items: baseline; margin: 22px 0 0; padding: 11px 14px; background: #FFF6E2; border: 1px solid #EBD3A0; border-left: 5px solid var(--gold); border-radius: 8px; font-size: 14.5px; line-height: 1.5; color: var(--ink); max-width: 900px; }
+.mock b { font: 700 12px/1.5 var(--body); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+@media (max-width: 560px) { .mock { flex-direction: column; } }
+.mock + .hero { padding-top: 22px; }
 .lede { font-size: 18px; color: var(--ink2); max-width: 64ch; margin-top: 14px; }
 
 .plain { display: grid; gap: 14px; grid-template-columns: repeat(3, 1fr); margin: 18px 0 6px; }
@@ -128,6 +133,8 @@ ul.src li { font-size: 13.5px; }
 <body>
 <div class="top" aria-hidden="true"></div>
 <main class="wrap">
+
+<p class="mock" role="note"><b>Mock-up</b><span>This page is a concept prototype, built to show how a state’s own test could be reported beside NAEP. It is not an official report, and NCES, the National Assessment Governing Board and the Maine Department of Education have not reviewed it. The figures were read from public sources on December 16, 2026.</span></p>
 
 <header class="hero">
   <p class="eyebrow">Maine · state test and NAEP · 2015 to 2025</p>
@@ -229,7 +236,7 @@ ul.src li { font-size: 13.5px; }
     <li><b>NAEP 2026 timing and changes:</b> NCES, <a href="https://nces.ed.gov/learn/blog/whats-horizon-2026-nations-report-card">What’s on the Horizon for the 2026 Nation’s Report Card</a>, January 2026.</li>
     <li><b>Cross-check of the 2023 averages, not drawn:</b> averaged over grades 3 to 8, the scale-score averages worked out here barely moved in reading from 2023 to 2024 (+0.2 points) and fell in math (−1.0 points). The statewide shares below expectations moved the same way, from 35.4% to 34.6% in English language arts and from 51.3% to 52.8% in math, as reported by <a href="https://themainemonitor.org/students-fail-meet-math-standards/">The Maine Monitor</a>, July 2026, from Maine DOE data.</li>
   </ul>
-  <p class="foot">Prepared for the Next Gen NAEP Reporting project as a worked example of comparing trends across assessment programs. NAEP reading is compared with Maine’s English language arts test, which covers more than reading. NAEP is given from January to March to a sample of students. The state tests are given in spring to nearly all students. Concept work for the Next Gen NAEP Design Sprint. Not a publication of NCES, the National Assessment Governing Board or the Maine Department of Education. <a href="../">All prototypes</a></p>
+  <p class="foot">Mock-up for discussion. Concept work for the Next Gen NAEP Design Sprint, shown as a worked example of comparing trends across assessment programs. It is not a publication of NCES, the National Assessment Governing Board or the Maine Department of Education. NAEP reading is compared with Maine’s English language arts test, which covers more than reading. NAEP is given from January to March to a sample of students. The state tests are given in spring to nearly all students. <a href="../">All prototypes</a></p>
 </section>
 
 </main>

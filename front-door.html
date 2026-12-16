@@ -162,6 +162,15 @@
 </style>
 </head>
 <body>
+<!-- mockup-banner:start (site-wide caveat: same block on every page, see README) -->
+<style>
+#mockup-banner{background:#DBA02B;color:#16213A;font:500 13.5px/1.45 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+#mockup-banner .mb-in{max-width:1080px;margin:0 auto;padding:9px 24px 10px;}
+#mockup-banner b{display:inline-block;font:700 11px/1 "IBM Plex Mono",ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;background:#16213A;color:#fff;border-radius:4px;padding:5px 7px 4px;margin-right:6px;vertical-align:1px;}
+@media(max-width:560px){#mockup-banner .mb-in{padding:8px 16px 9px;}}
+</style>
+<div id="mockup-banner" role="note" aria-label="Mock-up notice"><div class="mb-in"><b>Mock-up</b> A concept prototype for discussion, not an official NCES or NAGB product.</div></div>
+<!-- mockup-banner:end -->
 <style>
 .sn{position:sticky;top:0;z-index:100;background:#16213A;border-bottom:1px solid rgba(255,255,255,.09);font-family:"Inter",system-ui,sans-serif;}
 .sn-in{max-width:1080px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
@@ -174,7 +183,7 @@
 @media(max-width:560px){.sn-in{padding:9px 16px;}.sn-links a{padding:5px 9px;font-size:12.5px;}}
 </style>
 <nav class="sn"><div class="sn-in">
-<a class="sn-brand" href="index.html"><span class="st">★</span>&nbsp; Next Gen NAEP · Prototypes</a>
+<a class="sn-brand" href="index.html"><span class="st">★</span>&nbsp; Next Gen NAEP · <span class="st">Mock-ups</span></a>
 <div class="sn-links">
 <a href="index.html">Overview</a>
 <a href="landscape.html">Landscape</a>
@@ -243,7 +252,7 @@
   </section>
 
   <footer>
-    Concept prototype for the Next Gen NAEP Design Sprint &mdash; not a live NAEP product. Routing is transparent client-side keyword matching (no server, no AI call), so it runs anywhere as a single static file. It will miss phrasings it has not seen: on three sets of questions written fresh for testing, it sent 43 of 60 to the right place on first try, and when it cannot read a question it says so. A production version would use real natural-language understanding. All 25 destinations link to live NAEP, NCES and Governing Board pages, checked December 16, 2026.<br>
+    Mock-up: a concept prototype for the Next Gen NAEP Design Sprint, not an official NCES or NAGB product. Routing is transparent client-side keyword matching (no server, no AI call), so it runs anywhere as a single static file. It will miss phrasings it has not seen: on three sets of questions written fresh for testing, it sent 43 of 60 to the right place on first try, and when it cannot read a question it says so. A production version would use real natural-language understanding. All 25 destinations link to live NAEP, NCES and Governing Board pages, checked December 16, 2026.<br>
     Revised December 16, 2026: routing now weighs the place as well as the task, no longer defaults to the home page, and adds a caution for questions NAEP cannot answer (a cause, a single school, a district outside TUDA, an untested grade).<br>
     Spans <a href="https://nces.ed.gov/nationsreportcard/">nces.ed.gov/nationsreportcard</a>, <a href="https://www.nationsreportcard.gov/">nationsreportcard.gov</a> and <a href="https://www.nagb.gov/">nagb.gov</a>.
   </footer>

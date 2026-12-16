@@ -1,11 +1,12 @@
 # Next Gen NAEP · Design Sprint 2 prototypes
 
-Working concept prototypes for the Next Gen NAEP reporting design sprint.
+**Everything here is a mock-up.** These are concept prototypes made for discussion
+in the Next Gen NAEP reporting design sprint. None is an official product of NCES,
+the National Assessment Governing Board or any state agency.
+
 They are static pages: no build step, no server.
 
 **Live site:** https://ndadey.github.io/naep_design_sprint2/
-
-These are concept prototypes. They are not NCES or National Assessment Governing Board products.
 
 ## What is here
 
@@ -30,6 +31,14 @@ says what changed, what each number was checked against, and what is still unche
 ## Rules for this repo
 
 - Only working pages go on `main`. GitHub Pages serves `main` from the root.
+- Every page opens with a mock-up notice: the label "Mock-up", then a sentence
+  saying it is a concept prototype for discussion and not an official NCES or
+  NAGB product. A page that names a state agency also says it is not that
+  agency's publication. A page without the notice does not go on `main`.
+  The shared banner sits between the `mockup-banner` comments at the top of
+  `index.html`: paste it as the first thing inside `<body>` and keep
+  `id="mockup-banner"`. A page that already carries its own notice does not
+  get a second one.
 - A NAEP number is checked against the NAEP Data Service or an NCES publication
   before it is committed. A number that has not been checked is labelled as
   unchecked on the page that shows it.
