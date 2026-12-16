@@ -61,7 +61,8 @@ Last updated December 16, 2026.
 
 - `state-kit/`, `montana/`, `maine/`, `maine/brief/`, `chatbot/`, `reporting-structure.html`, `deck/` and `four-test/`.
 - The kit's Overview opens with the four-test summary card for Montana, which
-  links to `four-test/`.
+  links to `four-test/`. On a phone the short version shows first, with the full
+  card one tap away. The kit gives the 2026 release date as February 25, 2027.
 - The hub opens with the nation's one-line four-test summary. The block sits
   between the `four-test-strip` comments in `index.html` and is written by the
   four-test build: replace the whole block, and do not edit a figure by hand.

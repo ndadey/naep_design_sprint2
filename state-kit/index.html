@@ -132,6 +132,13 @@ details.built h3{margin-top:12px}
 .jl{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .jl span{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 7px;background:#fff}
 #tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;line-height:1.4;padding:7px 10px;border-radius:7px;max-width:270px;display:none;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+/* four-test summary: on a phone the short strip shows first, and this button swaps in the full card */
+naep-four-test:focus:not(:focus-visible){outline:none}
+naep-four-test:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:14px}
+.ftmore{display:block;width:100%;min-height:44px;margin:-6px 0 16px;border:1px solid var(--line-strong);background:var(--card);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;color:var(--blue-deep);text-align:center}
+.ftmore:hover{border-color:var(--blue)}
+.ftmore:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+naep-four-test[data-empty]+.ftmore{display:none}
 footer{border-top:1px solid var(--line);padding:18px 0 36px;font-size:12.5px;color:var(--slate)}
 @media (max-width:560px){.tiles{grid-template-columns:1fr}.seg{flex-wrap:wrap;max-width:100%}.seg button{flex:1 0 auto;border-bottom:1px solid var(--line-strong);margin-bottom:-1px}.chip{white-space:normal}.card{padding:18px 16px}.proc{grid-template-columns:28px 1fr;gap:0 10px}.proc .n{font-size:24px}.steps{grid-template-columns:1fr}.answer h2.q{font-size:23px}.brk{letter-spacing:.04em}.bar .wrap{gap:8px 12px}}
 [data-tip]{cursor:default}
@@ -158,7 +165,9 @@ const $ = id => document.getElementById(id);
 if(!D || !C){ $("view").innerHTML = '<div class="card"><h2>Data pack or state config not found</h2><p>This page needs <code>naep-data.js</code> and <code>state-config.js</code> beside it.</p></div>'; return; }
 const ST = C.state.name, CELLS = ["G4M","G8M","G4R","G8R"], MINUS = "−";
 const VIEWS = [["overview","Overview"],["trends","Trends"],["groups","Student groups"],["states","Among the states"],["explain","Explain the results"],["language","Suggested language"],["methods","Methods and data"],["kit","The model"]];
-const S = { view:"overview", cell:"G8M", stat:"mn", range:"2003", gvar:"SDRACE", dvar:"ECONDIS", fmt:"statements", iniStart:"2024", iniSpan:"K-3", draft:null };
+const S = { view:"overview", cell:"G8M", stat:"mn", range:"2003", gvar:"SDRACE", dvar:"ECONDIS", fmt:"statements", iniStart:"2024", iniSpan:"K-3", draft:null, ftFull:false };
+/* phone width, as in the style sheet, and the two labels of the button that swaps the four-test strip for the full card */
+const PHONE = "(max-width:560px)", FT_LABEL = { more:"Show the full four-test summary", less:"Show the short version" };
 
 /* ---------- formatting ---------- */
 const esc = s => String(s).replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
@@ -329,7 +338,7 @@ const copyBtn = txt => '<button type="button" class="btn" data-copy="' + esc(txt
 const stmt = s => '<div class="stmt"><div class="row"><div><div class="eyebrow">' + esc(s.use) + '</div><div class="t">' + esc(s.t) + '</div></div>' + copyBtn(s.t) + '</div><div class="ev">' + esc(s.ev) + '</div></div>';
 
 const V = {};
-window.__kit = {D:D, C:C, S:S, V:V, facts:facts, sentences:sentences, groupSentences:groupSentences, bullet:bullet, peerSentence:peerSentence, contract:contract, series:series, at:at, cell:cell, chart:chart, ticks:ticks, pathOf:pathOf, dot:dot, yy:yy, endLabels:endLabels, seg:seg, chip:chip, sigChip:sigChip, copyBtn:copyBtn, stmt:stmt, chgWord:chgWord,
+window.__kit = {D:D, C:C, S:S, V:V, PHONE:PHONE, FT_LABEL:FT_LABEL, facts:facts, sentences:sentences, groupSentences:groupSentences, bullet:bullet, peerSentence:peerSentence, contract:contract, series:series, at:at, cell:cell, chart:chart, ticks:ticks, pathOf:pathOf, dot:dot, yy:yy, endLabels:endLabels, seg:seg, chip:chip, sigChip:sigChip, copyBtn:copyBtn, stmt:stmt, chgWord:chgWord,
   esc:esc, isP:isP, r0:r0, r1:r1, r2:r2, sg0:sg0, sg1:sg1, sg2:sg2, pts:pts, absPts:absPts, Cap:Cap, subjOf:subjOf, cellName:cellName, graders:graders, REL:REL, RELS:RELS, STATN:STATN, GV:GV, GS:GS, glab:glab, JN:JN, ST:ST, CELLS:CELLS, VIEWS:VIEWS, MINUS:MINUS, BLUE:BLUE, GOLD:GOLD, INK:INK, SLATE:SLATE, BRICK:BRICK, $:$};
 })();
 
@@ -857,8 +866,13 @@ function answerCard(k){ /* one worded answer per grade and subject: the Answer C
 
 V.overview = function(){
   const k = S.cell, f = facts(k), nr = C.nextRelease;
-  /* the four-test summary (mock-up) opens the page: one figure, then the four tests, then one test. It draws itself, in its own shadow tree. */
-  let h = '<naep-four-test view="card"></naep-four-test>' + answerCard(k) + tiles();
+  /* the four-test summary (mock-up) opens the page: one figure, then the four tests, then one test. It draws itself, in its own shadow tree.
+     Wide screens get the full card. A phone gets the short strip first, and the button under it swaps in the full card (S.ftFull). */
+  const ftOn = (function(){ try { return !!(window.FourTestInit && window.FourTestInit()); } catch(e){ return false; } })();
+  const ftPhone = ftOn && !!window.matchMedia && window.matchMedia(K.PHONE).matches;
+  let h = '<naep-four-test id="ft4" role="region" aria-label="Four-test summary" view="' + (ftPhone && !S.ftFull ? "strip" : "card") + '"></naep-four-test>'
+    + (ftPhone ? '<button type="button" class="ftmore" data-ft aria-controls="ft4" aria-expanded="' + (S.ftFull ? "true" : "false") + '">' + (S.ftFull ? K.FT_LABEL.less : K.FT_LABEL.more) + '</button>' : "")
+    + answerCard(k) + tiles();
   h += '<div class="legend" style="margin:-6px 0 14px"><span><i style="width:18px;height:3px;background:' + BLUE + '"></i>' + ST + '</span><span><i style="width:18px;height:2px;background:' + GOLD + '"></i>Nation (public schools)</span><span>Average scores, 2003 to ' + f.L + '. Dark chips mark statistically significant changes. Select a tile to see its answer card.</span></div>';
   h += '<div class="card"><h2>Start from a question</h2><div class="qlist">'
     + '<a href="#trends">Did scores go up or down?<span>Trends since 2003, with the changes that are statistically significant</span></a>'
@@ -868,7 +882,7 @@ V.overview = function(){
     + '<a href="#explain">Does NAEP agree with our state test?<span>Change on each test since its own base year, with breaks marked</span></a>'
     + '<a href="#language">What can we say publicly?<span>Ready sentences, wording to avoid, and a draft checker</span></a>'
     + '</div></div>';
-  h += '<div class="note"><b>Next: ' + esc(nr.label) + ', ' + esc(nr.when) + '.</b> ' + esc(nr.note) + ' On release day this site updates by re-running the data pull. No NAEP figure on these pages is typed by hand.</div>';
+  h += '<div class="note"><b>Next: ' + esc(nr.label) + ', ' + esc(nr.when) + '.</b> ' + esc(nr.note) + (nr.sourceUrl ? ' Source for the date: <a href="' + esc(nr.sourceUrl) + '" target="_blank" rel="noopener">' + esc(nr.source || "source") + '</a>.' : '') + ' On release day this site updates by re-running the data pull. No NAEP figure on these pages is typed by hand.</div>';
   return h;
 };
 
@@ -879,7 +893,7 @@ function trendChart(c){
   const f = v => r0(v) + (pct ? "%" : "");
   return chart({w:760, h:330, x:[x0, 2026.8], y:[y0, y1], yt:ticks(y0, y1, 10), xt:a.map(d => d.x), xf:yy, yf:t => t + (pct ? "%" : ""), label:STATN[stat] + ", " + ST + " and the nation, by year",
     body:(sx, sy, m) => {
-      let s = '<line x1="' + sx(2026).toFixed(1) + '" x2="' + sx(2026).toFixed(1) + '" y1="' + m.mt + '" y2="' + (m.h - m.mb) + '" stroke="' + GOLD + '" stroke-dasharray="3 4" stroke-width="1.5"/><text class="ax" text-anchor="end" x="' + (sx(2026) - 6).toFixed(1) + '" y="' + (m.mt + 10) + '" style="fill:#7A4F06">2026 results: ' + esc(C.nextRelease.when) + '</text><text class="ax" text-anchor="middle" x="' + sx(2026).toFixed(1) + '" y="' + (m.h - m.mb + 18) + '">’26</text>';
+      let s = '<line x1="' + sx(2026).toFixed(1) + '" x2="' + sx(2026).toFixed(1) + '" y1="' + m.mt + '" y2="' + (m.h - m.mb) + '" stroke="' + GOLD + '" stroke-dasharray="3 4" stroke-width="1.5"/><text class="ax" text-anchor="end" x="' + (sx(2026) - 6).toFixed(1) + '" y="' + (m.mt + 10) + '" style="fill:#7A4F06">2026 results: ' + esc(C.nextRelease.whenShort || C.nextRelease.when) + '</text><text class="ax" text-anchor="middle" x="' + sx(2026).toFixed(1) + '" y="' + (m.h - m.mb + 18) + '">’26</text>';
       s += '<path d="' + pathOf(a.map(d => [sx(d.x), sy(d.y + 1.96*d.se)]).concat(a.slice().reverse().map(d => [sx(d.x), sy(d.y - 1.96*d.se)]))) + 'Z" fill="' + BLUE + '" opacity=".12"/>';
       s += '<path d="' + pathOf(b.map(d => [sx(d.x), sy(d.y)])) + '" fill="none" stroke="' + GOLD + '" stroke-width="2"/><path d="' + pathOf(a.map(d => [sx(d.x), sy(d.y)])) + '" fill="none" stroke="' + BLUE + '" stroke-width="2.5"/>';
       b.forEach(d => { s += dot(sx(d.x), sy(d.y), 3, GOLD, "#fff", d.x + " &middot; Nation (public): " + f(d.y), 1.5); });
@@ -1138,7 +1152,7 @@ function cohort(){
   rows.forEach((r, i) => { const y = i*RH + RH/2 + 14, col = r.sig ? BLUE : SLATE;
     s += `<text x="${lw - 12}" y="${y + 4}" text-anchor="end" class="mono" style="font-size:12px;fill:${INK}">${r.y} → ${r.y + 4}</text><line x1="${sx(r.a.z)}" x2="${sx(r.b.z)}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="2.5" opacity="${r.sig ? 1 : .55}"/>` + dot(sx(r.a.z), y, 5, "#fff", col, `Grade 4 in ${r.y}: ${sg2(r.a.z)} SD from the nation`, 2) + dot(sx(r.b.z), y, 5.5, col, "#fff", `Grade 8 in ${r.y + 4}: ${sg2(r.b.z)} SD from the nation`, 1.5)
       + `<text x="${w - 182}" y="${y + 4}" class="mono" style="font-size:12px;fill:${INK}">${sg2(r.d)} SD</text><text x="${w - 112}" y="${y + 4}" style="font-size:11.5px;fill:${SLATE}">${r.sig ? (r.d > 0 ? "gained ground" : "lost ground") : "within the margin"}</text>`; });
-  if(pend){ const y = rows.length*RH + RH/2 + 14; s += `<text x="${lw - 12}" y="${y + 4}" text-anchor="end" class="mono" style="font-size:12px;fill:${INK};font-weight:700">2022 → 2026</text>` + dot(sx(pend.z), y, 5, "#fff", GOLD, `Grade 4 in 2022: ${sg2(pend.z)} SD from the nation`, 2.5) + `<text x="${w - 182}" y="${y + 4}" style="font-size:12px;fill:#7A4F06;font-weight:600">Grade 8 result due ${esc(nr.when)}</text>`; }
+  if(pend){ const y = rows.length*RH + RH/2 + 14; s += `<text x="${lw - 12}" y="${y + 4}" text-anchor="end" class="mono" style="font-size:12px;fill:${INK};font-weight:700">2022 → 2026</text>` + dot(sx(pend.z), y, 5, "#fff", GOLD, `Grade 4 in 2022: ${sg2(pend.z)} SD from the nation`, 2.5) + `<text x="${w - 182}" y="${y + 4}" style="font-size:12px;fill:#7A4F06;font-weight:600">Grade 8 due ${esc(nr.whenShort || nr.when)}</text>`; }
   s += "</svg>";
   const g = rows.filter(r => r.sig && r.d > 0).length, l = rows.filter(r => r.sig && r.d < 0).length;
   return card(4, "Is a cohort gaining or losing ground between grade 4 and grade 8?", NAEPONLY + LIVE + KITTEST,
@@ -1344,7 +1358,7 @@ V.kit = function(){
     + '<tr><td>Data pull in the browser, no server</td><td>' + ST + ': ' + A.calls + ' calls, ' + A.failed + ' failed</td></tr>'
     + '<tr><td>Data pack</td><td>All four grade and subject combinations</td></tr>'
     + '<tr><td>Site engine</td><td>Eight pages from one configuration file</td></tr>'
-    + '<tr><td>Answer card</td><td>One worded answer for each grade and subject, carried forward from the June Answer Card concept</td></tr>' + (fourOn() ? '<tr><td>Four-test summary</td><td>One figure across reading and mathematics, grades 4 and 8, always shown with the four tests behind it. The average, its margin and its verdict are this mock-up’s calculation. ' + ST + ' only for now</td></tr>' : '') + ''
+    + '<tr><td>Answer card</td><td>One worded answer for each grade and subject, carried forward from the June Answer Card concept</td></tr>' + (fourOn() ? '<tr><td>Four-test summary</td><td>One figure across reading and mathematics, grades 4 and 8, always shown with the four tests behind it. The average, its margin and its verdict are this mock-up’s calculation. On a phone a short version shows first, with the full card one tap away. ' + ST + ' only for now</td></tr>' : '') + ''
     + '<tr><td>Language engine and draft checker</td><td>Verbs chosen by significance tests</td></tr>'
     + '<tr><td>Five explain-the-results checks</td><td>Computed in the page</td></tr>'
     + '<tr><td>Conformance check</td><td>Matches the NCES snapshots for all four combinations</td></tr>'
@@ -1389,12 +1403,23 @@ document.addEventListener("click", e => {
     if(k === "grade" || k === "subj") S.cell = "G" + S.grade + S.subj;
     if(k === "cell" || k === "grade" || k === "subj") S.draft = null;
     render(); return; }
+  const ft = e.target.closest("[data-ft]");
+  if(ft){ /* phone only: swap the short four-test strip for the full card, or back, and start the reader at its top */
+    S.ftFull = !S.ftFull; const el = $("ft4");
+    ft.setAttribute("aria-expanded", S.ftFull ? "true" : "false"); ft.textContent = S.ftFull ? K.FT_LABEL.less : K.FT_LABEL.more;
+    if(el){ el.setAttribute("view", S.ftFull ? "card" : "strip"); el.setAttribute("tabindex", "-1");
+      window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 60));
+      try { el.focus({preventScroll:true}); } catch(err){} }
+    return; }
   const cp = e.target.closest("[data-copy]");
   if(cp){ const txt = cp.getAttribute("data-copy"), done = ok => { const o = cp.textContent; cp.textContent = ok ? "Copied" : "Select the text to copy"; setTimeout(() => { cp.textContent = "Copy"; }, 1600); };
     try { navigator.clipboard.writeText(txt).then(() => done(true), () => done(false)); } catch(err){ done(false); } }
 });
 document.addEventListener("input", e => { if(e.target && e.target.id === "draft"){ S.draft = e.target.value; $("flags").innerHTML = flagsHtml(S.draft); } });
 window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
+/* crossing the phone width redraws the Overview, which picks the short four-test strip or the full card */
+if(window.matchMedia){ const mq = window.matchMedia(K.PHONE), on = () => { if(S.view === "overview") render(); };
+  if(mq.addEventListener) mq.addEventListener("change", on); else if(mq.addListener) mq.addListener(on); }
 K.checkDraft = checkDraft; K.render = render;
 frame(); route();
 })();

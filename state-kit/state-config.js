@@ -13,9 +13,11 @@ window.STATE_CONFIG = {
   },
   nextRelease: {
     label: "2026 results",
-    when: "early 2027",
-    note: "NCES has said the 2026 reading and mathematics results for states are scheduled for early 2027, the first under updated frameworks.",
-    source: "NCES"
+    when: "February 25, 2027",
+    whenShort: "Feb. 25, 2027",   /* for chart labels, where room is tight */
+    note: "The National Assessment Governing Board has set February 25, 2027 for the release of the 2026 results in grade 4 and grade 8 mathematics and reading. NCES has said the 2026 assessments are the first given under new frameworks, with results for the nation, the states and more than 20 urban districts.",
+    source: "National Assessment Governing Board",
+    sourceUrl: "https://nagb.gov/naep/the-nations-report-card.html"
   },
   peers: [
     { id: "neighbors", label: "Neighboring states", members: ["ID", "WY", "ND", "SD"] }
