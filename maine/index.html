@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maine state test and NAEP trends</title>
+<meta name="claude:search" content="A one-page comparison of Maine's state assessment trends and its NAEP results for grades 4 and 8 in reading and math, 2015 to 2025. It opens with a plain-language answer, then one chart of change in standard deviation units with every change of test marked as a break, a short side-by-side table, and the sources. Light page in navy, blue and orange. Also called a cross-program trend comparison, or a state test versus NAEP trend check.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+/* Layout: one column, the answer first, then one figure of four small panels
+   (NAEP on top, Maine's own tests underneath, on the same time axis and the same scale). */
+:root {
+  color-scheme: light;
+  --paper: #F5F6F8;
+  --card: #FFFFFF;
+  --ink: #16213A;
+  --ink2: #33405C;
+  --muted: #566180;
+  --line: #DDE2EA;
+  --grid: #E8ECF2;
+  --axis: #B9C1CF;
+  --tint: #EEF1F6;
+  --gold: #DBA02B;
+  --link: #1D4F91;
+  --g4: #257de0;   /* grade 4 */
+  --g8: #f47230;   /* grade 8 */
+  --display: "Fraunces", Georgia, "Times New Roman", serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 var(--body); -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px 56px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.15; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+p { margin: 0 0 12px; }
+a { color: var(--link); text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
+
+.top { border-top: 4px solid var(--ink); border-bottom: 3px solid var(--gold); background: var(--ink); height: 10px; }
+.hero { padding: 34px 0 6px; }
+.eyebrow { font: 600 12px/1.2 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+.hero h1 { font-size: clamp(28px, 4.4vw, 42px); max-width: 22ch; }
+.lede { font-size: 18px; color: var(--ink2); max-width: 64ch; margin-top: 14px; }
+
+.plain { display: grid; gap: 14px; grid-template-columns: repeat(3, 1fr); margin: 18px 0 6px; }
+.pt { background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 10px; padding: 16px 18px 8px; }
+.pt h2 { font: 600 17px/1.3 var(--body); letter-spacing: 0; margin-bottom: 8px; }
+.pt p { font-size: 15px; color: var(--ink2); }
+@media (max-width: 860px) { .plain { grid-template-columns: 1fr; } }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 24px 26px 18px; margin: 22px 0; }
+.card > h2 { font-size: clamp(21px, 2.6vw, 26px); }
+.sub { color: var(--ink2); max-width: 74ch; margin-top: 8px; font-size: 15px; }
+@media (max-width: 560px) { .card { padding: 18px 14px 12px; } }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 14px 0 4px; font-size: 13px; color: var(--ink2); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.key-line { width: 20px; height: 0; border-top: 3px solid; border-radius: 2px; }
+.key-dot { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--ink); background: var(--ink); }
+.key-pair { display: inline-flex; gap: 3px; }
+.key-pair b { width: 11px; height: 11px; border-radius: 50%; border: 2px solid currentColor; background: currentColor; }
+.key-pair.open b { background: var(--card); }
+.key-break { width: 0; height: 16px; border-left: 2px dashed var(--muted); margin: 0 4px; }
+
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 30px; margin-top: 10px; }
+.col { display: grid; grid-row: span 5; grid-template-rows: subgrid; align-items: end; min-width: 0; }
+@media (max-width: 760px) { .cols { grid-template-columns: 1fr; } .col + .col { margin-top: 22px; } }
+.col h3 { font-size: 20px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.rowlab { font: 600 12.5px/1.3 var(--body); color: var(--ink); margin: 14px 0 2px; }
+.rowlab small { font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.plot { position: relative; }
+.plot svg { display: block; width: 100%; height: auto; overflow: visible; }
+.plot text { font-family: var(--body); }
+.tip { position: absolute; top: 0; left: 0; z-index: 5; pointer-events: none; background: var(--ink); color: #fff; border-radius: 8px; padding: 9px 11px; font-size: 12.5px; line-height: 1.4; width: max-content; max-width: 250px; box-shadow: 0 6px 20px rgba(22,33,58,.22); }
+.tip[hidden] { display: none; }
+.tip .tt { font-weight: 600; margin-bottom: 4px; }
+.tip .tr { display: grid; grid-template-columns: 16px 1fr; gap: 0 6px; align-items: baseline; margin-top: 4px; }
+.tip .tk { height: 0; border-top: 3px solid; border-radius: 2px; align-self: center; }
+.tip .tv { font-weight: 600; }
+.tip .tn { color: #C9D1E0; }
+.hit { fill: transparent; cursor: default; }
+.hit:focus { outline: none; }
+.hit:focus-visible { stroke: var(--gold); stroke-width: 3; }
+
+details.nums { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+details.nums summary { cursor: pointer; font-weight: 600; font-size: 14.5px; color: var(--link); padding: 4px 0; }
+.tablewrap { overflow-x: auto; margin: 10px 0 6px; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+caption { text-align: left; font-weight: 600; font-size: 14px; padding: 8px 0 6px; color: var(--ink); }
+th, td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+th.num { text-align: right; }
+td.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.grp { font-weight: 600; white-space: nowrap; }
+.chip { display: inline-block; font-size: 12px; font-weight: 600; line-height: 1.2; padding: 3px 8px; border-radius: 999px; background: #ECEEF2; color: var(--ink2); white-space: nowrap; }
+.chip.warn { background: #FBEBD3; color: #6A4300; }
+.small { font-size: 13.5px; color: var(--muted); }
+.side th.band { font: 600 13.5px/1.35 var(--body); color: var(--ink); background: var(--tint); padding: 8px 10px; white-space: normal; }
+.side td.say { color: var(--ink2); padding: 9px 10px 14px 0; }
+.side { max-width: 800px; }
+/* On a phone the four columns do not fit, so each row is stacked: the row's name, then one labelled line per column. */
+@media (max-width: 620px) {
+  .side, .side tbody, .side tr, .side td, .side th { display: block; }
+  .side thead { display: none; }
+  .side tr { border-bottom: 1px solid var(--line); padding: 8px 0; }
+  .side tr.wide { border-bottom: 0; padding: 0; }
+  .side td, .side th { border: 0; padding: 0; }
+  .side td.grp { padding-bottom: 2px; }
+  .side td[data-l] { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 1px 0; white-space: normal; text-align: right; }
+  .side td[data-l]::before { content: attr(data-l); font: 400 12.5px/1.5 var(--body); color: var(--muted); text-align: left; }
+  .side th.band { padding: 8px 10px; margin-top: 4px; }
+  .side td.say { padding: 9px 0 14px; }
+}
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 34px; }
+@media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+.card h3 { font: 600 15.5px/1.3 var(--body); letter-spacing: 0; margin: 14px 0 6px; }
+ul.tight { margin: 0 0 8px; padding-left: 18px; }
+ul.tight li { margin: 0 0 7px; font-size: 14.5px; color: var(--ink2); max-width: 70ch; }
+ul.src li { font-size: 13.5px; }
+.foot { font-size: 13px; color: var(--muted); margin-top: 18px; }
+</style>
+</head>
+<body>
+<div class="top" aria-hidden="true"></div>
+<main class="wrap">
+
+<header class="hero">
+  <p class="eyebrow">Maine · state test and NAEP · 2015 to 2025</p>
+  <h1>Do Maine’s own test and NAEP show the same trend?</h1>
+  <p class="lede">Over ten years the question cannot be answered, because Maine’s own test record is broken in several places. For the through-year test, which began in 2023, the answer is not in yet. This page shows what each test can say on its own scale.</p>
+</header>
+
+<section class="plain" aria-label="The answer in plain words">
+  <div class="pt">
+    <h2>NAEP has one unbroken line, and it falls.</h2>
+    <p>From 2015 to 2024 Maine’s NAEP average fell in grades 4 and 8, in reading and in math, by 9 to 14 points. That is 0.32 to 0.44 of a standard deviation, and NAEP’s own test calls all four drops significant. Most of the fall, 60 to 84 percent, came between 2019 and 2022. Nothing changed significantly from 2022 to 2024.</p>
+  </div>
+  <div class="pt">
+    <h2>Maine’s own record breaks where NAEP fell.</h2>
+    <p>In these ten years Maine changed its test three times (2016, 2021 and 2023), gave no test in 2020, and changed what counts in the reading score in 2019. A change of test is a break, so there is no ten-year state line to set beside NAEP’s.</p>
+  </div>
+  <div class="pt">
+    <h2>The through-year test has moved little so far.</h2>
+    <p>From spring 2023 to spring 2025 its grade 4 and grade 8 averages moved between 0.00 and −0.15 of a standard deviation. Only one NAEP year, 2024, falls inside that period, so the two trends cannot be compared yet. The first check over matching years is 2024 to 2026, once the 2026 NAEP results arrive (expected in early 2027).</p>
+  </div>
+</section>
+
+<figure class="card" style="margin-left:0;margin-right:0" aria-labelledby="fig-title">
+  <h2 id="fig-title">Change from each test’s own starting year</h2>
+  <p class="sub">Each line is measured in standard deviations of Maine students’ scores on that test, from that test’s first year shown. All four panels use the same scale, so slopes can be compared. Levels cannot: every test starts at zero. Dots on Maine’s own tests carry no significance test, because nearly all students are tested.</p>
+  <div class="legend" aria-label="Legend">
+    <span><i class="key-line" style="border-color:var(--g4)"></i>Grade 4</span>
+    <span><i class="key-line" style="border-color:var(--g8)"></i>Grade 8</span>
+    <span><i class="key-break"></i>Change of test: the line stops</span>
+    <span><i class="key-dot"></i>A test’s first year, set to zero</span>
+    <span><i class="key-pair"><b style="color:var(--g4)"></b><b style="color:var(--g8)"></b></i>NAEP dot, filled: lower than 2015 by NAEP’s own significance test</span>
+    <span><i class="key-pair open"><b style="color:var(--g4)"></b><b style="color:var(--g8)"></b></i>NAEP dot, open: not significantly different from 2015</span>
+  </div>
+  <div class="cols">
+    <section class="col" aria-label="Reading">
+      <h3>Reading</h3>
+      <p class="rowlab">NAEP reading <small>· change from 2015</small></p>
+      <div class="plot" id="p-naep-R"></div>
+      <p class="rowlab">Maine’s own tests, English language arts <small>· each from its own first year</small></p>
+      <div class="plot" id="p-state-R"></div>
+    </section>
+    <section class="col" aria-label="Math">
+      <h3>Math</h3>
+      <p class="rowlab">NAEP math <small>· change from 2015</small></p>
+      <div class="plot" id="p-naep-M"></div>
+      <p class="rowlab">Maine’s own tests, math <small>· each from its own first year</small></p>
+      <div class="plot" id="p-state-M"></div>
+    </section>
+  </div>
+  <details class="nums">
+    <summary>Show the numbers behind the chart</summary>
+    <div class="tablewrap" id="tbl-naep"></div>
+    <div class="tablewrap" id="tbl-state"></div>
+    <p class="small">NAEP: Maine public schools. Changes in standard deviations divide by Maine’s standard deviation in 2015. Maine’s grade 8 reading standard deviation was unusually small in 2015 (30 points, against 36 to 41 in later years), which makes that line a little steeper in these units. In score points grade 8 reading fell 13 and grade 4 fell 14.</p>
+  </details>
+</figure>
+
+<section class="card" aria-labelledby="side-title">
+  <h2 id="side-title">Where the two can be set side by side so far</h2>
+  <p class="sub">Change in standard deviations, each test on its own scale. NAEP’s margin of error on a two-year change in Maine is about a tenth of a standard deviation, which is about the size of the through-year movements so far.</p>
+  <div class="tablewrap" id="tbl-side"></div>
+  <p class="small">The margin shown for NAEP is 1.96 standard errors of the change, counting NAEP’s sampling error only. The verdicts are NAEP’s own, from the NAEP Data Service. State results are treated as a full count of students, so this table is a screen for large gaps and not a formal test.</p>
+</section>
+
+<section class="card" aria-labelledby="read-title">
+  <h2 id="read-title">How to read this, and what is left out</h2>
+  <div class="two">
+    <div>
+      <h3>How the comparison works</h3>
+      <ul class="tight">
+        <li><b>A score means something only on its own scale.</b> This page never sets a state-test score beside a NAEP score, and never converts one into the other. It compares the direction and size of change within each test.</li>
+        <li><b>One example.</b> Grade 4 reading on NAEP went from 224 in 2015 to 210 in 2024. That is 14 points on NAEP’s scale. The standard deviation, the usual measure of how spread out students’ scores are, was 34 points in Maine in 2015. So the change is −0.42 standard deviations.</li>
+        <li><b>A change of test is a break.</b> The line stops, and the next test starts again at zero. Nothing on this page says how far apart two tests’ starting points were.</li>
+        <li><b>Which through-year score.</b> The through-year test reports a Maine scale score, which measures performance against Maine’s grade-level standards, and a RIT score, which measures growth. This page uses the Maine scale score.</li>
+        <li><b>NAEP changes too in 2026.</b> Reading and math move to new frameworks, and most schools can use their own devices. NCES says it will run a study to confirm that score changes reflect what students know and not the device or the framework, so the 2024 to 2026 check depends on that work.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Not drawn, and why</h3>
+      <ul class="tight">
+        <li><b>Spring 2026 through-year results.</b> They are out, but the by-grade scale-score averages are not in a technical report yet. The latest report covers spring 2025.</li>
+        <li><b>MAP Growth, 2021 and 2022.</b> Maine used it as an interim test after its eMPowerME contract ended. NCES left Maine out of its 2022 mapping study for that reason. No by-grade results on a scale that could be followed were found.</li>
+        <li><b>eMPowerME reading.</b> Essay scores were removed from the 2019 score, so 2019 cannot be joined to earlier years.</li>
+        <li><b>eMPowerME math</b> is drawn from one figure per year: the share meeting the state standard in NAEP’s sample of schools, in 2017 and 2019. That is the weakest basis on the page.</li>
+        <li><b>The 2023 through-year averages</b> are worked out from the mean theta and the scaling constants in Maine’s report, which does not print them as scale scores. The 2024 and 2025 averages are printed as whole numbers, so each change carries about ±0.03 of rounding.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="card" aria-labelledby="src-title">
+  <h2 id="src-title">Sources, all read on December 16, 2026</h2>
+  <ul class="tight src">
+    <li><b>NAEP averages, standard deviations and significance verdicts:</b> <a href="https://www.nationsreportcard.gov/api_documentation.aspx">NAEP Data Service</a>, Maine, grades 4 and 8, reading and mathematics composite scales, 2015 to 2024 (<a href="https://www.nationsreportcard.gov/DataService/GetAdhocData.aspx?type=data&amp;subject=reading&amp;grade=4&amp;subscale=RRPCM&amp;variable=TOTAL&amp;jurisdiction=ME&amp;stattype=MN:MN,SD:SD&amp;Year=2015,2017,2019,2022,2024">example query, grade 4 reading</a>). The 2024 averages and the 2022 to 2024 verdicts also match NCES’s four Maine state snapshots (<a href="https://nces.ed.gov/nationsreportcard/subject/publications/stt2024/pdf/2024220ME4.pdf">reading 4</a>, <a href="https://nces.ed.gov/nationsreportcard/subject/publications/stt2024/pdf/2024220ME8.pdf">reading 8</a>, <a href="https://nces.ed.gov/nationsreportcard/subject/publications/stt2024/pdf/2024219ME4.pdf">math 4</a>, <a href="https://nces.ed.gov/nationsreportcard/subject/publications/stt2024/pdf/2024219ME8.pdf">math 8</a>).</li>
+    <li><b>Through-year averages and scale:</b> Maine DOE technical reports for <a href="https://apps.web.maine.gov/doe/sites/maine.gov.doe/files/inline-files/Maine%20Through%20Year%20Assessment%20SP23%20Tech%20Report.pdf">spring 2023</a>, <a href="https://www.maine.gov/doe/sites/maine.gov.doe/files/inline-files/Assessment%20-%20Maine%20Through%20Year%20Assessment%20Spring%202024%20Technical%20Report%20-%204.15.2025.pdf">spring 2024</a> and <a href="https://www.maine.gov/doe/sites/maine.gov.doe/files/inline-files/Assessment%20-%20Maine%20Through%20Year%20Assessment%20Spring%2025%20Technical%20Report%20-%203.31.2026.pdf">spring 2025</a>: Table 3.3 (averages and standard deviations) and the table of Maine scale properties, which is the same in all three.</li>
+    <li><b>Two through-year scores:</b> Maine DOE <a href="https://www.maine.gov/doe/sites/maine.gov.doe/files/inline-files/Assessment%20-%20Maine%20Through%20Year%20Assessment%20Scoring%20and%20Reporting%20FAQ%20-%208.18.2025.pdf">Scoring and Reporting FAQ</a>, August 2025. Spring 2024 RIT scores were recalculated: <a href="https://maine.gov/doe/sites/maine.gov.doe/files/inline-files/Assessment%20-%20For%20Parents%20RIT%20Score%20Recalculation%20-%208.22.2024.pdf">notice to families</a>, August 2024.</li>
+    <li><b>Test history:</b> eMPowerME new in 2015-16 after one year of Smarter Balanced (<a href="https://mainedoenews.net/2016/12/07/state-assessment-results-for-2015-16-now-publicly-available/">Maine DOE, December 2016</a>). Essay removed from 2019 scores (<a href="https://mainedoenews.net/2019/09/19/maine-department-of-education-pauses-essay-component-of-state-assessment-to-gain-educator-feedback/">Maine DOE, September 2019</a>). MAP Growth from spring 2021 (<a href="https://legislature.maine.gov/doc/8246">Maine DOE report to the Legislature, November 2021</a>). No tests in spring 2020 (<a href="https://www.maine.gov/doe/Testing_Accountability/MECAS/monthly-update/may2020">Maine DOE, May 2020</a>). First through-year administration in spring 2023 (2023 technical report).</li>
+    <li><b>eMPowerME math, 2017 and 2019:</b> NCES state mapping study, tables <a href="https://nces.ed.gov/nationsreportcard/studies/statemapping/table_2017g.aspx">2017g</a> and <a href="https://nces.ed.gov/nationsreportcard/studies/statemapping/table_2019g.aspx">2019g</a>. Maine’s exclusion in 2022: <a href="https://nces.ed.gov/nationsreportcard/studies/statemapping/table_2022g.aspx">table 2022g</a>.</li>
+    <li><b>NAEP 2026 timing and changes:</b> NCES, <a href="https://nces.ed.gov/learn/blog/whats-horizon-2026-nations-report-card">What’s on the Horizon for the 2026 Nation’s Report Card</a>, January 2026.</li>
+    <li><b>Cross-check of the 2023 averages, not drawn:</b> averaged over grades 3 to 8, the scale-score averages worked out here barely moved in reading from 2023 to 2024 (+0.2 points) and fell in math (−1.0 points). The statewide shares below expectations moved the same way, from 35.4% to 34.6% in English language arts and from 51.3% to 52.8% in math, as reported by <a href="https://themainemonitor.org/students-fail-meet-math-standards/">The Maine Monitor</a>, July 2026, from Maine DOE data.</li>
+  </ul>
+  <p class="foot">Prepared for the Next Gen NAEP Reporting project as a worked example of comparing trends across assessment programs. NAEP reading is compared with Maine’s English language arts test, which covers more than reading. NAEP is given from January to March to a sample of students. The state tests are given in spring to nearly all students. Concept work for the Next Gen NAEP Design Sprint. Not a publication of NCES, the National Assessment Governing Board or the Maine Department of Education. <a href="../">All prototypes</a></p>
+</section>
+
+</main>
+
+<script>
+(function () {
+"use strict";
+
+/* ---------- Data. Every figure was read at source on 2026-12-16. ---------- */
+/* NAEP, Maine public schools. m = average, se = standard error, sd = standard deviation (NAEP Data Service, MN:MN and SD:SD).
+   v15 = NAEP's own verdict against 2015; prev = against the NAEP year before (type=sigacrossyear). L lower, E not different. */
+var NAEP = {
+  R4: { y: [2015, 2017, 2019, 2022, 2024],
+        m: [223.728607946102, 221.388602644001, 221.236527103754, 212.813075931121, 209.598296517843],
+        se: [0.924078944852201, 1.06705749718222, 0.941838760216584, 1.38821361013418, 1.30663140028193],
+        sd: [34.0388302013545, 38.103802471503, 38.1166902164948, 40.8734199837535, 40.6809886840448],
+        v15: ["", "E", "E", "L", "L"], prev: ["", "E", "E", "L", "E"] },
+  R8: { y: [2015, 2017, 2019, 2022, 2024],
+        m: [268.391236298695, 268.93063240911, 265.168656113462, 256.711628244573, 255.04307191495],
+        se: [0.897314466889384, 0.914413456560546, 0.902983966395269, 1.396875524608, 1.25380748691798],
+        sd: [30.2457096043994, 35.572924124246, 37.0699830861196, 40.8822268960027, 38.3685479162022],
+        v15: ["", "E", "L", "L", "L"], prev: ["", "E", "L", "L", "E"] },
+  M4: { y: [2015, 2017, 2019, 2022, 2024],
+        m: [242.244654099765, 239.898994523321, 240.757590343136, 233.073315407841, 233.133613316906],
+        se: [0.844660458138841, 0.898814994961165, 0.980736763849349, 1.11543968413686, 1.04433369909728],
+        sd: [28.2125758630003, 30.2542028165974, 31.2243651181298, 31.5029296604668, 32.8762580385322],
+        v15: ["", "E", "E", "L", "L"], prev: ["", "E", "E", "L", "E"] },
+  M8: { y: [2015, 2017, 2019, 2022, 2024],
+        m: [284.875476957911, 284.003007342022, 282.36862288029, 272.539339217101, 272.621883145892],
+        se: [0.691733604092665, 0.901412316776458, 0.931039622483484, 1.14634059337546, 1.32624955954914],
+        sd: [35.3047305669049, 38.1679226464799, 38.3963843372281, 38.2433618605972, 38.6035095160102],
+        v15: ["", "E", "L", "L", "L"], prev: ["", "E", "E", "L", "E"] }
+};
+/* Maine Through Year Assessment, Maine scale score. theta23 = [mean, SD] of summative theta, spring 2023 (Table 3.3).
+   k = [intercept, slope] of the Maine scale for that grade (Table 4.7). y24, y25 = [mean, SD] as printed (Table 3.3). */
+var MTYA = {
+  R4: { theta23: [0.20, 1.38], k: [1503.75, 12.50], y24: [1505, 16], y25: [1505, 17] },
+  R8: { theta23: [0.43, 1.29], k: [1500.00, 12.50], y24: [1505, 17], y25: [1503, 18] },
+  M4: { theta23: [-0.33, 1.78], k: [1507.00, 10.00], y24: [1502, 17], y25: [1503, 18] },
+  M8: { theta23: [-0.67, 1.52], k: [1504.35, 10.87], y24: [1496, 16], y25: [1497, 17] }
+};
+/* eMPowerME: percent meeting the state standard in NAEP's sample of schools, 2017 and 2019 (NCES mapping tables 2017g, 2019g). */
+var EMP = { R4: [52.3, 56.6], R8: [52.2, 58.6], M4: [44.4, 40.6], M8: [35.7, 36.1] };
+
+var CELL = { R4: "Grade 4 reading", R8: "Grade 8 reading", M4: "Grade 4 math", M8: "Grade 8 math" };
+var GRADE = { R4: "Grade 4", R8: "Grade 8", M4: "Grade 4", M8: "Grade 8" };
+var COLOR = { R4: "var(--g4)", M4: "var(--g4)", R8: "var(--g8)", M8: "var(--g8)" };
+
+/* ---------- Arithmetic ---------- */
+function probit(p) { /* inverse normal (Acklam) */
+  var a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00],
+      b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01],
+      c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00, -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00],
+      d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00], q, r;
+  if (p < 0.02425) { q = Math.sqrt(-2 * Math.log(p)); return (((((c[0]*q + c[1])*q + c[2])*q + c[3])*q + c[4])*q + c[5]) / ((((d[0]*q + d[1])*q + d[2])*q + d[3])*q + 1); }
+  if (p <= 1 - 0.02425) { q = p - 0.5; r = q*q; return (((((a[0]*r + a[1])*r + a[2])*r + a[3])*r + a[4])*r + a[5])*q / (((((b[0]*r + b[1])*r + b[2])*r + b[3])*r + b[4])*r + 1); }
+  q = Math.sqrt(-2 * Math.log(1 - p)); return -(((((c[0]*q + c[1])*q + c[2])*q + c[3])*q + c[4])*q + c[5]) / ((((d[0]*q + d[1])*q + d[2])*q + d[3])*q + 1);
+}
+var MINUS = "−";
+function sd2(v) { return Math.abs(v) < 0.005 ? "0.00" : (v < 0 ? MINUS : "+") + Math.abs(v).toFixed(2); }
+function pts1(v) { return Math.abs(v) < 0.05 ? "0.0" : (v < 0 ? MINUS : "+") + Math.abs(v).toFixed(1); }
+function verdict(c) { return c === "L" ? "lower" : c === "H" ? "higher" : c === "E" ? "not significantly different" : ""; }
+
+function naepSeries(k) {
+  var c = NAEP[k], sd0 = c.sd[0];
+  return c.y.map(function (y, i) {
+    return { x: y, m: c.m[i], se: c.se[i], d: c.m[i] - c.m[0], z: (c.m[i] - c.m[0]) / sd0, v15: c.v15[i], prev: c.prev[i], sig: c.v15[i] === "L" || c.v15[i] === "H", base: i === 0 };
+  });
+}
+function naepStep(k, ya, yb) { /* change between two NAEP years, in 2015 standard deviations, with its margin */
+  var c = NAEP[k], a = c.y.indexOf(ya), b = c.y.indexOf(yb), sd0 = c.sd[0];
+  return { z: (c.m[b] - c.m[a]) / sd0, ci: 1.96 * Math.sqrt(c.se[a]*c.se[a] + c.se[b]*c.se[b]) / sd0 };
+}
+function mtyaSeries(k) {
+  var c = MTYA[k], m23 = c.k[0] + c.k[1] * c.theta23[0], sd23 = c.k[1] * c.theta23[1];
+  return [
+    { x: 2023, m: m23, sd: sd23, z: 0, base: true, note: "worked out from mean theta " + c.theta23[0].toFixed(2).replace("-", MINUS) + " and the report’s scaling constants" },
+    { x: 2024, m: c.y24[0], sd: c.y24[1], z: (c.y24[0] - m23) / sd23 },
+    { x: 2025, m: c.y25[0], sd: c.y25[1], z: (c.y25[0] - m23) / sd23 }
+  ];
+}
+function empSeries(k) {
+  var p = EMP[k];
+  return [ { x: 2017, p: p[0], z: 0, base: true }, { x: 2019, p: p[1], z: probit(p[1] / 100) - probit(p[0] / 100) } ];
+}
+
+/* ---------- Drawing ---------- */
+var NS = "http://www.w3.org/2000/svg";
+function el(name, attrs, text) {
+  var e = document.createElementNS(NS, name), k;
+  for (k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return e;
+}
+function h(name, cls, text) { var e = document.createElement(name); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+function wrap(text, width, charW) { /* greedy word wrap by estimated width */
+  var max = Math.max(6, Math.floor(width / charW)), lines = [], cur = "";
+  text.split(" ").forEach(function (w) { if (cur && (cur + " " + w).length > max) { lines.push(cur); cur = w; } else cur = cur ? cur + " " + w : w; });
+  if (cur) lines.push(cur);
+  return lines;
+}
+var X0 = 2014.5, X1 = 2025.5, YT = 0.1, YB = -0.5;
+var ERAS = [ /* Maine's own tests. from = first spring. */
+  { from: 2014.5, name: "Smarter Balanced" },
+  { from: 2015.5, name: "eMPowerME" },
+  { from: 2019.5, name: "no test" },
+  { from: 2020.5, name: "MAP Growth" },
+  { from: 2022.5, name: "Through Year" }
+];
+
+function draw(hostId, kind, subj) {
+  var host = document.getElementById(hostId);
+  var W = Math.max(280, Math.round(host.clientWidth));
+  var narrow = W < 400;
+  var ml = 38, mr = narrow ? 80 : 88, mt = 8, mb = 24, ph = narrow ? 196 : 214, pw = W - ml - mr, H = mt + ph + mb;
+  function sx(y) { return ml + (y - X0) / (X1 - X0) * pw; }
+  function sy(v) { return mt + (YT - v) / (YT - YB) * ph; }
+  host.textContent = "";
+  var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img" });
+  var keys = subj === "R" ? ["R4", "R8"] : ["M4", "M8"];
+  var title = kind === "naep"
+    ? "NAEP " + (subj === "R" ? "reading" : "math") + ", Maine, grades 4 and 8: change from 2015 in standard deviations."
+    : "Maine’s own tests, " + (subj === "R" ? "English language arts" : "math") + ", grades 4 and 8: change from each test’s first year in standard deviations.";
+  svg.setAttribute("aria-label", title);
+  var g = el("g", {}); svg.appendChild(g);
+
+  /* shaded span: the years of NAEP's fall (top), the hole in the state record (bottom) */
+  if (kind === "naep") {
+    g.appendChild(el("rect", { x: sx(2019), y: mt, width: sx(2022) - sx(2019), height: ph, fill: "var(--tint)" }));
+  } else {
+    g.appendChild(el("rect", { x: sx(2019.5), y: mt, width: sx(2022.5) - sx(2019.5), height: ph, fill: "var(--tint)" }));
+  }
+  /* grid, axis labels */
+  [0, -0.1, -0.2, -0.3, -0.4, -0.5].forEach(function (v) {
+    g.appendChild(el("line", { x1: ml, x2: ml + pw, y1: sy(v), y2: sy(v), stroke: v === 0 ? "var(--axis)" : "var(--grid)", "stroke-width": 1 }));
+    g.appendChild(el("text", { x: ml - 7, y: sy(v) + 3.5, "text-anchor": "end", "font-size": 10.5, fill: "var(--muted)", style: "font-variant-numeric:tabular-nums" }, v === 0 ? "0" : MINUS + Math.abs(v).toFixed(1)));
+  });
+  g.appendChild(el("text", { x: ml - 7, y: mt + 4, "text-anchor": "end", "font-size": 10.5, "font-weight": 600, fill: "var(--muted)" }, "SD"));
+  for (var yr = 2015; yr <= 2025; yr++) {
+    g.appendChild(el("text", { x: sx(yr), y: H - 7, "text-anchor": "middle", "font-size": 10.5, fill: "var(--muted)", style: "font-variant-numeric:tabular-nums" }, "’" + String(yr).slice(2)));
+  }
+
+  var series = [];   /* {key, pts, color, label} */
+  var yearsWithData = {};
+  if (kind === "naep") {
+    var lab = el("text", { x: (sx(2019) + sx(2022)) / 2, y: mt + 13, "text-anchor": "middle", "font-size": 10.5, fill: "var(--muted)" });
+    if (sx(2022) - sx(2019) > 84) lab.textContent = "most of the fall";
+    else { lab.appendChild(el("tspan", { x: (sx(2019) + sx(2022)) / 2 }, "most of")); lab.appendChild(el("tspan", { x: (sx(2019) + sx(2022)) / 2, dy: 12 }, "the fall")); }
+    g.appendChild(lab);
+    keys.forEach(function (k) { series.push({ key: k, pts: naepSeries(k), color: COLOR[k], test: "NAEP" }); });
+  } else {
+    /* breaks and test names */
+    ERAS.forEach(function (e, i) {
+      var x = sx(e.from);
+      if (i > 0) g.appendChild(el("line", { x1: x, x2: x, y1: mt, y2: mt + ph, stroke: "var(--muted)", "stroke-width": 1.5, "stroke-dasharray": "5 4" }));
+      var tx = x + 12, ty = mt + ph - 6;
+      g.appendChild(el("text", { x: tx, y: ty, transform: "rotate(-90 " + tx + " " + ty + ")", "font-size": 10.5, "font-weight": 600, fill: "var(--ink2)" }, e.name));
+    });
+    if (subj === "M") keys.forEach(function (k) { series.push({ key: k, pts: empSeries(k), color: COLOR[k], test: "eMPowerME", short: true }); });
+    else {
+      var nx = sx(2015.5) + 24, room = sx(2019.5) - nx - 5, note = el("text", { x: nx, y: sy(0) + 22, "font-size": 10.5, fill: "var(--muted)" });
+      wrap("no line: the 2019 score dropped the essay", room, 5.5).forEach(function (t, i) { note.appendChild(el("tspan", { x: nx, dy: i ? 12.5 : 0 }, t)); });
+      g.appendChild(note);
+    }
+    keys.forEach(function (k) { series.push({ key: k, pts: mtyaSeries(k), color: COLOR[k], test: "Maine Through Year" }); });
+  }
+
+  /* lines */
+  series.forEach(function (s) {
+    var dx = /4$/.test(s.key) ? -3 : 3;
+    s.px = s.pts.map(function (p) { return [sx(p.x) + (p.base ? 0 : dx), sy(p.z)]; });
+    g.appendChild(el("path", { d: s.px.map(function (q, i) { return (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1); }).join(""), fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+    s.pts.forEach(function (p) { (yearsWithData[p.x] = yearsWithData[p.x] || []).push({ s: s, p: p }); });
+  });
+  /* markers */
+  series.forEach(function (s) {
+    s.pts.forEach(function (p, i) {
+      var q = s.px[i];
+      if (p.base) return;
+      var open = kind === "naep" && !p.sig;
+      g.appendChild(el("circle", { cx: q[0], cy: q[1], r: open ? 4.2 : 4.8, fill: open ? "var(--card)" : s.color, stroke: open ? s.color : "var(--card)", "stroke-width": 2 }));
+    });
+  });
+  /* one neutral dot where a test starts, with its year */
+  var starts = {}, startLabels = [], valueLabels = [];
+  series.forEach(function (s) { starts[s.pts[0].x] = true; });
+  Object.keys(starts).forEach(function (y0) {
+    var x = sx(+y0), y = sy(0);
+    g.appendChild(el("circle", { cx: x, cy: y, r: 4.6, fill: "var(--ink)", stroke: "var(--card)", "stroke-width": 2 }));
+    var sl = el("text", { x: x - 5, y: y - 10, "text-anchor": "start", "font-size": 10.5, fill: "var(--ink2)" }, "’" + String(y0).slice(2) + " = 0");
+    g.appendChild(sl); startLabels.push(sl);
+  });
+
+  /* end labels, kept apart, each tied to its line by a short leader in the series colour */
+  var groups = {};
+  series.forEach(function (s) { (groups[s.test] = groups[s.test] || []).push(s); });
+  Object.keys(groups).forEach(function (t) {
+    var ss = groups[t], ends = ss.map(function (s) { var q = s.px[s.px.length - 1], p = s.pts[s.pts.length - 1]; return { s: s, x: q[0], y: q[1], ly: q[1], p: p }; });
+    ends.sort(function (a, b) { return a.y - b.y; });
+    var gap = 15;
+    if (ends.length === 2 && ends[1].ly - ends[0].ly < gap) { var mid = (ends[0].y + ends[1].y) / 2; ends[0].ly = mid - gap / 2; ends[1].ly = mid + gap / 2; }
+    ends.forEach(function (e, i) {
+      if (e.s.short) { /* a value only, above or below the point */
+        var vl = el("text", { x: e.x + 5, y: i === 0 ? e.y - 10 : e.y + 18, "text-anchor": "end", "font-size": 11, "font-weight": 600, fill: "var(--ink)", style: "font-variant-numeric:tabular-nums" }, sd2(e.p.z));
+        g.appendChild(vl); valueLabels.push(vl);
+        return;
+      }
+      var lx = e.x + 16;
+      g.appendChild(el("line", { x1: e.x + 6, y1: e.y, x2: lx - 3, y2: e.ly, stroke: e.s.color, "stroke-width": 1.5 }));
+      var tx = el("text", { x: lx, y: e.ly + 4, "font-size": 11, fill: "var(--ink2)" });
+      tx.appendChild(el("tspan", {}, GRADE[e.s.key] + " "));
+      tx.appendChild(el("tspan", { "font-weight": 600, fill: "var(--ink)", style: "font-variant-numeric:tabular-nums" }, sd2(e.p.z)));
+      g.appendChild(tx);
+    });
+  });
+
+  /* hover and keyboard: one column per year with data, listing both grades */
+  var cross = el("line", { y1: mt, y2: mt + ph, stroke: "var(--ink2)", "stroke-width": 1, visibility: "hidden" });
+  g.appendChild(cross);
+  var tip = h("div", "tip"); tip.hidden = true;
+  var ys = Object.keys(yearsWithData).map(Number).sort();
+  ys.forEach(function (y, i) {
+    var left = i === 0 ? ml : (sx(ys[i - 1]) + sx(y)) / 2, right = i === ys.length - 1 ? Math.min(W, sx(y) + 26) : (sx(y) + sx(ys[i + 1])) / 2;
+    var items = yearsWithData[y];
+    var say = items.map(function (it) { return describe(kind, it.s, it.p, y); });
+    var r = el("rect", { x: left, y: mt, width: right - left, height: ph, "class": "hit", tabindex: 0, role: "img", "aria-label": say.map(function (d) { return d.aria; }).join(" ") });
+    function show() {
+      cross.setAttribute("x1", sx(y)); cross.setAttribute("x2", sx(y)); cross.setAttribute("visibility", "visible");
+      tip.textContent = "";
+      tip.appendChild(h("div", "tt", say[0].head));
+      say.forEach(function (d) {
+        var row = h("div", "tr"), key = h("i", "tk"); key.style.borderColor = d.color;
+        var body = h("div");
+        var top = h("div"); top.appendChild(h("span", "tv", d.value)); top.appendChild(h("span", "tn", " " + d.name)); body.appendChild(top);
+        d.lines.forEach(function (t) { body.appendChild(h("div", "tn", t)); });
+        row.appendChild(key); row.appendChild(body); tip.appendChild(row);
+      });
+      tip.hidden = false;
+      var tw = tip.offsetWidth, x = sx(y) + 12;
+      if (x + tw > W) x = sx(y) - 12 - tw;
+      if (x < 0) x = 0;
+      tip.style.transform = "translate(" + Math.round(x) + "px," + (mt + 6) + "px)";
+    }
+    function hide() { tip.hidden = true; cross.setAttribute("visibility", "hidden"); }
+    r.addEventListener("pointerenter", show); r.addEventListener("pointerleave", hide);
+    r.addEventListener("focus", show); r.addEventListener("blur", hide);
+    g.appendChild(r);
+  });
+  host.appendChild(svg); host.appendChild(tip);
+  /* on a narrow plot a start label can run into a value label: lift the start label clear of it */
+  startLabels.forEach(function (a) {
+    valueLabels.forEach(function (b) {
+      var A = a.getBBox(), B = b.getBBox();
+      if (A.x < B.x + B.width + 2 && B.x < A.x + A.width + 2 && A.y < B.y + B.height && B.y < A.y + A.height) a.setAttribute("y", +b.getAttribute("y") - 12.5);
+    });
+  });
+}
+
+function describe(kind, s, p, y) {
+  var name = GRADE[s.key], d = { color: s.color, name: name, lines: [] };
+  if (kind === "naep") {
+    d.head = "NAEP, " + y;
+    d.value = p.base ? "0 (start)" : sd2(p.z) + " SD";
+    d.lines.push("average " + Math.round(p.m) + (p.base ? "" : ", " + pts1(p.d) + " points since 2015"));
+    if (!p.base) d.lines.push(p.v15 === "L" ? "lower than 2015" : "not significantly different from 2015");
+    d.aria = "NAEP " + CELL[s.key].toLowerCase() + ", " + y + ": average " + Math.round(p.m) + (p.base ? ", the starting year." : ", " + sd2(p.z) + " standard deviations from 2015, " + (p.v15 === "L" ? "lower than 2015." : "not significantly different from 2015."));
+  } else if (s.test === "eMPowerME") {
+    d.head = "eMPowerME math, " + y;
+    d.value = p.base ? "0 (start)" : sd2(p.z) + " SD";
+    d.lines.push(p.p.toFixed(1) + "% met the state standard", "in NAEP’s sample of schools");
+    d.aria = "eMPowerME " + CELL[s.key].toLowerCase() + ", " + y + ": " + p.p.toFixed(1) + " percent met the state standard" + (p.base ? ", the starting year." : ", " + sd2(p.z) + " standard deviations from 2017.");
+  } else {
+    d.head = "Maine Through Year, spring " + y;
+    d.value = p.base ? "0 (start)" : sd2(p.z) + " SD";
+    d.lines.push("average scale score " + (p.base ? p.m.toFixed(1) : p.m) + (p.base ? " (worked out)" : ""));
+    d.aria = "Maine Through Year " + CELL[s.key].toLowerCase() + ", spring " + y + ": average scale score " + (p.base ? p.m.toFixed(1) + ", the starting year." : p.m + ", " + sd2(p.z) + " standard deviations from 2023.");
+  }
+  return d;
+}
+
+/* ---------- Tables ---------- */
+function table(caption, heads, rows) {
+  var t = h("table"), c = h("caption", "", caption), th = h("thead"), tr = h("tr"), tb = h("tbody");
+  t.appendChild(c);
+  heads.forEach(function (x) { var e = h("th", x[1] || "", x[0]); e.scope = "col"; tr.appendChild(e); });
+  th.appendChild(tr); t.appendChild(th);
+  rows.forEach(function (r) {
+    var row = h("tr");
+    if (r.band || r.say) {
+      var wide = h(r.band ? "th" : "td", r.band ? "band" : "say", r.band || r.say);
+      wide.colSpan = heads.length; if (r.band) wide.scope = "rowgroup";
+      row.className = "wide";
+      row.appendChild(wide); tb.appendChild(row); return;
+    }
+    r.forEach(function (cell, i) {
+      var td = h("td", (heads[i] && heads[i][1]) || "");
+      if (i > 0 && heads[i]) td.setAttribute("data-l", heads[i][0]);
+      if (cell && cell.chip) { td.appendChild(h("span", "chip" + (cell.warn ? " warn" : ""), cell.chip)); }
+      else if (cell && cell.grp) { td.className = "grp"; td.textContent = cell.grp; }
+      else td.textContent = cell == null ? "" : cell;
+      row.appendChild(td);
+    });
+    tb.appendChild(row);
+  });
+  t.appendChild(tb); return t;
+}
+function buildTables() {
+  var rows = [];
+  ["R4", "R8", "M4", "M8"].forEach(function (k) {
+    naepSeries(k).forEach(function (p, i) {
+      rows.push([i === 0 ? { grp: CELL[k] } : "", String(p.x), p.m.toFixed(1), p.base ? "" : pts1(p.d), p.base ? "0 (start)" : sd2(p.z), p.base ? "" : verdict(p.v15), p.base ? "" : verdict(p.prev)]);
+    });
+  });
+  document.getElementById("tbl-naep").appendChild(table("NAEP, Maine public schools",
+    [["Grade and subject"], ["Year"], ["Average", "num"], ["Points since 2015", "num"], ["SD since 2015", "num"], ["NAEP’s verdict against 2015"], ["Against the NAEP year before"]], rows));
+
+  rows = [];
+  ["M4", "M8"].forEach(function (k) {
+    empSeries(k).forEach(function (p, i) {
+      rows.push([i === 0 ? { grp: "eMPowerME, " + CELL[k].toLowerCase() } : "", String(p.x), p.p.toFixed(1) + "% met the state standard", p.base ? "0 (start)" : sd2(p.z), i === 0 ? "One cut score, NAEP’s sample of schools" : ""]);
+    });
+  });
+  ["R4", "R8"].forEach(function (k) {
+    rows.push([{ grp: "eMPowerME, " + CELL[k].toLowerCase() }, "2017, 2019", EMP[k][0].toFixed(1) + "% and " + EMP[k][1].toFixed(1) + "% met the state standard", { chip: "Not joined", warn: true }, "The 2019 score dropped the essay"]);
+  });
+  ["R4", "R8", "M4", "M8"].forEach(function (k) {
+    mtyaSeries(k).forEach(function (p, i) {
+      rows.push([i === 0 ? { grp: "Through Year, " + CELL[k].toLowerCase() } : "", String(p.x), "average " + (p.base ? p.m.toFixed(1) : p.m) + ", SD " + (p.base ? p.sd.toFixed(1) : p.sd), p.base ? "0 (start)" : sd2(p.z), p.base ? "Average " + p.note : (i === 1 ? "Average and SD as printed, whole numbers" : "")]);
+    });
+  });
+  document.getElementById("tbl-state").appendChild(table("Maine’s own tests",
+    [["Test, grade and subject"], ["Spring"], ["Figure read at source"], ["SD since first year", "num"], ["Basis"]], rows));
+
+  /* side by side */
+  rows = [];
+  function step(k, a, b) { var st = naepStep(k, a, b), c = NAEP[k]; st.v = c.prev[c.y.indexOf(b)]; return st; }
+  function nrow(k, a, b, stateCell) { var st = step(k, a, b); return [{ grp: CELL[k] }, sd2(st.z) + " ± " + st.ci.toFixed(2), st.v === "L" ? "lower" : st.v === "H" ? "higher" : "not significant", stateCell]; }
+  function inside(k) { var st = step(k, 2017, 2019); return Math.abs(empSeries(k)[1].z - st.z) <= st.ci; }
+  rows.push({ band: "2017 to 2019, the same years on both tests. Maine’s test then was eMPowerME." });
+  rows.push(nrow("M4", 2017, 2019, sd2(empSeries("M4")[1].z)));
+  rows.push(nrow("M8", 2017, 2019, sd2(empSeries("M8")[1].z)));
+  rows.push(nrow("R4", 2017, 2019, { chip: "Not comparable", warn: true }));
+  rows.push(nrow("R8", 2017, 2019, { chip: "Not comparable", warn: true }));
+  var m4 = inside("M4"), m8 = inside("M8");
+  rows.push({ say: "Math: small on both tests. Grade 8 " + (m8 ? "sits inside" : "sits outside") + " NAEP’s margin. Grade 4 " + (m4 ? "sits inside it." : "sits outside it, which on one cut score in a sample of schools is a prompt to look closer, not a finding.") + " Reading: not comparable, because the 2019 state score dropped the essay." });
+  rows.push({ band: "The latest years, which do not match: NAEP 2022 to 2024, Maine Through Year 2023 to 2025." });
+  ["R4", "R8", "M4", "M8"].forEach(function (k) { rows.push(nrow(k, 2022, 2024, sd2(mtyaSeries(k)[2].z))); });
+  rows.push({ say: "NAEP shows no significant change in any of the four. The through-year averages moved by 0.15 or less. The years differ, so this is a loose reading and not a test." });
+  var t = table("", [["Grade and subject"], ["NAEP change, with margin", "num"], ["NAEP’s verdict"], ["Maine’s test change", "num"]], rows);
+  t.className = "side"; t.removeChild(t.querySelector("caption"));
+  document.getElementById("tbl-side").appendChild(t);
+}
+
+function drawAll() {
+  draw("p-naep-R", "naep", "R"); draw("p-state-R", "state", "R");
+  draw("p-naep-M", "naep", "M"); draw("p-state-M", "state", "M");
+}
+buildTables();
+drawAll();
+var lastW = document.getElementById("p-naep-R").clientWidth, timer;
+window.addEventListener("resize", function () {
+  clearTimeout(timer);
+  timer = setTimeout(function () { var w = document.getElementById("p-naep-R").clientWidth; if (w !== lastW) { lastW = w; drawAll(); } }, 120);
+});
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawAll);
+})();
+</script>
+</body>
+</html>

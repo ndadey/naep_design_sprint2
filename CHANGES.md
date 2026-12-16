@@ -44,7 +44,10 @@ Last updated December 16, 2026.
 
 **New pages**
 
-- `state-kit/`, `montana/`, `chatbot/`, `reporting-structure.html` and `deck/`.
+- `state-kit/`, `montana/`, `maine/`, `chatbot/`, `reporting-structure.html` and `deck/`.
+- The public `maine/` page leaves out one note from its private draft: an open
+  question about a Maine Department of Education release that has not been
+  put to the Department yet.
 
 ## Known limits
 
@@ -70,4 +73,4 @@ page and checks for script errors, failed requests, sideways scroll and broken
 hub links, then page-specific checks: every Answer Card state renders, Texas
 and Maryland read as described above, the console chart labels stay inside the
 frame in every state and subject view, and the Front Door answers a set of
-questions as expected. On December 16, 2026, all 192 checks passed across the 17 pages.
+questions as expected. On December 16, 2026, all 202 checks passed across the 18 pages.
