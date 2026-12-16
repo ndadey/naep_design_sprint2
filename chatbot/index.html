@@ -167,7 +167,7 @@ footer{max-width:1180px;margin:0 auto;padding:8px 20px 40px;font-size:12px;color
 </head>
 <body>
 <header class="mast"><div class="mast-in">
-  <div><span class="kicker">Next Gen NAEP &middot; concept prototype</span>
+  <div><a id="hub" href="../" hidden style="margin-bottom:12px;font:500 13px/1.2 Inter,system-ui,sans-serif;color:#DBA02B">&larr; All prototypes</a><span class="kicker">Next Gen NAEP &middot; concept prototype</span>
   <h1>Ask NAEP, by the rules</h1>
   <p class="lede">A chatbot with no language model in it. Every number is looked up, every difference is tested, and every answer shows the rules that shaped it. Ask a question, or paste a sentence and have it checked.</p></div>
   <div class="facts"><div class="fact"><b>12</b><span>stated rules</span></div><div class="fact"><b>0</b><span>generated numbers</span></div><div class="fact"><b>53</b><span>jurisdictions, 2019 to 2024</span></div></div>
@@ -187,16 +187,16 @@ footer{max-width:1180px;margin:0 auto;padding:8px 20px 40px;font-size:12px;color
     <ol id="rb"></ol>
     <details class="method"><summary>How it works, and what it cannot do yet</summary>
       <ol>
-        <li><b>Parse.</b> Keyword and pattern rules turn your words into a state, subject, grade, years and one of nineteen question types. The reading is shown on every answer.</li>
+        <li><b>Parse.</b> Keyword and pattern rules turn your words into a state, subject, grade, years and one of twenty-two question types. The reading is shown on every answer.</li>
         <li><b>Retrieve.</b> Numbers come from a table copied from the NCES NAEP Data Service: average scores and standard errors for 53 jurisdictions.</li>
         <li><b>Test.</b> A difference divided by its standard error must reach 1.96 before a direction word is used.</li>
-        <li><b>Grade.</b> The twelve rules assign a verdict: Supported, Partly supported, Suggestive at most, or Unsupported. A claim the snapshot cannot test is marked Not gradable here.</li>
+        <li><b>Grade.</b> The twelve rules assign a verdict: Supported, Partly supported, Suggestive at most, or Unsupported. A claim the snapshot cannot test is marked Not gradable here. A sentence that sets results from two different tests side by side is marked Not comparable.</li>
         <li><b>Compose.</b> The answer is assembled from sentences written in advance and filled with the tested numbers.</li>
       </ol>
       <ul>
         <li><b>The test is the simple one.</b> It treats the two estimates as independent and makes no adjustment. Checked on 16 Dec 2026 against the Data Service&rsquo;s own significance calls, it gave the same verdict in 207 of 210 comparisons: every jurisdiction across years in grade 4 math, and Montana against every state in grade 8 math. The three misses were borderline cases that NCES&rsquo;s stricter test calls not significant. A production version should call those endpoints directly.</li>
         <li><b>Achievement-level percentages</b> are loaded for every state for 2024. For 2019 and 2022 they are loaded for Montana and the nation only.</li>
-        <li><b>Not loaded:</b> student groups, urban districts, and years before 2019.</li>
+        <li><b>Not loaded:</b> student groups, urban districts, years before 2019, and any state test results. The NCES mapping of each state&rsquo;s grade 4 standard onto the NAEP scale (2019) is loaded.</li>
         <li><b>The parser is keyword-based.</b> It will misread some phrasings. When it cannot read a question, it says so.</li>
         <li><b>Check before citing.</b> Figures were copied by hand from the Data Service for this demo. Each answer links the call that returns them.</li>
       </ul>
@@ -217,10 +217,11 @@ const SUBJ={M:{name:'mathematics',short:'math',api:'mathematics',scale:'MRPCM'},
 const CUTS={M4:[214,249,282],M8:[262,299,333],R4:[208,238,268],R8:[243,281,323]};
 const JUR={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',DS:'DoDEA schools',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming',NP:'the nation'};
 /* NCES state mapping study, Table 2019a (grade 4): [NAEP equivalent, standard error] */
-const MAP2019={MT:{R4:[229,1.0],M4:[247,0.6],prog:'Smarter Balanced'},MS:{R4:[222,1.0],M4:[242,1.0]},MA:{R4:[233,1.4],M4:[250,0.9]},MD:{R4:[231,0.9],M4:[251,1.5],prog:'PARCC'},SC:{R4:[218,1.0],M4:[238,0.8]},DC:{R4:[228,1.8],M4:[244,0.7],prog:'PARCC'}};
+const MAP2019={AL:{R4:[220,1.1],M4:[235,1.2]},AK:{R4:[222,1.3],M4:[238,0.9]},AZ:{R4:[219,1.4],M4:[242,1.0]},AR:{R4:[225,0.9],M4:[234,1.0]},CA:{R4:[223,1.2],M4:[241,0.8],prog:'Smarter Balanced'},CO:{R4:[231,1.4],M4:[257,1.0]},CT:{R4:[224,1.3],M4:[242,1.0],prog:'Smarter Balanced'},DE:{R4:[218,1.1],M4:[239,1.6],prog:'Smarter Balanced'},DC:{R4:[228,1.8],M4:[244,0.7],prog:'PARCC'},FL:{R4:[220,1.0],M4:[236,1.2]},GA:{R4:[229,1.4],M4:[239,0.8]},HI:{R4:[221,1.9],M4:[242,0.7],prog:'Smarter Balanced'},ID:{R4:[225,0.9],M4:[243,0.8],prog:'Smarter Balanced'},IL:{R4:[236,1.3],M4:[253,1.3]},IN:{R4:[231,0.7],M4:[244,0.9]},IA:{R4:[207,0.8],M4:[224,0.8]},KS:{R4:[227,1.3],M4:[253,0.8]},KY:{R4:[222,1.3],M4:[244,0.9]},LA:{R4:[217,0.9],M4:[240,1.0],prog:'PARCC'},ME:{R4:[219,1.6],M4:[250,1.1]},MD:{R4:[231,0.9],M4:[251,1.5],prog:'PARCC'},MA:{R4:[233,1.4],M4:[250,0.9]},MI:{R4:[226,0.9],M4:[243,0.7]},MN:{R4:[223,2.2],M4:[240,1.3]},MS:{R4:[222,1.0],M4:[242,1.0]},MO:{R4:[225,1.2],M4:[244,1.2]},MT:{R4:[229,1.0],M4:[247,0.6],prog:'Smarter Balanced'},NE:{R4:[219,0.9],M4:[245,0.7]},NV:{R4:[222,1.2],M4:[242,1.0],prog:'Smarter Balanced'},NJ:{R4:[225,1.7],M4:[247,1.2]},NM:{R4:[231,1.7],M4:[250,1.5]},NY:{R4:[227,1.9],M4:[239,1.0],cauR:1},NC:{R4:[232,1.4],M4:[251,1.1]},ND:{R4:[230,1.4],M4:[250,0.7]},OH:{R4:[215,1.0],M4:[223,0.9]},OK:{R4:[237,1.0],M4:[245,1.1]},OR:{R4:[224,0.9],M4:[245,1.0],prog:'Smarter Balanced'},PA:{R4:[213,1.1],M4:[250,1.5]},RI:{R4:[236,1.2],M4:[255,0.8]},SC:{R4:[218,1.0],M4:[238,0.8]},SD:{R4:[226,1.3],M4:[245,1.1],prog:'Smarter Balanced'},TN:{R4:[238,1.1],M4:[244,1.3]},TX:{R4:[226,0.9],M4:[247,0.9]},UT:{R4:[231,1.4],M4:[246,1.2]},VT:{R4:[226,0.9],M4:[243,0.9],prog:'Smarter Balanced'},VA:{R4:[200,2.3],M4:[219,1.2]},WA:{R4:[220,1.3],M4:[240,0.9],prog:'Smarter Balanced'},WV:{M4:[238,1.1]},WI:{R4:[232,1.0],M4:[249,1.1]},WY:{R4:[232,1.0],M4:[246,1.0]}};
 const URL_MAP19='https://nces.ed.gov/nationsreportcard/studies/statemapping/table_2019a.aspx';
 const URL_MAP22='https://ies.ed.gov/nces/2026/02/mapping-state-proficiency-standards-naep-scales-results-2022-naep-reading-and-mathematics';
 const URL_NDE='https://www.nationsreportcard.gov/ndecore/landing';
+const NOWTEST={MT:{now:'MAST',was:'Smarter Balanced',year:2025,label:'2024-25'}};
 const TUDA=['albuquerque','atlanta','austin','baltimore','boston','charlotte','chicago','cleveland','dallas','denver','detroit','dcps','fort worth','houston','los angeles','miami','milwaukee','new york city','nyc','philadelphia','san diego','memphis','las vegas','jacksonville','tampa','louisville','greensboro','clark county','duval county','guilford county','hillsborough county','jefferson county','shelby county'];
 
 const RULES=[
@@ -231,11 +232,11 @@ const RULES=[
  {id:'R5',name:'No cause from a snapshot',text:'NAEP tests a new sample of students each time and assigns no one to a policy. The bot describes what changed and never says why. A causal claim can score "Suggestive at most".'},
  {id:'R6',name:'Exposure before credit',text:'A policy can only have reached the tested students in the school years between its start and the winter testing window. When a start year is given, the bot does that arithmetic.'},
  {id:'R7',name:'NAEP Proficient is not grade level',text:'Achievement levels are never translated into "grade level". When the phrase appears, the bot corrects it and shows both NAEP Basic and NAEP Proficient.'},
- {id:'R8',name:'Two tests, two yardsticks',text:'A state’s "proficient" and NAEP Proficient are different standards. The bot never subtracts one rate from the other. It places the state standard on the NAEP scale using the NCES mapping study.'},
+ {id:'R8',name:'Two tests, two yardsticks',text:'Every state test has its own scale and its own "proficient". The bot never sets one state’s test results beside another state’s, and never subtracts a state rate from a NAEP rate. NAEP is the common yardstick across states. The one bridge the bot uses is the NCES mapping study, which places a state’s standard on the NAEP scale and does not convert scores.'},
  {id:'R9',name:'Sort, don’t rank',text:'States are sorted into significantly higher, not significantly different, and significantly lower. The bot does not issue a 1-to-52 ranking that the data cannot support.'},
- {id:'R10',name:'One scale at a time',text:'Scores are never compared across subjects, whose scales are built separately, and a grade 4 to grade 8 difference is not read as growth. Results across a framework change wait for the bridge study.'},
+ {id:'R10',name:'One scale at a time',text:'A score means something only on its own scale. Scores are never compared across subjects or across tests, and a grade 4 to grade 8 difference is not read as growth. Between a state test and NAEP the bot compares the direction of change, never the level. A change of test, scale or cut score is a break that no trend crosses, and NAEP results across a framework change wait for the bridge study.'},
  {id:'R11',name:'Only the levels NAEP reports',text:'Nation, states, a set of large urban districts, and student groups. There are no results for a school, a classroom, a student, or most districts.'},
- {id:'R12',name:'No conversions, no forecasts',text:'Points are not converted into "months of learning" or into state test scores, and the bot does not predict results. It reports the latest release and says its date.'}
+ {id:'R12',name:'No conversions, no forecasts',text:'Points are not converted into "months of learning" or into state test scores (NAEP publishes no concordance with state tests), and the bot does not predict results. It reports the latest release and says its date.'}
 ];
 const RULE=Object.fromEntries(RULES.map(r=>[r.id,r]));
 
@@ -278,6 +279,8 @@ const STATE_NAMES=Object.entries(JUR).filter(([c])=>c!=='NP').map(([c,n])=>[n.to
   .sort((a,b)=>b[0].length-a[0].length);
 const NOT_CODES={IN:1,OR:1,ME:1,OK:1,HI:1,NP:1,DS:1};
 const POLICY='(law|laws|act|bill|polic(?:y|ies)|program\\w*|initiative\\w*|reform\\w*|curricul\\w*|mandate\\w*|legislat\\w*|investment\\w*|funding|spending|budget|scienceofreading|phonics|retention|tutoring|voucher\\w*|school choice|charter\\w*|class sizes?|teacher pay|pandemic|covid\\w*|closures?|remote learning|virtual learning|lockdowns?|esser|relief (?:funds?|money|dollars)|common core|new standards|governor\\w*|administration|superintendent\\w*|legislature|[hs]b ?\\d+|(?:cell ?)?phone bans?|four[- ]day (?:school )?weeks?|absentee\\w*|attendance|strategy|plan|approach|intervention\\w*|coaching|professional development|summer school|pre-?k|teachers|overhaul|rollout|adoption)';
+const TESTS=[['mcas','MA'],['staar','TX'],['mcap','MD'],['isat','ID'],['maap','MS'],['tcap','TN'],['tnready','TN'],['caaspp','CA'],['m-step','MI'],['pssa','PA'],['njsla','NJ'],['cmas','CO'],['ilearn','IN'],['sc ready','SC'],['wy-topp','WY'],['georgia milestones','GA'],['smarter balanced',null],['sbac',null],['parcc',null]];
+const TESTS_UC=[['MAST','MT'],['SOLs?','VA'],['FAST','FL'],['LEAP','LA']];
 const RX={
   math:/\bmath(ematics|s)?\b|\bnumeracy\b|\barithmetic\b/, read:/\bread(ing|ers?|s)?\b|\bliteracy\b|\bela\b|\billitera\w*|\bliterate\b|\bscienceofreading\b|\bphonics\b/,
   g4:/\b(4th|fourth)\b|\bgrade\s*(4|four)\b|\bg4\b|\belementary\b/, g8:/\b(8th|eighth)\b|\bgrade\s*(8|eight)\b|\bg8\b|\bmiddle[- ]school/,
@@ -296,7 +299,7 @@ const RX={
   convert:/\b(years?|months?|weeks?|semesters?) (of (learning|school\w*|instruction|progress)|behind|ahead)\b|\bgrade levels? (behind|ahead|below|above)\b|\bhow far behind\b|\b(years?|months?)[- ]worth\b|\bconvert\w*|\bpoints?\b.*\b(equal|equals|mean|means|worth)\b.*\b(year|month)|\b(year|month)s? of learning\b|\blearning loss in\b/,
   gradeLevel:/\bgrade[- ]level\b|\bcan(no|')?t read\b|\bcannot read\b|\bcan(no|')?t do (basic )?math\b|\billitera\w*|\bfunctionally\b|\bunable to read\b|\bknow how to read\b|\bcan read\b|\bable to read\b|\bread proficiently\b/,
   pctWord:/\bpercent\w*|%|\bshare\b|\bproportion\b|\bhow many (students|kids|children|4th|8th|fourth|eighth)\b|\bproficien\w*|\bbasic\b|\badvanced\b|\bachievement levels?\b/,
-  stateTest:/\bstate(?:'s|s)? (own )?(test\w*|assessment\w*|exam\w*|proficien\w*|standards?|cut scores?|report card)\b|\bour (own )?(state )?(test\w*|assessment\w*|exam\w*|proficien\w*)\b|\bsmarter balanced\b|\bsbac\b|\bparcc\b|\bmast\b|\bmcas\b|\bstaar\b|\bhonesty gap\b|\bcut scores?\b|\bstate-reported\b|\bstate says\b|\b(two|both|different) (tests|assessments|yardsticks)\b|\bmapp(ing|ed)\b|\btoo easy\b|\blow(er)? bar\b|\bnaep('s)? (is |are |looks |seems |scores are |numbers are |results are |rate is )?(so |much |way )*(lower|harder|tougher)\b|\b(than|versus|vs\.?) naep\b|\bnaep'?s\b.*\b(lower|higher|rate)\b/,
+  stateTest:/\bstate(?:'s|s)? (own )?(test\w*|assessment\w*|exam\w*|proficien\w*|standards?|cut scores?|report card|scale\w*)\b|\bproficien\w* (standards?|bars?|cuts?|cut scores?)\b|\b(performance|achievement) standards?\b|\bour (own )?(state )?(test\w*|assessment\w*|exam\w*|proficien\w*)\b|\bsmarter balanced\b|\bsbac\b|\bparcc\b|\bmast\b|\bmcas\b|\bstaar\b|\bhonesty gap\b|\bcut scores?\b|\bstate-reported\b|\bstate says\b|\b(two|both|different) (tests|assessments|yardsticks)\b|\bmapp(ing|ed)\b|\btoo easy\b|\blow(er)? bar\b|\bnaep('s)? (is |are |looks |seems |scores are |numbers are |results are |rate is )?(so |much |way )*(lower|harder|tougher)\b|\b(than|versus|vs\.?) naep\b|\bnaep'?s\b.*\b(lower|higher|rate)\b/,
   granular:/\b(schools?|districts?|count(y|ies)|cit(y|ies)|towns?|classrooms?|teachers?|principals?|my (kid|child|son|daughter|student|students|kids|children)('s)?|individual students?|each student|a student'?s?|zip codes?|neighborhoods?)\b/,
   group:/\b(native american\w*|american indian\w*|alaska native\w*|indigenous|white|black|african[- ]american\w*|hispanic\w*|latin[oaxe]s?|asian\w*|pacific islander\w*|multiracial|rac(e|es|ial)|ethnic\w*|low[- ]income|poverty|econom\w* disadvantaged|free (and|or) reduced|frl|lunch|students? with disabilit\w*|special ed\w*|iep|english learners?|ells?|multilingual|boys?|girls?|male|female|gender|gaps?|subgroups?|student groups?|equity|rural|urban|suburban|reservations?|tribal|private schools?|catholic|charter schools?|percentiles?|(lowest|highest|lower|higher)[- ]performing|struggling students|top students|bottom 10)\b/,
   other:/\b(puerto rico|guam|virgin islands|american samoa|bureau of indian education|bie schools?|science|writing|civics|geography|economics|u\.?s\.? history|history (scores?|results|assessment|test)|12th|twelfth|grade (12|twelve)|high[- ]school|seniors?|long[- ]term trend|ltt|age (9|13|17)|(9|13|17)[- ]year[- ]olds?)\b/,
@@ -309,6 +312,7 @@ const FRACS=[[/\btwo[- ]thirds\b/,66.7],[/\b(one|a)[- ]third\b|\bone in three\b/
 function parse(raw,ctx){
   ctx=ctx||{};const home=ctx.home||'MT';
   const p={raw,home,states:[],subjects:[],grades:[],years:[],pcts:[],tuda:null,f:{},assume:[]};
+  raw=String(raw).replace(/(^|[^\d.])(\d?\.\d+|[0-3])\s*SDs?\b/gi,'$1$2 standard deviations');
   let t=' '+String(raw).toLowerCase().replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g,' ').trim()+' ';
   t=t.replace(/national assessment of educational progress/g,'naep').replace(/nation's report card/g,'naep').replace(/science of reading/g,'scienceofreading');
   p.isQuestion=/\?\s*$/.test(String(raw).trim())||/^\s*(did|does|do|is|are|was|were|how|what|what's|why|where|which|can|could|has|have|will|who|when|should|would)\b/i.test(raw);
@@ -345,6 +349,20 @@ function parse(raw,ctx){
   if(pm){const pre=t.slice(0,pm.index).trim().split(' ').slice(-3).filter(w=>!/^(did|does|do|is|are|was|were|has|have|the|of|to|that|because|thanks|due|by|and|a|an|in|with|from|about|how|what|why|when|score|scores)$/.test(w));p.policyPhrase=(pre.join(' ')+' '+pm[0]).trim().replace(/scienceofreading/,'science of reading');for(const [n,c] of STATE_NAMES)if(p.policyPhrase.includes(n)){p.policyPhrase=p.policyPhrase.replace(n,JUR[c]);break;}}
   f.forecast=RX.forecast.test(t);f.convert=RX.convert.test(t);f.gradeLevel=RX.gradeLevel.test(t);
   f.pct=RX.pctWord.test(t)||p.pcts.length>0;f.stateTest=RX.stateTest.test(t);
+  p.tests=[];for(const [n,c] of TESTS)if(new RegExp('\\b'+n+'\\b').test(t))p.tests.push({n,c});for(const [n,c] of TESTS_UC)if(new RegExp('\\b'+n+'\\b').test(String(raw)))p.tests.push({n:n.toLowerCase(),c});
+  if(p.tests.length)f.stateTest=true;
+  let xs=p.states.slice();for(const x of p.tests)if(x.c&&!xs.includes(x.c))xs.push(x.c);
+  const tcs=[...new Set(p.tests.filter(x=>x.c).map(x=>x.c))];
+  const ours=f.usWe?(p.tests.find(x=>x.c&&new RegExp('\\b(our|my)\\s+(\\w+\\s+){0,2}'+x.n+'\\b','i').test(String(raw)))||((!p.states.length&&tcs.length===1&&!/\b(our|my) (own )?(state('s)? )?(tests?|assessments?|exams?)\b/.test(t))?p.tests.find(x=>x.c):null)):null;
+  if(ours){xs=[ours.c].concat(xs.filter(c=>c!==ours.c));}
+  else if(f.usWe&&xs.length>=1&&!xs.includes(home))xs.unshift(home);
+  if(!p.states.length){const tc=ours||p.tests.find(x=>x.c);if(tc&&!(f.usWe&&!ours&&tc.c!==home))p.states=[tc.c];}
+  p.xs=xs;
+  f.xState=f.stateTest&&(xs.length>=2||new Set(p.tests.map(x=>x.c||x.n)).size>=2);
+  f.xStd=/\b(hard(er|est)?|eas(y|ier|iest)|tough(er|est)?|rigor\w*|stringen\w*|lenient|strict\w*)\b|\b(high|higher|highest|low|lower|lowest|raised?|lowered) (the )?(bar|standards?|cuts?|cut scores?)\b|\b(proficien\w*|performance|achievement) (standards?|bars?|cuts?|cut scores?)\b|\b(standards?|bars?|cut scores?) (is|are|was|were) (higher|lower|harder|easier|tougher)\b/.test(t);
+  f.brk=f.stateTest&&(/\b(new|changed|chang\w+|switch\w*|replac\w*|revised|reset|rescal\w*)\b[^.?!]{0,30}\b(tests?|assessments?|exams?|scales?|cut scores?|vendors?)\b/.test(t)||/\b(tests?|assessments?|scales?|cut scores?) (were |was |has |have )?(been )?(changed|replaced|switched|revised|reset)\b/.test(t));
+  f.convScale=f.stateTest&&/\bconver\w*|\bequals?\b|\bequivalent\b|\bequat\w*|\btranslat\w*|\bcrosswalk\w*|\bconcordance\b|\bon (the|our|their|its|a|my) [\w' -]{0,40}scale\b|\bwhat\b.*\b(on|in) (naep|the naep scale)\b/.test(t)&&!/\b(standards?|cut scores?|cuts?|bar)\b/.test(t);
+  if(/\bconcordan\w*|\bcrosswalk\w*|\blink(ing|age)? stud\w*/.test(t))f.convScale=true;
   f.granular=RX.granular.test(tgs)||!!p.tuda;f.group=RX.group.test(t);
   f.other=RX.other.test(t);f.define=RX.define.test(t)&&!p.states.length&&!/percent|%|how many|share of/.test(t);
   f.meta=RX.meta.test(t);f.hello=RX.hello.test(t);
@@ -361,7 +379,7 @@ function parse(raw,ctx){
 }
 function inherit(p,last){
   const follow=/^ ?(and|what about|how about|same for|now|then|ok(ay)?,? (and|what about|now)|and what about)\b/.test(p.t)||(p.slotOnly&&p.words<=3&&(p.states.length||p.subjects.length||p.grades.length||p.years.length));
-  if(!last||!follow||['forecast','meta','define','fallback','granular','other','group'].includes(last.intent))return p;
+  if(!last||!follow||['forecast','meta','define','fallback','granular','other','group','convscale'].includes(last.intent))return p;
   const q=Object.assign({},last,{raw:p.raw,t:p.t,ts:p.ts,assume:[],carried:true,isQuestion:true});
   if(p.states.length)q.states=p.states;if(p.subjects.length)q.subjects=p.subjects;if(p.grades.length)q.grades=p.grades;if(p.years.length)q.years=p.years;
   if(p.f.nationWord&&!p.states.length){q.states=[];q.f=Object.assign({},last.f,{nationWord:true,usWe:false});}
@@ -736,24 +754,118 @@ function cardGradeLevel(p){
 }
 
 function cardStateTest(p){
-  const card=base(p,'statetest');let code=p.states[0];if(!code){code=p.home;p.assume.push((p.f.usWe?'\u201cWe\u201d and \u201cour\u201d read as ':'No state named, so I used ')+nm(p.home)+', the home state set above.');}const m=MAP2019[code];
+  const card=base(p,'statetest');let code=p.states[0];if(!code){code=p.home;p.assume.push((p.f.usWe?'“We” and “our” read as ':'No state named, so I used ')+nm(p.home)+', the home state set above.');}const m=MAP2019[code];
   finishReading(card,p,[Nm(code),'State test and NAEP','Asking: why the two differ']);
-  let h='<b>They are two tests with two yardsticks, so the rates are not supposed to match.</b> A state sets its own “proficient” standard on its own test. NAEP Proficient is a separate, national standard. Subtracting one rate from the other compares two different bars, so I will not do it.</p><p>What can be done is to place the state’s bar on the NAEP scale. NCES’s mapping study does exactly that.';
-  if(m){const r=m.R4,mm=m.M4,[rb,rp]=CUTS.R4,[mb,mp]=CUTS.M4,where=(v,b,pf)=>v<b?'below the NAEP Basic cut':v<pf?'inside the NAEP Basic range, '+(pf-v)+' point'+(pf-v===1?'':'s')+' below the NAEP Proficient cut of '+pf:'at or above the NAEP Proficient cut of '+pf;
-    h+=' In 2019, '+poss(code)+' grade 4 reading standard'+(m.prog?' ('+m.prog+')':'')+' landed at <b class="num">'+r[0]+'</b> on the NAEP scale, '+where(r[0],rb,rp)+'. Its grade 4 math standard landed at <b class="num">'+mm[0]+'</b>, '+where(mm[0],mb,mp)+'.';
-    card.blocks.push('<figure class="rlw"><figcaption>Where '+poss(code)+' 2019 grade 4 “proficient” standard falls on the NAEP scale (NCES mapping study, Table 2019a).</figcaption>'+ruler('R4',r[0],Nm(code))+ruler('M4',mm[0],Nm(code))+'</figure>');
+  const claim=!p.isQuestion&&(/\bnaep\b/.test(p.t)||p.f.cmpWord||/inflat|honesty gap|too easy|easier|lower bar|misleading|lying|\bgap\b/.test(p.t)),plain=!p.isQuestion&&!claim;
+  if(claim)card.verdict={k:'unsupported',label:'Not comparable',note:'the two results come from different tests, on different scales, with different cut scores'};
+  let h=(plain?'<b>I carry no state test results, so I cannot check a state test figure.</b> What I can say is how a state test relates to NAEP. ':'')+'<b>They are two tests with two yardsticks, so the rates are not supposed to match.</b> A state sets its own “proficient” standard on its own test. NAEP Proficient is a separate, national standard. Subtracting one rate from the other compares two different bars, so I will not do it. The same holds for scale scores: a state scale and the NAEP scale are different rulers, and a number on one has no meaning on the other.</p><p>What can be done is to place the state’s bar on the NAEP scale. NCES’s mapping study does exactly that.';
+  if(m&&(m.R4||m.M4)){
+    const where=(v,b,pf)=>v<b?'below the NAEP Basic cut':v<pf?'inside the NAEP Basic range, '+(pf-v)+' point'+(pf-v===1?'':'s')+' below the NAEP Proficient cut of '+pf:'at or above the NAEP Proficient cut of '+pf;
+    const parts=[];
+    if(m.R4)parts.push('grade 4 reading standard'+(m.prog?' ('+m.prog+')':'')+' landed at <b class="num">'+m.R4[0]+'</b> on the NAEP scale, '+where(m.R4[0],CUTS.R4[0],CUTS.R4[1]));
+    if(m.M4)parts.push((m.R4?'Its ':'')+'grade 4 math standard'+(!m.R4&&m.prog?' ('+m.prog+')':'')+' landed at <b class="num">'+m.M4[0]+'</b>'+(m.R4?'':' on the NAEP scale')+', '+where(m.M4[0],CUTS.M4[0],CUTS.M4[1]));
+    h+=' In 2019, '+poss(code)+' '+parts.join('. ')+'.'+(m.cauR?' NCES marks the reading value “interpret with caution”.':'')+(!m.R4?' The study has no grade 4 reading value for '+nm(code)+'.':'');
+    card.blocks.push('<figure class="rlw"><figcaption>Where '+poss(code)+' 2019 grade 4 “proficient” standard falls on the NAEP scale (NCES mapping study, Table 2019a).</figcaption>'+(m.R4?ruler('R4',m.R4[0],Nm(code)):'')+(m.M4?ruler('M4',m.M4[0],Nm(code)):'')+'</figure>');
     card.blocks.push('<p class="note"><b>A flag has a date.</b> These flags describe the test '+nm(code)+' gave in 2019. '+(code==='MT'?'Montana has since replaced Smarter Balanced with a new through-year test (MAST), so the 2019 flag is retired and no current flag can honestly be drawn until a new mapping is done.':'If the state has changed its test or its cut scores since then, the flag is retired until a new mapping is done.')+'</p>');
-    card.say.push('In 2019, '+poss(code)+' grade 4 reading standard mapped to '+r[0]+' on the NAEP scale, '+(r[0]<rp?'below':'at or above')+' the NAEP Proficient cut score of '+rp+'.');
-  }else{h+='</p><p class="absent">This snapshot carries the 2019 mapping for six jurisdictions (Montana, Mississippi, Massachusetts, Maryland, South Carolina and the District of Columbia). '+Nm(code)+' is in the full NCES table linked below.';
+    const k=m.R4?'R4':'M4',v=m[k][0],pf=CUTS[k][1];
+    card.say.push('In 2019, '+poss(code)+' grade 4 '+(k==='R4'?'reading':'math')+' standard mapped to '+v+' on the NAEP scale, '+(v<pf?'below':'at or above')+' the NAEP Proficient cut score of '+pf+'.');
+  }else{h+='</p><p class="absent">NCES’s 2019 mapping has no grade 4 value for '+nm(code)+'. The full table is linked below.';
     card.say.push('State proficiency standards and NAEP Proficient are different standards; NCES maps each state’s standard onto the NAEP scale.');}
-  h+='</p><p>Across states the pattern is consistent. In NCES’s newest mapping (2022 results), 48 of the 50 states studied had grade 4 reading standards at or above NAEP Basic, and six were in the NAEP Proficient range. A state “proficient” rate that is higher than its NAEP Proficient rate is the expected result of a lower bar, not evidence that either test is wrong.';
+  h+='</p><p>Across states the pattern is consistent. In NCES’s mapping of the 2022 results, 48 of the 50 states studied had grade 4 reading standards at or above NAEP Basic, and six were in the NAEP Proficient range. A state “proficient” rate that is higher than its NAEP Proficient rate is the expected result of a lower bar, not evidence that either test is wrong.';
   card.html='<p>'+h+'</p>';
   card.dont.push('The gap between the state rate and the NAEP rate is the share of students the state is misleading.');card.dont.push('NAEP Proficient is the grade-level standard the state should be hitting.');
   card.sources.push({label:'NCES state mapping study, Table 2019a (grade 4)',url:URL_MAP19},{label:'NCES 2026-014: mapping results from the 2022 assessments',url:URL_MAP22});
   card.follow=['What percent of '+poss(code)+' 4th graders are proficient in reading?','What does NAEP Proficient mean?','How did '+nm(code)+' do in grade 4 reading?'];
-  ledger(card,'R8','applied','The two proficiency rates were not subtracted. The state standard was placed on the NAEP scale using the NCES mapping study.');
+  ledger(card,'R8',claim?'fail':'applied',claim?'The sentence sets a state test result against a NAEP result. The two are not comparable, so the claim did not pass.':'The two proficiency rates were not subtracted. The state standard was placed on the NAEP scale using the NCES mapping study.');
   ledger(card,'R7','applied','NAEP Proficient is described as a NAEP standard and is not called grade level.');
+  if(plain)ledger(card,'R1','blocked','State test results are not in the snapshot, so the figure could not be checked.');
   ledger(card,'R1',m?'applied':'blocked',m?'Mapped values come from NCES Table 2019a.':'The mapped value for this state is not in the snapshot, so none is shown.');return card;
+}
+
+function mapCmp(A,B){const a=MAP2019[A],b=MAP2019[B],rows=[];for(const k of ['R4','M4'])if(a&&b&&a[k]&&b[k])rows.push({k,a:a[k],b:b[k],c:compare({v:a[k][0],se:a[k][1]},{v:b[k][0],se:b[k][1]})});return rows;}
+function cardCrossState(p){
+  const card=base(p,'crossstate'),xs=p.xs||[],A=xs[0],B=xs[1],std=p.f.xStd,pair=!!(A&&B),year=LATEST;
+  if(pair&&p.f.usWe&&A===p.home&&!p.states.includes(p.home))p.assume.push('“We” and “our” read as '+nm(p.home)+', the home state set above.');
+  if(xs.length>2)p.assume.push('I take two states at a time, so this is '+nm(A)+' and '+nm(B)+'.');
+  const cells=pair&&!std?needCells(p,false):[],mrows=pair?mapCmp(A,B):[];
+  finishReading(card,p,[pair?Nm(A)+' and '+nm(B):'All states','State tests',std?'Asking: which state sets the higher bar':'Asking: one state’s test against another’s']);
+  const mapTable=()=>'<div class="tw"><table class="tb"><tr><th>“Proficient” standard on the NAEP scale, 2019</th><th class="r">'+Nm(A)+'</th><th class="r">'+Nm(B)+'</th><th>Difference</th></tr>'+mrows.map(r=>'<tr><td>Grade 4 '+(r.k==='R4'?'reading':'math')+'</td><td class="r num">'+r.a[0]+' <small class="moe">±'+(1.96*r.a[1]).toFixed(1)+'</small></td><td class="r num">'+r.b[0]+' <small class="moe">±'+(1.96*r.b[1]).toFixed(1)+'</small></td><td>'+verdictCell(r.c)+' <small class="moe">±'+r.c.moe.toFixed(1)+'</small></td></tr>').join('')+'</table></div><p class="fine">NCES mapping study, Table 2019a: the NAEP score that matches each state’s grade 4 cut score. A higher number is a higher bar, not higher achievement. These describe the tests the states gave in 2019. A state that has changed its test or its cut scores since then needs a new mapping.'+[A,B].filter(c=>NOWTEST[c]).map(c=>' <b>'+Nm(c)+' has since replaced '+NOWTEST[c].was+' with '+NOWTEST[c].now+'.</b> Its 2019 figure describes the earlier test and says nothing about the current one.').join('')+'</p>';
+  if(std){
+    const easy=/\b(eas(y|ier|iest)|low(er|est)?|lenient|weaker|softer)\b/.test(p.t),want=easy?'lower':'higher';let lead='';
+    if(mrows.length){const k=mrows.filter(r=>r.c.dir===want).length,opp=mrows.filter(r=>r.c.sig&&r.c.dir!==want).length;
+      const brk=[A,B].filter(c=>NOWTEST[c]),stale=brk.length>0&&!(p.allYears||[]).includes(2019);
+      lead=(k===mrows.length?'<b>'+(stale?'In 2019, yes.':'Yes, as of 2019.')+'</b> ':k>0?'<b>In part'+(stale?', in 2019':'')+'.</b> ':opp===mrows.length?'<b>'+(stale?'In 2019, no: the reverse.':'No, the reverse.')+'</b> ':opp>0?'<b>'+(stale?'In 2019, no.':'No.')+'</b> ':'<b>The study cannot separate them.</b> ')+(stale?'For today I cannot say: '+brk.map(c=>nm(c)+' has since replaced '+NOWTEST[c].was+' with '+NOWTEST[c].now).join(' and ')+', and a change of test is a break. ':'');
+      if(!p.isQuestion)card.verdict=stale?{k:'open',label:'Not gradable here',note:'the 2019 mapping describes a test '+nm(brk[0])+' has since replaced'}:k===mrows.length?{k:'supported',label:'Supported',note:'in 2019 the mapped standards differ in the direction claimed'}:k>0?{k:'partly',label:'Partly supported',note:k+' of '+mrows.length+' mapped standards differ in the direction claimed'}:{k:'unsupported',label:'Unsupported',note:opp?'the mapped standards differ the other way':'the mapped standards are not significantly different'};}
+    card.html='<p>'+lead+'Two state tests cannot be compared directly, but their “proficient” bars can be placed on one scale. Each state builds its own test, on its own scale, and sets its own cut score. The NCES mapping study finds the NAEP score that matches each state’s cut, which puts every state’s bar on the NAEP scale.</p>';
+    if(pair&&mrows.length){card.blocks.push(mapTable());
+      const r=mrows[0];card.say.push('In 2019, '+poss(A)+' grade 4 '+(r.k==='R4'?'reading':'math')+' standard mapped to '+r.a[0]+' on the NAEP scale and '+poss(B)+' to '+r.b[0]+(r.c.sig?'.':', a difference that is not statistically significant.'));
+      card.dont.push('A higher bar means students there know more.');card.dont.push(Poss(A)+' test is '+(easy?'easier':'harder')+' than '+poss(B)+' today.');
+      ledger(card,'R3','applied','The difference between the two mapped standards was tested with the study’s published standard errors.');
+    }else{card.html+='<p class="absent">'+(pair?'NCES’s 2019 mapping has no grade 4 value for at least one of these, so I show no bar.':'Name two states and I will show where each one’s grade 4 bar sat on the NAEP scale in 2019.')+' The full table is linked below.</p>';
+      card.say.push('The NCES mapping study places each state’s proficiency standard on the NAEP scale, which is the valid way to compare how high states set the bar.');card.dont.push('Our state has the hardest test in the country.');}
+    ledger(card,'R8','applied','The two tests were not compared directly. Each state’s standard was placed on the NAEP scale using the NCES mapping study.');
+    ledger(card,'R1',mrows.length?'applied':'blocked',mrows.length?'Mapped values come from NCES Table 2019a.':'No mapped value is in the snapshot for this request, so none is shown.');
+  }else{
+    if(!p.isQuestion)card.verdict={k:'unsupported',label:'Not comparable',note:'the two results come from different tests, on different scales, with different cut scores'};
+    card.html='<p><b>Not comparable.</b> Each state builds its own test, on its own scale, with its own cut score for “proficient”. A higher score or a higher percent proficient on one state’s test does not mean higher achievement than a lower one on another state’s test. I carry no state test results, and I would not set two of them side by side if I did.</p>';
+    if(pair){
+      const rows=cells.map(cell=>({cell,a:get(cell,year,A),b:get(cell,year,B),c:compare(get(cell,year,A),get(cell,year,B))}));
+      card.html+='<p><b>What can be compared:</b> both states take NAEP, which is one test on one scale. Here is '+nm(A)+' against '+nm(B)+' on NAEP in '+year+'.</p>';
+      card.blocks.push('<div class="tw"><table class="tb"><tr><th>NAEP, '+year+'</th><th class="r">'+Nm(A)+'</th><th class="r">'+Nm(B)+'</th><th>Difference</th></tr>'+rows.map(r=>'<tr><td>'+cellShort(r.cell)+'</td><td class="r num">'+fmt(r.a.v)+'</td><td class="r num">'+fmt(r.b.v)+'</td><td>'+verdictCell(r.c)+' <small class="moe">±'+r.c.moe.toFixed(1)+'</small></td></tr>').join('')+'</table></div><p class="fine">▲ ▼ significant difference in score points, with its margin of error. ◇ not statistically significant.</p>');
+      if(mrows.length)card.blocks.push('<p>The two states also set their “proficient” bars in different places, which is one reason their rates cannot be compared.</p>'+mapTable());
+      const r=rows[0];card.say.push('On NAEP, the one test both states take, '+(r.c.sig?nm(A)+' scored significantly '+r.c.dir+' than '+nm(B):nm(A)+' and '+nm(B)+' were not significantly different')+' in '+year+' '+cellName(r.cell)+'.');
+      card.dont.push('Students in '+nm(A)+' outscored students in '+nm(B)+' on their state tests.');card.dont.push('A higher state proficiency rate means a stronger state.');
+      rows.forEach(r=>card.sources.push(src(r.cell,[A,B],[year])));sigNotes(card,rows.map(r=>r.c));
+      ledger(card,'R1','applied','NAEP figures come from the Data Service snapshot; the calls are listed under Source.');
+    }else{
+      card.html+='<p><b>What can be compared:</b> every state takes NAEP, which is one test on one scale, so a difference between states can be tested. To compare how high states set their bars, the NCES mapping study places each state’s “proficient” cut score on the NAEP scale.</p>';
+      card.say.push('State tests differ in content, scale and cut scores, so their results cannot be compared across states. NAEP results can.');card.dont.push('Our state has the highest test scores in the country.');
+    }
+    ledger(card,'R8',card.verdict?'fail':'blocked',(card.verdict?'The sentence sets one state’s test results beside another state’s, so the claim did not pass. ':'One state’s test results were not set beside another state’s. ')+'NAEP is the common yardstick across states.');
+    ledger(card,'R1','blocked','State test results are not in the snapshot, so none is shown.');
+  }
+  ledger(card,'R10',(!std&&card.verdict)?'fail':'applied',(!std&&card.verdict)?'The sentence reads results on one state’s scale against results on another state’s scale, so the claim did not pass.':'Each test keeps its own scale. No score was moved from one scale to another.');
+  card.sources.push({label:'NCES state mapping study, Table 2019a (grade 4)',url:URL_MAP19});
+  card.follow=pair?['Is '+nm(A)+' above the national average?','How do state test results compare with NAEP?','Where does '+nm(A)+' rank in grade 8 math?']:['Which state has the highest grade 8 math score?','How do state test results compare with NAEP?','Is '+nm(p.home)+' above the national average?'];
+  return card;
+}
+function cardXTrend(p){
+  const card=base(p,'xtrend'),code=needState(p),cells=needCells(p,false),year=LATEST;
+  const named=p.years.filter(y=>y<year),bases=named.length?[named[0]]:[2022,2019];
+  if(!named.length)p.assume.push((p.allYears||[]).some(y=>y>=year)?'NAEP’s latest results are from '+year+', so the NAEP side shows '+year+' against 2022 and 2019.':'No starting year named, so the NAEP side shows '+year+' against both 2022 and 2019.');
+  const ay=(p.allYears||[]).filter(y=>y>=2000&&y<=2026),by=p.f.brk?(ay.find(y=>!YEARS.includes(y))||ay[0]||null):null;
+  finishReading(card,p,[Nm(code),'State test and NAEP',cells.length===1?cellShort(cells[0]):cells.length+' subject-grade combinations',/\bnaep\b/.test(p.t)?'Asking: two trends side by side':'Asking: a state test trend']);
+  const rows=cells.map(cell=>({cell,cs:bases.map(b=>compare(get(cell,year,code),get(cell,b,code)))}));
+  const sdU=/\bstandard deviations?\b|\b\d+(\.\d+)?\s*sds?\b|\beffect sizes?\b/.test(p.t);
+  const numeric=!sdU&&(/\b\d+(\.\d+)?\s*(points?|pts)\b/.test(p.t)||/\b(up|down|rose|fell|gained|lost|dropped|increased|decreased)\s+(by\s+)?\d/.test(p.t));
+  const nt=NOWTEST[code],ys=(p.allYears||[]).filter(y=>y>=2000&&y<=2030),crosses=!!(nt&&ys.length>=2&&Math.min(...ys)<nt.year&&Math.max(...ys)>=nt.year);
+  if(!p.isQuestion)card.verdict=crosses?{k:'unsupported',label:'Not comparable',note:'the span crosses '+poss(code)+' change of test in '+nt.label+', and a change of test is a break'}:numeric?{k:'unsupported',label:'Not comparable',note:'points on one scale cannot be set against points on another; the directions can be compared'}:sdU?{k:'open',label:'Not gradable here',note:'standard deviation units are the right common unit, but I carry no state test results to check the sizes'}:{k:'open',label:'Not gradable here',note:'the NAEP half is tested below, and I carry no state test results for the other half'};
+  card.html='<p><b>Compare the direction of change within each test, never the levels.</b> A state test and NAEP are built on different scales. A 5-point change on one is not a 5-point change on the other, and a score on one cannot be read against a score on the other.</p>'+(crosses?'<p class="note"><b>A change of test is a break.</b> '+nt.now+' became '+poss(code)+' statewide test in '+nt.label+', replacing '+nt.was+'. The two tests sit on different scales, so a state test result from before the change cannot be set against one from after it. No line and no sentence crosses that break.</p>':p.f.brk?'<p class="note"><b>A change of test is a break.</b> '+(by?'A new test in '+by+' starts a new line. State results from before and after it are not comparable':'State results from before and after a new test, a new scale or new cut scores are not comparable')+' unless the state has run a study that links the two. NAEP reports 2019, 2022 and 2024 on one continuous line, so NAEP can describe the whole span.</p>':nt?'<p class="note"><b>'+Poss(code)+' state test line has a break.</b> '+nt.now+' became the statewide test in '+nt.label+', replacing '+nt.was+'. The two tests sit on different scales, so no state test trend crosses that change. NAEP reports 2019, 2022 and 2024 on one continuous line.</p>':'')+'<p><b>The NAEP side</b>, tested, for '+nm(code)+':</p>';
+  if(crosses)card.html=card.html.replace(/^(<p>.*?<\/p>)(<p class="note">.*?<\/p>)/,(m,a,b)=>b.replace('<p class="note">','<p>')+a);
+  card.blocks.push('<div class="tw"><table class="tb"><tr><th>Subject and grade</th>'+bases.map(b=>'<th>NAEP change, '+b+' to '+year+'</th>').join('')+'</tr>'+rows.map(r=>'<tr><td>'+cellShort(r.cell)+'</td>'+r.cs.map(c=>'<td>'+verdictCell(c)+' <small class="moe">±'+c.moe.toFixed(1)+'</small></td>').join('')+'</tr>').join('')+'</table></div>');
+  card.blocks.push('<p><b>The state test side</b> has to come from the state. I carry no state test results. To set it beside NAEP:</p><ol class="steps"><li><b>Same years, each test on its own scale.</b> Read the state’s change on the state test’s own scale, over the same span, with the margin the state reports.</li><li><b>Direction can be compared. Size needs a common unit.</b> To say one change is larger than the other, put both in standard deviation units. That takes the state’s mean and standard deviation, or its percentages at several achievement levels.</li><li><b>One percent-proficient figure is the weakest route.</b> How far a rate moves depends on where the cut score sits, so the same gain in learning moves the rate by different amounts on different tests.</li><li><b>A change of test, scale or cut score is a break.</b> No line and no sentence crosses it.</li></ol><p class="fine">Two tests can also disagree honestly. They cover different content, NAEP tests a sample of students in winter while a state usually tests everyone in spring, and the stakes differ.</p>');
+  const r=rows[0],c=r.cs[0],b=bases[0];
+  card.say.push(c.sig?Poss(code)+' NAEP '+cellName(r.cell)+' average was '+pts(c.diff)+' '+c.dir+' in '+year+' than in '+b+'.':Poss(code)+' NAEP '+cellName(r.cell)+' average in '+year+' was not significantly different from '+b+'.');
+  card.dont.push('The state test gained more than NAEP did.');card.dont.push('NAEP proves the state test gains are not real.');
+  rows.forEach(r=>card.sources.push(src(r.cell,[code],[...bases].reverse().concat([year]))));
+  card.follow=['How do state test results compare with NAEP?','Did '+poss(code)+' scores change since 2019?','What is a standard error?'];
+  ledger(card,'R8',numeric&&!p.isQuestion?'fail':'applied',numeric&&!p.isQuestion?'The sentence sets a point change on a state test against a point change on NAEP. Points on two scales are not one unit, so the claim did not pass.':sdU?'The sentence states its changes in standard deviation units, the common unit this rule asks for.':'Levels and point changes from the two tests were not set against each other.');
+  ledger(card,'R10',crosses&&!p.isQuestion?'fail':'applied',crosses?'The span crosses a change of test. A change of test is a break, and no trend crosses it.':'Each trend stays on its own scale'+((p.f.brk||nt)?', and the change of test is treated as a break that no trend crosses':'')+'.');
+  ledger(card,'R1','blocked','State test results are not in the snapshot, so none is shown.');
+  sigNotes(card,rows.flatMap(r=>r.cs));ledger(card,'R1','applied','NAEP figures come from the Data Service snapshot; the calls are listed under Source.');return card;
+}
+function cardConvScale(p){
+  const conc=/\bconcordan\w*|\bcrosswalk\w*|\blink(ing|age)? stud\w*/.test(p.t);
+  const card=base(p,'convscale');finishReading(card,p,conc?['NAEP scale and state test scales','Asking: whether a concordance exists']:['State test scale and NAEP scale','Asking: a conversion between scales']);
+  if(!p.isQuestion)card.verdict=conc?{k:'unsupported',label:'Unsupported',note:'NAEP publishes no concordance with state tests'}:{k:'unsupported',label:'Not comparable',note:'no table turns a score on one scale into a score on the other'};
+  const link=/\blink(ing|age)? stud\w*/.test(p.t)&&!/\bconcordan|\bcrosswalk/.test(p.t);
+  card.html='<p>'+(link?'<b>Linking studies exist, but none of them converts a score.</b> NAEP publishes no concordance with state tests, meaning no table that turns a score on one test into a score on the other, and I do not build one.':conc?'<b>No. NAEP publishes no concordance with state tests.</b> A concordance is a table that turns a score on one test into a score on another. None is published for NAEP and a state test, and I do not build one.':'<b>I will not convert a NAEP score into a state test score, or a state score into a NAEP score.</b> NAEP publishes no table for that, and I do not build one.')+' The two scales are built separately, from different questions, so a score on one cannot be read as a score on the other.</p><p><b>What does exist is narrower.</b> The NCES mapping study places one point from each state test, its “proficient” cut score, on the NAEP scale. It maps a standard. It does not convert a student’s score or a state’s average, and it does not make results from two state tests comparable.</p><p'+(link?'':' class="fine"')+'>Researchers have also linked group averages statistically, with stated error. NCES’s 2011 NAEP-TIMSS linking study estimated grade 8 TIMSS averages for states from their NAEP results, and the Stanford Education Data Archive places district results from state tests on a NAEP-based scale. Both are estimates for groups. Neither converts a student’s score, and I carry neither.</p>';
+  card.say.push('State test scores and NAEP scores are on different scales, and NAEP publishes no table that converts one into the other.');card.dont.push('Our state average is the same as a NAEP score of…');
+  card.sources.push({label:'NCES state mapping study, Table 2019a (grade 4)',url:URL_MAP19},{label:'NCES: 2011 NAEP-TIMSS linking study',url:'https://nces.ed.gov/nationsreportcard/studies/naep_timss/'},{label:'Stanford Education Data Archive: linking district test scores to a common scale (working paper)',url:'https://edopportunity.org/papers/wp16-09-v201604.pdf'});
+  const st=p.states[0]||p.home;card.follow=['How do state test results compare with NAEP?','Is '+poss(st)+' proficiency standard higher than '+poss(st==='WY'?'ID':'WY')+'?','What does NAEP Proficient mean?'];
+  ledger(card,'R12','blocked','A conversion between a state scale and the NAEP scale was asked for. NAEP publishes none, so none was produced.');
+  ledger(card,'R8','applied','The mapping study is described as a bridge for a standard, not for scores.');
+  ledger(card,'R10','applied','Each test keeps its own scale.');return card;
 }
 
 function cardGranular(p){
@@ -868,6 +980,7 @@ function route(p){
   const f=p.f;
   if(!p.raw||!String(p.raw).trim())return cardFallback(p);
   if(f.meta||f.hello)return cardMeta(p);
+  if(f.convScale)return cardConvScale(p);
   if(f.define)return cardDefine(p);
   if(f.other)return cardOther(p);
   if(f.forecast&&!f.causal)return cardForecast(p);
@@ -875,7 +988,11 @@ function route(p){
   const noState=!p.states.length&&!f.usWe,listQ=noState&&f.whichStates;
   if(f.granular&&!f.stateTest&&!listQ)return cardGranular(p);
   if(f.crossSubj||f.crossGrade)return cardCross(p);
-  if(f.stateTest)return cardStateTest(p);
+  if(f.stateTest){
+    if(f.xState||listQ)return cardCrossState(p);
+    if((f.trend||f.brk)&&!f.xStd)return cardXTrend(p);
+    return cardStateTest(p);
+  }
   if(f.group&&!(f.causal&&f.policy))return cardGroup(p);
   if(!f.causal){
     if(listQ&&f.trend)return cardMovers(p);
@@ -939,8 +1056,8 @@ function answer(text,ctx){
   }
   function buildStarters(){
     const S=nm(ctx.home),P=poss(ctx.home),ap=get('R4',2024,ctx.home,'AP');
-    const Q=['How did '+S+' do in grade 4 math?','Did '+P+' grade 4 math scores drop since 2019?','Is '+S+' above the national average in grade 8 reading?','Where does '+S+' rank in grade 8 math?','Which state has the highest grade 8 math score?','Which states improved in grade 4 math since 2022?','Why is our state test proficiency rate higher than NAEP’s?','How did my school district do?','How many months of learning did students lose?','Is '+S+' better at math than reading?','What will the 2026 scores show?','Are you ChatGPT?'];
-    const C=[ap?'Only '+fmt(ap.v)+'% of '+S+' 4th graders can read at grade level':'Two-thirds of American kids can’t read','Did our 2023 reading law raise grade 4 reading scores?',S+' outperformed the nation in 4th grade math thanks to our new curriculum',P+' 8th grade math scores held steady since 2022',S+' is in the top 10 in grade 8 math','The pandemic caused '+P+' grade 8 math decline'];
+    const Q=['How did '+S+' do in grade 4 math?','Did '+P+' grade 4 math scores drop since 2019?','Is '+S+' above the national average in grade 8 reading?','Where does '+S+' rank in grade 8 math?','Which state has the highest grade 8 math score?','Which states improved in grade 4 math since 2022?','Why is our state test proficiency rate higher than NAEP’s?','Our state test went up since 2022 but NAEP did not. Which is right?','Does NAEP build concordances?','How did my school district do?','How many months of learning did students lose?','Is '+S+' better at math than reading?','What will the 2026 scores show?','Are you ChatGPT?'];
+    const C=[ap?'Only '+fmt(ap.v)+'% of '+S+' 4th graders can read at grade level':'Two-thirds of American kids can’t read','Did our 2023 reading law raise grade 4 reading scores?',P+' state test scores are higher than '+(ctx.home==='WY'?'Montana':'Wyoming')+'’s',S+' outperformed the nation in 4th grade math thanks to our new curriculum',P+' 8th grade math scores held steady since 2022',S+' is in the top 10 in grade 8 math','The pandemic caused '+P+' grade 8 math decline'];
     const chips=a=>a.map(s=>'<button class="chip" type="button" data-q="'+esc(s)+'">'+esc(s)+'</button>').join('');
     starters.innerHTML='<h3>Ask a question</h3><div>'+chips(Q)+'</div><h3>Check a claim</h3><div>'+chips(C)+'</div>';
   }
@@ -958,6 +1075,7 @@ function answer(text,ctx){
   $('#clear').addEventListener('click',()=>{log.innerHTML='';ctx.last=null;welcome();rb.querySelectorAll('li').forEach(li=>{li.classList.remove('used');li.querySelector('.mk').textContent='';});});
   welcome();buildStarters();ask('Did Montana’s grade 4 math scores drop since 2019?',true);
   window.__ask=ask;
+  if(/(^|\.)github\.io$/.test(location.hostname)){const a=document.getElementById('hub');if(a){a.hidden=false;a.style.display='block';}}
 })();
 
 </script>

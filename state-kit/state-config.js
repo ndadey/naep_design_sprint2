@@ -28,7 +28,9 @@ window.STATE_CONFIG = {
     /* One current test. An earlier test is kept only as closed history behind a break. Each test has its own base year. */
     current: "mast",
     programs: {
-      mast: { name: "MAST", short: "MAST", baseYear: 2025 },
+      mast: { name: "MAST", short: "MAST", baseYear: 2025,
+        note: "OPI has reported a second statewide year. Statewide, ELA proficiency went from 43.1% to 45.6% and math proficiency from 36.9% to 40.5% between spring 2025 and spring 2026. Those figures are not by grade, and this file holds by-grade figures for spring 2025 only.",
+        noteSource: { label: "OPI news release, November 12, 2026", url: "https://content.govdelivery.com/accounts/MTOPI/bulletins/432634e" } },
       sbac: { name: "Smarter Balanced", short: "Smarter Balanced", baseYear: 2019, closed: true }
     },
     flags: {
