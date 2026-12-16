@@ -179,7 +179,7 @@
 
   <section class="methods">
     <h3>How this card is built</h3>
-    <p><b>Where you stand</b> &mdash; 2024 grade-8 mathematics average scores and achievement-level percentages for public schools come from the NAEP Data Service. The higher / not different / lower label is the Data Service&rsquo;s own significance test of each state against the national public average, run one state at a time, which is the comparison NCES prints in each state&rsquo;s snapshot report. All 51 scores, percentages and labels were re-checked on December 16, 2026.</p>
+    <p><b>Where you stand</b> &mdash; 2024 grade-8 mathematics average scores and achievement-level percentages for public schools come from the NAEP Data Service. The higher / not different / lower label is the Data Service&rsquo;s own significance test of each state against the national public average, run one state at a time, which is the comparison NCES prints in each state&rsquo;s snapshot report. That test allows for each state&rsquo;s students being part of the national sample, so a gap can be significant when it is close to the state&rsquo;s own margin of error. Texas is the one such case here. All 51 scores, percentages and labels were re-checked on December 16, 2026.</p>
     <p><b>Margin of error</b> &mdash; 1.96 times the published standard error, a 95% interval. The card shows no rank, because most neighbouring states in a ranking are closer together than their margins of error.</p>
     <p><b>Similar states</b> &mdash; the six states closest in child-poverty rate (U.S. Census ACS 2023, under age 18). That is one reasonable peer definition among several; a fuller model would also use English-learner share, disability rates and racial and ethnic composition. The margin on the peer difference is built from the published standard errors, treating the state samples as independent. It covers sampling error only, so the card also shows how the difference moves with four to eight peers. Differences are computed from unrounded scores, so they can differ slightly from subtracting the rounded numbers shown. The child-poverty rates were transcribed in June 2026 and have not been re-checked.</p>
     <p><b>Not in this prototype slice</b> &mdash; each state&rsquo;s own trend over time, other subjects and grades, and a multi-factor peer model. A production version would pull live from the NAEP Data Service API rather than use baked-in data.</p>
@@ -278,9 +278,12 @@ function headlineHTML(st){
   } else {
     sentence = `<b>${esc(st.n)}</b> eighth&#8209;graders scored <b>${st.s}</b> in mathematics in 2024 &mdash; ${pts} ${sig.word} the U.S. public&#8209;school average of ${NAT.score}, a <b>statistically significant</b> difference.`;
   }
+  const overlap = (st.g !== "S" && Math.abs(st.m - NAT.mean) <= moeOf(st))
+    ? ` The gap to the nation is about the size of that margin and still counts as significant, because NCES&rsquo;s test allows for ${esc(st.n)}&rsquo;s students being part of the national sample.`
+    : "";
   return `<p class="answer-state">${esc(st.n)} &middot; Grade 8 Mathematics &middot; 2024</p>
     <p class="headline">${sentence} &nbsp;<span class="pill ${sig.cls}">${sig.pill}</span></p>
-    <p class="note-soft"><b>How sure is that number?</b> ${esc(st.n)}&rsquo;s ${st.s} is an estimate from a sample of students, with a 95% margin of error of about <b>&plusmn;${f1(moeOf(st))} points</b>. This card does not print a rank: states next to each other in a ranking usually differ by less than that margin.</p>`;
+    <p class="note-soft"><b>How sure is that number?</b> ${esc(st.n)}&rsquo;s ${st.s} is an estimate from a sample of students, with a 95% margin of error of about <b>&plusmn;${f1(moeOf(st))} points</b>.${overlap} This card does not print a rank: states next to each other in a ranking usually differ by less than that margin.</p>`;
 }
 
 function statsHTML(st){
@@ -377,6 +380,10 @@ function render(abbr){
     c.addEventListener("click", ()=>render(c.dataset.st)));
   const want = (location.hash||"").replace(/^#/,"").toUpperCase();
   render(BY[want] ? want : "MS");
+  window.addEventListener("hashchange", ()=>{
+    const w = (location.hash||"").replace(/^#/,"").toUpperCase();
+    if(BY[w]) render(w);
+  });
 })();
 </script>
 </body>

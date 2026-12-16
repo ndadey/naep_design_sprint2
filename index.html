@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Next Gen NAEP — Design Sprint 2 Prototypes</title>
-<meta name="description" content="Working concept prototypes for the Next Gen NAEP reporting design sprint: the output landscape, a question-first front door, a synthesized answer card, a state leader console and a state microsite kit.">
+<meta name="description" content="Working concept prototypes for the Next Gen NAEP reporting design sprint: the output landscape, a question-first front door, a synthesized answer card, a state leader console, a state microsite kit, a rule-based chatbot and a recommended reporting structure.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
     --faint:#5F6982; --line:#E4E8EF; --line-strong:#CFD6E2;
     --blue:#2E5EAA; --blue-deep:#1B2A4A; --gold:#DBA02B; --gold-ink:#8A5D00;
     --blue-wash:#F0F5FC;
-    --c-map:#2E5EAA; --c-route:#1F7A52; --c-create:#B4451F; --c-console:#156B77; --c-kit:#5B3FA0; --c-chat:#8A5D00; --c-deck:#3A4660;
+    --c-map:#2E5EAA; --c-route:#1F7A52; --c-create:#B4451F; --c-console:#156B77; --c-kit:#5B3FA0; --c-chat:#8A5D00; --c-deck:#3A4660; --c-struct:#7A2E3B;
     --serif:"Fraunces",Georgia,serif;
     --sans:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
     --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
@@ -187,8 +187,19 @@
       <div class="tool-open">Open <span class="ar">&rarr;</span></div>
     </a>
 
-    <a class="tool" href="deck/" style="--accent:var(--c-deck)">
+    <a class="tool" href="reporting-structure.html" style="--accent:var(--c-struct)">
       <div class="tool-num">07</div>
+      <div class="tool-body">
+        <p class="tool-kicker">Recommendation</p>
+        <h2 class="tool-title">A reporting structure for NAEP</h2>
+        <p class="tool-desc">A recommended structure for NAEP reporting in four parts (evidence core, reporting rules, nine standard reports, editions), anchored on the two main uses of NAEP. Draft for discussion.</p>
+        <p class="tool-demo"><b>Demonstrates</b> &nbsp;How the prototypes on this page would fit into one reporting system. It reports no NAEP scores, and its dates, counts and quotations link to their sources.</p>
+      </div>
+      <div class="tool-open">Open <span class="ar">&rarr;</span></div>
+    </a>
+
+    <a class="tool" href="deck/" style="--accent:var(--c-deck)">
+      <div class="tool-num">08</div>
       <div class="tool-body">
         <p class="tool-kicker">Slide deck</p>
         <h2 class="tool-title">Reporting ideas</h2>
@@ -200,7 +211,7 @@
   </section>
 
   <div class="fit">
-    <b>How they fit together.</b> The <b>Landscape</b> diagnoses the problem: NAEP is used to say how the nation and each state are doing, and its outputs stop short of the next questions people ask. The <b>Front Door</b> tackles findability by letting people start from their question. The <b>Answer Card</b> turns real data into a synthesized answer for the public, and the <b>State Leader Console</b> reframes NAEP around the decisions a state faces, on a shared, source-tagged footing. Both raise the sharpest question for the sprint: how far past pure description is NAEP willing to go? The December additions take that question further: the <b>State Microsite Kit</b> shows what one state&rsquo;s edition could look like, <b>Ask NAEP, by the rules</b> shows guardrails working as stated rules, and the <b>deck</b> lays out the argument.
+    <b>How they fit together.</b> The <b>Landscape</b> diagnoses the problem: NAEP is used to say how the nation and each state are doing, and its outputs stop short of the next questions people ask. The <b>Front Door</b> tackles findability by letting people start from their question. The <b>Answer Card</b> turns real data into a synthesized answer for the public, and the <b>State Leader Console</b> reframes NAEP around the decisions a state faces, on a shared, source-tagged footing. Both raise the sharpest question for the sprint: how far past pure description is NAEP willing to go? The December additions take that question further: the <b>State Microsite Kit</b> shows what one state&rsquo;s edition could look like, <b>Ask NAEP, by the rules</b> shows guardrails working as stated rules, the <b>reporting structure</b> proposes how the pieces would fit into one system, and the <b>deck</b> lays out the argument.
   </div>
 
   <section class="changes" aria-labelledby="chg-h">
@@ -210,7 +221,7 @@
       <li><b>State Console.</b> The grade 4 reading anchor is now the public-school figure, 214 and 30% (it was the all-schools figure, 215 and 31%). The chart keeps its labels inside the frame and redraws for phone screens.</li>
       <li><b>Front Door.</b> Routing weighs the place as well as the task and no longer defaults to the home page. It adds a caution when a question asks for a cause, a single school, a district outside TUDA or an untested grade, and it says so when it cannot read a question.</li>
       <li><b>Landscape.</b> Replaced by the second iteration, which adds the use map and the four stops and fixes contrast and the phone layout.</li>
-      <li><b>New.</b> The State NAEP Microsite Kit, Ask NAEP by the rules, and the reporting ideas deck.</li>
+      <li><b>New.</b> The State NAEP Microsite Kit, Ask NAEP by the rules, the recommended reporting structure, and the reporting ideas deck.</li>
     </ul>
   </section>
 

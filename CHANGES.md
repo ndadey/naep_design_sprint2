@@ -15,6 +15,9 @@ Last updated December 16, 2026.
 - The comparison with similar-poverty states now reports the difference with a
   margin of error, says when the two cannot be told apart, shows how the result
   moves when four to eight peers are used, and no longer issues a verdict.
+- The methods note says why Texas is significantly below the nation although the
+  gap is about the size of its own margin of error: NCES's test allows for a
+  state's students being part of the national sample.
 - The national backdrop names the four states that scored lower than in 2022
   (Alaska, Florida, Idaho and Nevada). No state scored higher.
 
@@ -41,7 +44,7 @@ Last updated December 16, 2026.
 
 **New pages**
 
-- `state-kit/`, `chatbot/` and `deck/`.
+- `state-kit/`, `chatbot/`, `reporting-structure.html` and `deck/`.
 
 ## Known limits
 
@@ -68,5 +71,5 @@ page and checks for script errors, failed requests, sideways scroll and broken
 hub links, then page-specific checks: every Answer Card state renders, Texas
 and Maryland read as described above, the console chart labels stay inside the
 frame in every state and subject view, and the Front Door answers a set of
-questions as expected. On December 16, 2026, 115 of 116 checks passed. The one
+questions as expected. On December 16, 2026, 125 of 126 checks passed. The one
 failure is the State NAEP Microsite Kit's sideways scroll at phone width.
