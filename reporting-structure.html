@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>A recommended reporting structure for NAEP (draft for discussion)</title>
+<meta name="description" content="Discussion draft. One reporting structure for NAEP in four parts, anchored on the two things people use NAEP to say: how the nation is doing, and how a state is doing against the nation and against its own trend.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&amp;family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#16213A; --paper:#F5F6F8; --card:#FFFFFF; --gold:#DBA02B;
+  --blue:#2E5EAA; --blue-deep:#1B2A4A; --blue-tint:#DCE6F4;
+  --slate:#566180; --line:#E4E8EF; --line-strong:#CFD6E2;
+  --sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --serif:Fraunces,Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.65 var(--sans)}
+a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:2px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,.fig-scroll:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:2px}
+strong{font-weight:600}
+.skip{position:absolute;left:-9999px;top:0}
+.skip:focus{left:1rem;top:1rem;z-index:10;background:#fff;color:var(--ink);padding:.5rem .75rem;border-radius:6px}
+.wrap{max-width:74rem;margin:0 auto;padding:0 1.5rem}
+
+/* header */
+.masthead{background:var(--blue-deep);color:#fff;padding:1.6rem 0 2rem;border-bottom:4px solid var(--gold)}
+.masthead a{color:#fff}
+.masthead a:focus-visible{outline-color:var(--gold)}
+.site{margin:0 0 1.4rem;font:500 .78rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.site a{text-decoration:none;border-bottom:1px solid rgba(255,255,255,.5);padding-bottom:2px}
+.site a:hover{border-bottom-color:#fff}
+h1{font:500 clamp(1.9rem,4.4vw,2.9rem)/1.12 var(--serif);letter-spacing:-.01em;margin:0 0 1.1rem;max-width:22ch}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem .9rem;margin:0 0 1rem;font-size:.95rem;color:#D5DDEC}
+.badge{display:inline-block;background:var(--gold);color:var(--blue-deep);font:600 .78rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:.45rem .6rem;border-radius:4px}
+.disclaimer{margin:0;max-width:64ch;font-size:.95rem;line-height:1.55;color:#D5DDEC}
+
+/* layout */
+.layout{display:grid;grid-template-columns:15rem minmax(0,1fr);gap:2.5rem;align-items:start;padding-top:2rem;padding-bottom:3rem}
+main{min-width:0}
+.toc{position:sticky;top:4.5rem;max-height:calc(100vh - 5.5rem);overflow:auto;font-size:.9rem;line-height:1.35;padding-bottom:.25rem}
+.toc-title,.toc-m summary{font:500 .74rem/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--slate)}
+.toc-title{margin:0 0 .6rem}
+.toc ol,.toc-m ol{list-style:none;margin:0;padding:0}
+.toc ol{border-left:2px solid var(--line-strong)}
+.toc a{display:block;padding:.32rem 0 .32rem .85rem;margin-left:-2px;border-left:2px solid transparent;color:var(--ink);text-decoration:none}
+.toc a:hover{border-left-color:var(--blue);color:var(--blue)}
+.toc-m{display:none}
+article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:2.25rem 2.5rem 2.5rem}
+
+/* text */
+article h2{font:500 1.65rem/1.2 var(--serif);letter-spacing:-.005em;margin:2.75rem 0 .9rem;padding-top:1.1rem;border-top:3px solid var(--gold);scroll-margin-top:5rem}
+article h3{font:600 1.08rem/1.3 var(--sans);margin:1.9rem 0 .6rem;scroll-margin-top:5rem}
+article p{margin:0 0 1rem;max-width:72ch}
+article ul,article ol{margin:0 0 1.1rem;padding-left:1.35rem;max-width:72ch}
+article li{margin:.4rem 0}
+article li::marker{color:var(--slate)}
+.summary{background:#F3F6FB;border:1px solid var(--blue-tint);border-left:5px solid var(--blue);border-radius:10px;padding:1.4rem 1.6rem .6rem;margin:0 0 1.25rem}
+.summary h2{margin-top:0;padding-top:0;border-top:0}
+.summary h2 + p{font-size:1.14rem;line-height:1.55}
+.summary h3{margin-top:1.4rem}
+.terms{font-size:.88rem;line-height:1.5;color:var(--slate);border-bottom:1px solid var(--line);padding:0 0 1rem;margin:0 0 .25rem}
+.terms dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.2rem .9rem}
+.terms dt{font-weight:600;color:var(--ink)}
+.terms dd{margin:0}
+
+/* tables */
+.table-wrap{margin:1.1rem 0 1.5rem}
+table{border-collapse:collapse;width:100%;font-size:.93rem;line-height:1.45}
+th,td{text-align:left;vertical-align:top;padding:.65rem .8rem;border-bottom:1px solid var(--line)}
+thead th{font:500 .72rem/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--slate);background:var(--paper);border-bottom:1px solid var(--line-strong)}
+tbody td:first-child{font-weight:600}
+tbody tr:last-child td{border-bottom:0}
+.tag{display:inline-block;font:500 .68rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--blue-deep);background:var(--blue-tint);border-radius:3px;padding:.22rem .38rem;vertical-align:.08em;white-space:nowrap}
+
+/* diagram */
+.diagram{margin:1.1rem 0 1.25rem}
+.fig-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;padding:.5rem;background:#fff}
+.diagram svg{display:block;width:100%;min-width:700px;height:auto;font-family:var(--sans)}
+.d-title{font-size:15px;font-weight:600;fill:#16213A}
+.d-h{font-size:13px;font-weight:600;fill:#16213A}
+.d-b{font-size:12.5px;fill:#16213A}
+.d-q{font-size:11.5px;fill:#566180}
+.d-box{fill:#fff;stroke:#7B86A0;stroke-width:1}
+.d-tint{fill:#EEF1F6;stroke:#CFD6E2;stroke-width:1}
+.d-acc{fill:#E6EBF5;stroke:#2E5EAA;stroke-width:2}
+.d-line{fill:none;stroke:#566180;stroke-width:1.5}
+.fig-hint{display:none;font-size:.82rem;color:var(--slate);margin:.4rem 0 0}
+
+/* footer */
+footer{border-top:1px solid var(--line-strong);padding:1.5rem 0 2.5rem;font-size:.88rem;line-height:1.55;color:var(--slate)}
+footer p{margin:0 0 .5rem;max-width:82ch}
+
+@media (max-width:60rem){
+  .layout{grid-template-columns:minmax(0,1fr);gap:1.25rem;padding-top:1.25rem}
+  .toc{display:none}
+  .toc-m{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.8rem 1rem;margin:0 0 1rem}
+  .toc-m summary{cursor:pointer}
+  .toc-m ol{margin-top:.6rem;font-size:.95rem;line-height:1.35}
+  .toc-m a{display:block;padding:.4rem 0;color:var(--ink)}
+}
+@media (max-width:47.5rem){
+  body{font-size:1rem}
+  .wrap{padding-left:1rem;padding-right:1rem}
+  .masthead{padding:1.25rem 0 1.5rem}
+  article{padding:1.25rem 1rem 1.5rem;border-radius:10px}
+  article h2{font-size:1.42rem;margin-top:2.25rem}
+  .summary{padding:1.1rem 1rem .4rem}
+  .summary h2 + p{font-size:1.06rem}
+  .fig-hint{display:block}
+  table,thead,tbody,tr,th,td{display:block}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  tbody tr{border:1px solid var(--line-strong);border-radius:10px;padding:.7rem .9rem .45rem;margin:0 0 .75rem;background:#fff}
+  tbody td{border:0;padding:.3rem 0 .45rem}
+  tbody td::before{content:attr(data-label);display:block;font:500 .68rem/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--slate);margin:0 0 .12rem}
+  tbody td:first-child{font-size:1.02rem}
+}
+@media print{
+  body{background:#fff;font-size:10.5pt}
+  .skip,.toc,.toc-m,.fig-hint{display:none!important}
+  .masthead{background:#fff;color:#000;border-bottom:2px solid #000;padding:0 0 .6rem}
+  .masthead a,.meta,.disclaimer{color:#000}
+  .badge{background:#fff;color:#000;border:1px solid #000}
+  .layout{display:block;padding:0}
+  article{border:0;padding:0}
+  .fig-scroll{border:0;padding:0;overflow:visible}
+  .diagram svg{min-width:0}
+  article h2,article h3{break-after:avoid}
+  tr,figure,.summary{break-inside:avoid}
+  a{color:#000}
+  footer{border-top:1px solid #000}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="site"><a href="./">Next Gen NAEP · Design Sprint 2 prototypes</a></p>
+    <h1>A recommended reporting structure for NAEP</h1>
+    <p class="meta"><span class="badge">Draft for discussion</span> <span>December 16, 2026</span></p>
+    <p class="disclaimer">This is a discussion draft from a participant in the Next Gen NAEP design sprint. It is not a product or position of the National Assessment Governing Board, NCES or the sprint organizers.</p>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <nav class="toc" aria-label="On this page">
+    <p class="toc-title">On this page</p>
+    <ol>
+      <li><a href="#summary">Summary</a></li>
+      <li><a href="#what-people-use-naep-for">What people use NAEP for</a></li>
+      <li><a href="#why-the-current-structure-falls-short">Why the current structure falls short</a></li>
+      <li><a href="#options-considered">Options considered</a></li>
+      <li><a href="#part-1-the-evidence-core">Part 1: The evidence core</a></li>
+      <li><a href="#part-2-the-reporting-rules">Part 2: The reporting rules</a></li>
+      <li><a href="#part-3-the-standard-reports">Part 3: The standard reports</a></li>
+      <li><a href="#part-4-entrances-and-editions">Part 4: Entrances and editions</a></li>
+      <li><a href="#release-model">Release model</a></li>
+      <li><a href="#who-owns-what">Who owns what</a></li>
+      <li><a href="#roadmap">Roadmap</a></li>
+      <li><a href="#tradeoffs">Tradeoffs</a></li>
+      <li><a href="#risks-and-open-questions">Risks and open questions</a></li>
+      <li><a href="#how-this-builds-on-the-prototype-work">How this builds on the prototype work</a></li>
+      <li><a href="#sources">Sources</a></li>
+    </ol>
+  </nav>
+
+  <main id="main">
+    <details class="toc-m">
+      <summary>On this page</summary>
+      <ol>
+      <li><a href="#summary">Summary</a></li>
+      <li><a href="#what-people-use-naep-for">What people use NAEP for</a></li>
+      <li><a href="#why-the-current-structure-falls-short">Why the current structure falls short</a></li>
+      <li><a href="#options-considered">Options considered</a></li>
+      <li><a href="#part-1-the-evidence-core">Part 1: The evidence core</a></li>
+      <li><a href="#part-2-the-reporting-rules">Part 2: The reporting rules</a></li>
+      <li><a href="#part-3-the-standard-reports">Part 3: The standard reports</a></li>
+      <li><a href="#part-4-entrances-and-editions">Part 4: Entrances and editions</a></li>
+      <li><a href="#release-model">Release model</a></li>
+      <li><a href="#who-owns-what">Who owns what</a></li>
+      <li><a href="#roadmap">Roadmap</a></li>
+      <li><a href="#tradeoffs">Tradeoffs</a></li>
+      <li><a href="#risks-and-open-questions">Risks and open questions</a></li>
+      <li><a href="#how-this-builds-on-the-prototype-work">How this builds on the prototype work</a></li>
+      <li><a href="#sources">Sources</a></li>
+      </ol>
+    </details>
+
+    <article>
+<section aria-labelledby="summary" class="summary"><h2 id="summary">Summary</h2>
+<p>People use NAEP mainly to say two things: how the nation is doing, and how a state is doing against the nation and against its own trend. NAEP’s reporting should be organized so that those statements are right the first time, wherever they appear.</p>
+<p>The recommendation is one structure in four parts: an evidence core that NCES freezes at each release, reporting rules that NAGB owns, nine standard reports, and editions. Two headline reports carry the two statements, and seven supporting reports explain and extend them, for the nation, every state and every TUDA district. The Board, states and districts each publish an edition built from those reports.</p>
+<p>The part that changes most is the state edition. Each state agency receives its reports pre-filled under embargo and adds its own test results and policy timeline. The first reading of a state’s results then follows the same rules as the national one.</p>
+<p>The 2026 results come out on February 25, 2027. The plan is to prove the structure beside that release, use it for the 2028 results, and write it into the next contracts.</p>
+<h3 id="what-this-asks-of-nagb-and-nces">What this asks of NAGB and NCES</h3>
+<ol type="1">
+<li><strong>Rules (NAGB).</strong> Adopt eight reporting rules as testable standards in a revised reporting policy. The current policy statement dates from March 2017.</li>
+<li><strong>Evidence core (NCES).</strong> Publish every release as a frozen, downloadable record that includes item maps and the state-standard mapping.</li>
+<li><strong>Reports and editions (NCES and NAGB).</strong> Generate nine standard reports for every state and TUDA district, and offer each state a pre-filled edition under embargo.</li>
+<li><strong>Calendar (NAGB with NCES).</strong> Release at three speeds: the topline on release day, depth within about ten weeks, and links such as the state mapping within six months.</li>
+<li><strong>One open policy call (NAGB).</strong> Decide whether official reports may show named peer comparison sets. Current policy says subgroup results “are not used to adjust findings.”</li>
+</ol>
+</section><aside aria-label="Abbreviations" class="terms"><dl><dt>NAEP</dt><dd>National Assessment of Educational Progress, also called The Nation’s Report Card</dd><dt>NAGB</dt><dd>National Assessment Governing Board, which sets policy for NAEP</dd><dt>NCES</dt><dd>National Center for Education Statistics, which administers NAEP</dd><dt>TUDA</dt><dd>Trends in Urban Districts Assessment, NAEP for participating large urban districts</dd></dl></aside><h3 id="the-structure-at-a-glance">The structure at a glance</h3>
+<figure class="diagram">
+<div class="fig-scroll" role="region" aria-label="Diagram of the reporting structure" tabindex="0">
+<svg viewBox="0 0 760 496" role="img" aria-labelledby="rs-title rs-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="rs-title">Every edition is built from one core under one set of rules</title>
+<desc id="rs-desc">Three layers are stacked from the bottom up. Layer 1 is the evidence core, which NCES freezes at each release. It holds estimates, tests, statuses, item maps and state mapping. Layer 2 is the reporting rules, which NAGB owns: eight testable rules for what any report may claim. Layer 3 is the standard reports, which NCES generates and NAGB approves: two headline reports and seven supporting reports. Above them sit the editions, part 4, which are published sets of the same nine reports. There are five: National, from NAGB and NCES, the release site. Briefs, generated, a page per role. Open builds, by anyone, from the core. State, from the state agency, pre-filled. District, from the TUDA district, pre-filled. The state edition is the new product. Readers enter the editions by question, by place or by role. Beside the three layers is local evidence from a state or district: its own test results and standards, its policy and program timeline, and its chosen peer set and narrative. Local evidence joins only at the state and district editions, never enters the evidence core, and is kept in one labeled file.</desc>
+<defs>
+<marker id="rs-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+<path d="M0 1 L9.5 5 L0 9 z" fill="#566180"/>
+</marker>
+</defs>
+
+<text class="d-title" x="24" y="30">Every edition is built from one core under one set of rules</text>
+
+<rect class="d-tint" x="24" y="48" width="712" height="36" rx="8"/>
+<text class="d-b" x="380" y="71" text-anchor="middle">Readers enter by question, by place or by role</text>
+<path class="d-line" d="M380 84V103" marker-end="url(#rs-arrow)"/>
+
+<rect class="d-tint" x="24" y="104" width="712" height="132" rx="10"/>
+<text class="d-h" x="40" y="127">4. Editions: published sets of the nine reports</text>
+<text class="d-q" x="720" y="127" text-anchor="end">The state edition is the new product</text>
+
+<rect class="d-box" x="40" y="140" width="126.4" height="80" rx="8"/>
+<text class="d-h" x="103.2" y="164" text-anchor="middle">National</text>
+<text class="d-b" x="103.2" y="184" text-anchor="middle">NAGB and NCES</text>
+<text class="d-q" x="103.2" y="200" text-anchor="middle">the release site</text>
+
+<rect class="d-box" x="178.4" y="140" width="126.4" height="80" rx="8"/>
+<text class="d-h" x="241.6" y="164" text-anchor="middle">Briefs</text>
+<text class="d-b" x="241.6" y="184" text-anchor="middle">generated</text>
+<text class="d-q" x="241.6" y="200" text-anchor="middle">a page per role</text>
+
+<rect class="d-box" x="316.8" y="140" width="126.4" height="80" rx="8"/>
+<text class="d-h" x="380" y="164" text-anchor="middle">Open builds</text>
+<text class="d-b" x="380" y="184" text-anchor="middle">anyone</text>
+<text class="d-q" x="380" y="200" text-anchor="middle">from the core</text>
+
+<rect class="d-acc" x="455.2" y="140" width="126.4" height="80" rx="8"/>
+<text class="d-h" x="518.4" y="164" text-anchor="middle">State</text>
+<text class="d-b" x="518.4" y="184" text-anchor="middle">state agency</text>
+<text class="d-q" x="518.4" y="200" text-anchor="middle">pre-filled</text>
+
+<rect class="d-box" x="593.6" y="140" width="126.4" height="80" rx="8"/>
+<text class="d-h" x="656.8" y="164" text-anchor="middle">District</text>
+<text class="d-b" x="656.8" y="184" text-anchor="middle">TUDA district</text>
+<text class="d-q" x="656.8" y="200" text-anchor="middle">pre-filled</text>
+
+<path class="d-line" d="M232 264V237" marker-end="url(#rs-arrow)"/>
+<path class="d-line" d="M518.4 264V237" marker-end="url(#rs-arrow)"/>
+<path class="d-line" d="M656.8 264V237" marker-end="url(#rs-arrow)"/>
+<text class="d-q" x="244" y="254">the same nine reports for every edition</text>
+
+<rect class="d-box" x="24" y="264" width="416" height="56" rx="8"/>
+<text class="d-h" x="40" y="288">3. Standard reports</text>
+<text class="d-q" x="424" y="288" text-anchor="end">NCES generates, NAGB approves</text>
+<text class="d-b" x="40" y="306">Two headline reports and seven supporting reports</text>
+<path class="d-line" d="M232 340V321" marker-end="url(#rs-arrow)"/>
+
+<rect class="d-box" x="24" y="340" width="416" height="56" rx="8"/>
+<text class="d-h" x="40" y="364">2. Reporting rules</text>
+<text class="d-q" x="424" y="364" text-anchor="end">NAGB owns</text>
+<text class="d-b" x="40" y="382">Eight testable rules for what any report may claim</text>
+<path class="d-line" d="M232 416V397" marker-end="url(#rs-arrow)"/>
+
+<rect class="d-box" x="24" y="416" width="416" height="56" rx="8"/>
+<text class="d-h" x="40" y="440">1. Evidence core</text>
+<text class="d-q" x="424" y="440" text-anchor="end">NCES freezes at each release</text>
+<text class="d-b" x="40" y="458">Estimates, tests, statuses, item maps and state mapping</text>
+
+<rect class="d-tint" x="456" y="264" width="280" height="208" rx="10"/>
+<text class="d-h" x="472" y="288">Local evidence</text>
+<text class="d-q" x="720" y="288" text-anchor="end">state or district</text>
+<text class="d-b" x="472" y="316">Own test results and standards</text>
+<text class="d-b" x="472" y="334">Policy and program timeline</text>
+<text class="d-b" x="472" y="352">Chosen peer set and narrative</text>
+<text class="d-q" x="472" y="400">Joins at state and district editions</text>
+<text class="d-q" x="472" y="418">Never enters the evidence core</text>
+<text class="d-q" x="472" y="436">Kept in one labeled file</text>
+</svg>
+</div>
+<p class="fig-hint">On a small screen, scroll the diagram sideways to see all of it.</p>
+</figure>
+<p>Read it from the bottom up. The core holds the evidence, the rules govern what a report may say about it, and every edition publishes the same nine reports. Local evidence joins only at the state and district editions.</p>
+<h2 id="what-people-use-naep-for">What people use NAEP for</h2>
+<p>People use NAEP mainly to say two things. They talk about how the nation is doing, and they talk about how a particular state is doing, against the nation and against its own trend. The landscape scan found the same pattern from the supply side: headline results and jurisdiction data serve almost every audience. The structure is anchored on those two uses.</p>
+<div class="table-wrap"><table aria-label="The main uses of NAEP and what each needs" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Use</th>
+<th role="columnheader" scope="col">What people want to say</th>
+<th role="columnheader" scope="col">What must be tested</th>
+<th role="columnheader" scope="col">Report</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="Use" role="cell">The nation overall</td>
+<td data-label="What people want to say" role="cell">Whether national scores rose or fell</td>
+<td data-label="What must be tested" role="cell">This assessment against the last one, against 2019 and against the first year, for the average and the spread</td>
+<td data-label="Report" role="cell">1 and 2, for the nation</td>
+</tr>
+<tr role="row">
+<td data-label="Use" role="cell">A state against the nation</td>
+<td data-label="What people want to say" role="cell">Whether the state is above or below the nation</td>
+<td data-label="What must be tested" role="cell">The state against the nation’s public schools in the same year</td>
+<td data-label="Report" role="cell">1</td>
+</tr>
+<tr role="row">
+<td data-label="Use" role="cell">A state against its own trend</td>
+<td data-label="What people want to say" role="cell">Whether the state is up or down from earlier years</td>
+<td data-label="What must be tested" role="cell">The state now against the state in earlier years</td>
+<td data-label="Report" role="cell">2</td>
+</tr>
+<tr role="row">
+<td data-label="Use" role="cell">Where the two meet</td>
+<td data-label="What people want to say" role="cell">Whether the state’s change beat or trailed the nation’s</td>
+<td data-label="What must be tested" role="cell">The state’s change against the nation’s change over the same years</td>
+<td data-label="Report" role="cell">2</td>
+</tr>
+</tbody>
+</table></div>
+<p>The fourth row is where the two uses combine, and it is easy to say without a test. The Data Service already computes it, as the difference between two jurisdictions’ changes across two years.</p>
+<p>The two uses change the design in six ways:</p>
+<ol type="1">
+<li><strong>Two headline reports lead.</strong> Reports 1 and 2 open every edition and every role’s view. The other seven are supporting reports that explain, qualify or extend them.</li>
+<li><strong>Headline statements are generated, tested and locked.</strong> Each is a sentence with an earned verb, written once from the evidence core and identical in the national edition, a state edition and every brief.</li>
+<li><strong>The frame is fixed and named.</strong> A state is compared with the nation’s public schools, because state results cover public schools, and with its own earlier results. Peers and other frames come second.</li>
+<li><strong>The headline statements define the topline.</strong> They are the part of a release that must never wait, and everything else can follow as depth.</li>
+<li><strong>By place is the main entrance.</strong> A reader picks the nation or a state first, and questions and roles come after.</li>
+<li><strong>The rules that guard them come first.</strong> Rules 1, 2, 3 and 6 decide whether the two statements are sound.</li>
+</ol>
+<h2 id="why-the-current-structure-falls-short">Why the current structure falls short</h2>
+<p>Today’s structure follows NAEP’s own anatomy, leaves interpretation to each reader, stops above the state’s own evidence, waits on one slow release, and keeps a record that is hard to reuse.</p>
+<ul>
+<li><strong>Entry is by subject, grade and year.</strong> A June 2026 scan found seven families of NAEP products spread across two sites. Two or three headline products carry every audience, and readers must translate their question into NAEP’s filing system. (<a href="https://ndadey.github.io/naep_landscape/">NAEP Output Landscape</a>)</li>
+<li><strong>Interpretation is optional.</strong> Item maps, achievement-level descriptions and the state mapping study each correct a known misreading, but each sits in a separate tool or report. The <a href="https://www.nationsreportcard.gov/api_documentation.aspx">Data Service API documentation</a> covers scores, significance tests and gaps, but not item maps or the state mapping.</li>
+<li><strong>Nothing joins NAEP to a state’s own evidence.</strong> The Nation’s Report Card carries no state test results or policy history, and states have no common way to add them. After the 2024 release, <a href="https://www.educationnext.org/hard-lessons-from-new-naep-results/">Tim Daly wrote in Education Next</a> that almost every state “claimed victory.”</li>
+<li><strong>The release is one slow event.</strong> Testing for 2026 closed on <a href="https://ies.ed.gov/learn/blog/whats-horizon-2026-nations-report-card">March 20, 2026</a>, and results arrive on <a href="https://www.nagb.gov/news-and-events/news-releases/2026/the-2026-nation-s-report-card-to-be-released-on-february-25--202.html">February 25, 2027</a>, eleven months later. The state mapping for the 2022 assessment followed four years later, in <a href="https://ies.ed.gov/nces/2026/02/mapping-state-proficiency-standards-naep-scales-results-2022-naep-reading-and-mathematics">February 2026</a>.</li>
+<li><strong>The record is not built for reuse.</strong> The API guidance says results “are not intended to be stored in spreadsheets or databases” because they may change over time.</li>
+</ul>
+<p>NCES went from 104 staff to 12 between January 2025 and January 2026, according to <a href="https://www.gao.gov/assets/gao-27-109041.pdf">GAO</a>. A structure in which every report is written anew at each release is hard to sustain at that size.</p>
+<h2 id="options-considered">Options considered</h2>
+<p>Five structures were weighed. Federated editions are recommended because they fix interpretation and reach the state’s own evidence without adding federal writing work at each release.</p>
+<div class="table-wrap"><table aria-label="The five options considered" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Option</th>
+<th role="columnheader" scope="col">What it is</th>
+<th role="columnheader" scope="col">Limit on its own</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="Option" role="cell">Better front door</td>
+<td data-label="What it is" role="cell">A question router over today’s products</td>
+<td data-label="Limit on its own" role="cell">Easier to find, but nothing new to read and the misreadings stay</td>
+</tr>
+<tr role="row">
+<td data-label="Option" role="cell">Central role dashboards</td>
+<td data-label="What it is" role="cell">NAGB and NCES build role views for every state</td>
+<td data-label="Limit on its own" role="cell">Cannot hold state tests or policy history, and needs heavy federal staffing</td>
+</tr>
+<tr role="row">
+<td data-label="Option" role="cell">Open data only</td>
+<td data-label="What it is" role="cell">A complete API and files, with others building the reports</td>
+<td data-label="Limit on its own" role="cell">No shared rules, and it favors well-resourced intermediaries</td>
+</tr>
+<tr role="row">
+<td data-label="Option" role="cell">AI answer service</td>
+<td data-label="What it is" role="cell">Natural-language answers over NAEP results</td>
+<td data-label="Limit on its own" role="cell">Can repeat the known misreadings unless it answers from the core and passes the rule checks</td>
+</tr>
+<tr role="row">
+<td data-label="Option" role="cell"><strong>Federated editions (recommended)</strong></td>
+<td data-label="What it is" role="cell">One core, one set of rules, generated reports, and editions published by the Board, states and districts</td>
+<td data-label="Limit on its own" role="cell">Needs a policy revision and volunteer states to prove it</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="part-1-the-evidence-core">Part 1: The evidence core</h2>
+<p>The evidence core is one frozen, versioned record of everything a report may state about an assessment. Every edition reads from it, so a number cannot differ between the national site, a state site and a press brief.</p>
+<p>It holds seven kinds of content:</p>
+<ul>
+<li><strong>Estimates.</strong> Every reportable average, achievement-level percentage and percentile, by jurisdiction, grade, subject and student group, each with its standard error.</li>
+<li><strong>Tested comparisons.</strong> The significance of each difference across years, jurisdictions and student groups, computed once by NCES. NAEP <a href="https://nces.ed.gov/nationsreportcard/tdw/analysis/2000_2001/infer_multiplecompare.aspx">adjusts for multiple comparisons</a>, so a verdict can depend on which comparisons are tested together, and the official one has to be fixed in the record.</li>
+<li><strong>Reportability.</strong> A status for every value: reported, suppressed with the reason, not assessed, not mapped, or not yet released.</li>
+<li><strong>Comparability.</strong> A flag wherever a change of framework, device or accommodation policy limits a trend. The 2026 assessment needs these flags, because it introduces new frameworks and school devices.</li>
+<li><strong>Meaning.</strong> Achievement-level cut scores and descriptions, and item-map tasks with their scale positions.</li>
+<li><strong>Links.</strong> Each state’s proficiency standard mapped onto the NAEP scale, with its margin of error and any exclusion.</li>
+<li><strong>Provenance.</strong> The release version, date and method behind every value.</li>
+</ul>
+<p>Three requirements separate it from today’s data service:</p>
+<ol type="1">
+<li><strong>Frozen and versioned.</strong> A release is a dated version, and a correction issues a new version.</li>
+<li><strong>Complete.</strong> Item maps and mapping results sit in the record, where today they sit only inside tools and reports.</li>
+<li><strong>Readable as a file.</strong> An edition loads a dated file, so its figures cannot shift after it is published, and it does not depend on a live service.</li>
+</ol>
+<p>This is the data design from the prototype work. Every value carries its own source and status, and an honest empty cell counts as a deliverable.</p>
+<h2 id="part-2-the-reporting-rules">Part 2: The reporting rules</h2>
+<p>Eight rules state what any NAEP report may claim, and each one has a check that a machine can run before a page is published. They target the misreadings that recur at every release: Proficient read as grade level, noise read as movement, and credit claimed for policies the tested students never experienced. Rules 1, 2, 3 and 6 guard the two headline statements, so they are the first to settle.</p>
+<div class="table-wrap"><table aria-label="The eight reporting rules" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Rule</th>
+<th role="columnheader" scope="col">What a report must do</th>
+<th role="columnheader" scope="col">How it is checked</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="Rule" role="cell">1. Earned verbs</td>
+<td data-label="What a report must do" role="cell">Use “rose”, “fell”, “higher” or “lower” only for a statistically significant difference. Otherwise show the estimate with its margin of error, and never say “held steady”.</td>
+<td data-label="How it is checked" role="cell">Verbs are generated from the significance flag in the core</td>
+</tr>
+<tr role="row">
+<td data-label="Rule" role="cell">2. NAEP Proficient is not grade level</td>
+<td data-label="What a report must do" role="cell">Keep the NAEP prefix on every level. Show each percentage with the scale score, the can-do description and, where one exists, the state’s own standard on the NAEP scale.</td>
+<td data-label="How it is checked" role="cell">Every use of “grade level” sits in a corrective sentence</td>
+</tr>
+<tr role="row">
+<td data-label="Rule" role="cell">3. Breaks are drawn</td>
+<td data-label="What a report must do" role="cell">Show a changed test, standard, framework or device as two series with a gap. No line or difference crosses it unless a bridge study supports it.</td>
+<td data-label="How it is checked" role="cell">No chart series spans a comparability flag</td>
+</tr>
+<tr role="row">
+<td data-label="Rule" role="cell">4. Exposure before attribution</td>
+<td data-label="What a report must do" role="cell">Never credit a result to a policy. Where a policy sits beside a trend, show the first assessment whose students had full exposure, and rate NAEP-only evidence no higher than “suggestive”.</td>
+<td data-label="How it is checked" role="cell">Exposure year is computed from start year, entry grade and tested grade</td>
+</tr>
+<tr role="row">
+<td data-label="Rule" role="cell">5. Absence is stated</td>
+<td data-label="What a report must do" role="cell">Show a suppressed, unmapped or unreleased value as absent, with the reason. Never draw it as zero or estimate it.</td>
+<td data-label="How it is checked" role="cell">No empty value renders as a number</td>
+</tr>
+<tr role="row">
+<td data-label="Rule" role="cell">6. Comparisons name their frame</td>
+<td data-label="What a report must do" role="cell">Say who is in any rank or peer set and why, mark which differences are significant, and offer a second frame. Scores are never adjusted.</td>
+<td data-label="How it is checked" role="cell">Each comparison carries its definition and an alternative</td>
+</tr>
+<tr role="row">
+<td data-label="Rule" role="cell">7. NAEP stops at the sample</td>
+<td data-label="What a report must do" role="cell">Report for the nation, states and TUDA districts only. Below that, hand off to named local evidence.</td>
+<td data-label="How it is checked" role="cell">No page presents a school or student result</td>
+</tr>
+<tr role="row">
+<td data-label="Rule" role="cell">8. Every number shows its source</td>
+<td data-label="What a report must do" role="cell">Show the assessment, year and release version for each figure, and label any value a state added as the state’s.</td>
+<td data-label="How it is checked" role="cell">Every figure links to its record in the core</td>
+</tr>
+</tbody>
+</table></div>
+<p>Most of the rules restate what policy already says. The Board’s <a href="https://www.nagb.gov/content/dam/nagb/en/documents/policies/reporting-release-dissemination-of-NAEP-results-policy-statement.pdf">2017 reporting policy</a> bars reports that “suggest or imply causal relationships” and requires language on the limits of state and district comparisons. The Board also says its <a href="https://www.nagb.gov/naep/NAEP-achievement-levels.html">achievement levels</a> “are distinct from those used on state assessments.” The change is that the rules become testable and travel with the data into every edition.</p>
+<p>Rule 1 cuts both ways on purpose, because a difference that is not significant is not evidence that nothing changed. A <a href="https://mathematica.org/blogs/state-and-local-naep-declines-were-more-universal-than-commonly-reported">Mathematica reanalysis</a> of the 2022 results found that grade 4 reading “likely declined in 25 of 26 districts,” while NCES reported significant declines in 9 and no significant change in the other 17.</p>
+<p>Checks of this kind have run on a prototype. The Montana exemplar built for this sprint passed 376 automated checks across eight pages, including a grade-level language audit and the consistency of each figure across pages. Passing them shows that a page is consistent with itself. To show that it is accurate, the same checks have to run against the frozen evidence core.</p>
+<h2 id="part-3-the-standard-reports">Part 3: The standard reports</h2>
+<p>Nine standard reports answer the questions readers arrive with, and each is generated for the nation, every state and every TUDA district at release. Reports 1 and 2 are the headline reports. They carry the two statements people use NAEP to make, and they open every edition. The other seven support them: reports 3 and 9 keep the headline statements sound, and reports 4 to 8 explain and extend them. Seven of the nine can be built from NAEP alone, and reports 4 and 8 are complete only when a state adds its own evidence.</p>
+<div class="table-wrap"><table aria-label="The nine standard reports" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Report</th>
+<th role="columnheader" scope="col">Built from NAEP alone</th>
+<th role="columnheader" scope="col">A state or district adds</th>
+<th role="columnheader" scope="col">Ends as</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="Report" role="cell">1. Where do we stand? <span class="tag">headline</span></td>
+<td data-label="Built from NAEP alone" role="cell">The state against the nation’s public schools, with each difference tested. For the nation, the average, the spread and the NAEP levels</td>
+<td data-label="A state or district adds" role="cell">Nothing</td>
+<td data-label="Ends as" role="cell">A finding</td>
+</tr>
+<tr role="row">
+<td data-label="Report" role="cell">2. Is it changing? <span class="tag">headline</span></td>
+<td data-label="Built from NAEP alone" role="cell">Change since the last assessment, since 2019 and since the first year, with breaks drawn, and whether a state’s change differs from the nation’s</td>
+<td data-label="A state or district adds" role="cell">Nothing</td>
+<td data-label="Ends as" role="cell">A finding</td>
+</tr>
+<tr role="row">
+<td data-label="Report" role="cell">3. What does the score mean?</td>
+<td data-label="Built from NAEP alone" role="cell">The scale with NAEP levels, can-do descriptions and item-map tasks near the average</td>
+<td data-label="A state or district adds" role="cell">Nothing</td>
+<td data-label="Ends as" role="cell">An explanation</td>
+</tr>
+<tr role="row">
+<td data-label="Report" role="cell">4. How does our own test compare?</td>
+<td data-label="Built from NAEP alone" role="cell">The state’s standard on the NAEP scale where a mapping exists, and a stated absence where it does not</td>
+<td data-label="A state or district adds" role="cell">Its proficiency rates and test series, on separate axes</td>
+<td data-label="Ends as" role="cell">A decision for the state, or an uncertainty</td>
+</tr>
+<tr role="row">
+<td data-label="Report" role="cell">5. Which students are furthest behind?</td>
+<td data-label="Built from NAEP alone" role="cell">Gaps by student group, percentiles and the share below NAEP Basic</td>
+<td data-label="A state or district adds" role="cell">Local data that can test each statewide pattern</td>
+<td data-label="Ends as" role="cell">A question for local data</td>
+</tr>
+<tr role="row">
+<td data-label="Report" role="cell">6. Where is attention most needed?</td>
+<td data-label="Built from NAEP alone" role="cell">Standing, trajectory and distribution for each grade and subject, with the logic shown</td>
+<td data-label="A state or district adds" role="cell">Its own priorities</td>
+<td data-label="Ends as" role="cell">A question for local data</td>
+</tr>
+<tr role="row">
+<td data-label="Report" role="cell">7. Compared to whom?</td>
+<td data-label="Built from NAEP alone" role="cell">The nation, plus one peer set defined by a stated criterion</td>
+<td data-label="A state or district adds" role="cell">A peer set it chooses, labeled as its own</td>
+<td data-label="Ends as" role="cell">A value to weigh</td>
+</tr>
+<tr role="row">
+<td data-label="Report" role="cell">8. Did what we did work?</td>
+<td data-label="Built from NAEP alone" role="cell">The exposure calendar: which entry cohort each assessment tests</td>
+<td data-label="A state or district adds" role="cell">Its policy timeline and evidence beyond NAEP</td>
+<td data-label="Ends as" role="cell">An uncertainty to investigate</td>
+</tr>
+<tr role="row">
+<td data-label="Report" role="cell">9. What can we say?</td>
+<td data-label="Built from NAEP alone" role="cell">Statements graded supported, suggestive or unsupported, and the limits: not a school, not a child, not a cause</td>
+<td data-label="A state or district adds" role="cell">Nothing</td>
+<td data-label="Ends as" role="cell">A decision about communication</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every report has the same form: the question, the answer and its type, the supporting analysis, and what to watch. The type, shown in the last column, matters because NAEP often returns a sharper question where a reader hoped for a decision. Report 7 depends on the open policy call in the summary.</p>
+<h2 id="part-4-entrances-and-editions">Part 4: Entrances and editions</h2>
+<p>Readers enter by question, by place or by role, and every entrance leads to the same nine reports.</p>
+<ul>
+<li><strong>By question.</strong> Plain arrival questions route to a report. A Montana prototype used twelve, with a box for typed questions.</li>
+<li><strong>By place.</strong> The nation, a state or a TUDA district. This is the main entrance, because both main uses start from a place.</li>
+<li><strong>By role.</strong> Six renderings of the same reports. Each opens with the two headline reports, and the table shows where it goes next.</li>
+</ul>
+<div class="table-wrap"><table aria-label="The six role views" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Role</th>
+<th role="columnheader" scope="col">Goes next to</th>
+<th role="columnheader" scope="col">Form</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="Role" role="cell">State education leaders</td>
+<td data-label="Goes next to" role="cell">Reports 4, 6 and 8</td>
+<td data-label="Form" role="cell">Full working views</td>
+</tr>
+<tr role="row">
+<td data-label="Role" role="cell">Legislators and staff</td>
+<td data-label="Goes next to" role="cell">Reports 8, 4 and 7</td>
+<td data-label="Form" role="cell">One-page brief with graded claims</td>
+</tr>
+<tr role="row">
+<td data-label="Role" role="cell">Press</td>
+<td data-label="Goes next to" role="cell">Reports 9 and 3</td>
+<td data-label="Form" role="cell">Fact sheet with earned verbs and a pre-publication checklist</td>
+</tr>
+<tr role="row">
+<td data-label="Role" role="cell">Public and families</td>
+<td data-label="Goes next to" role="cell">Reports 3 and 9</td>
+<td data-label="Form" role="cell">Plain language, phone first</td>
+</tr>
+<tr role="row">
+<td data-label="Role" role="cell">District and school leaders</td>
+<td data-label="Goes next to" role="cell">Reports 9, 5 and 4</td>
+<td data-label="Form" role="cell">A “NAEP stops here” page that pairs state signals with local evidence</td>
+</tr>
+<tr role="row">
+<td data-label="Role" role="cell">Researchers</td>
+<td data-label="Goes next to" role="cell">Report 8, plus the evidence core</td>
+<td data-label="Form" role="cell">Methods, uncertainty and downloads</td>
+</tr>
+</tbody>
+</table></div>
+<p>An edition is a published set of the reports. Five kinds cover every publisher.</p>
+<div class="table-wrap"><table aria-label="The five kinds of edition" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Edition</th>
+<th role="columnheader" scope="col">Published by</th>
+<th role="columnheader" scope="col">May add</th>
+<th role="columnheader" scope="col">May not change</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="Edition" role="cell">National</td>
+<td data-label="Published by" role="cell">NAGB runs the release and NCES supplies the content</td>
+<td data-label="May add" role="cell">Release highlights and commentary, under the same rules</td>
+<td data-label="May not change" role="cell">Headline statements, figures and rule checks, as in every edition</td>
+</tr>
+<tr role="row">
+<td data-label="Edition" role="cell">State</td>
+<td data-label="Published by" role="cell">State education agency</td>
+<td data-label="May add" role="cell">Its test results, standards, policy timeline, chosen peer set and narrative</td>
+<td data-label="May not change" role="cell">Headline statements, NAEP figures, rule checks and absence statements</td>
+</tr>
+<tr role="row">
+<td data-label="Edition" role="cell">District</td>
+<td data-label="Published by" role="cell">TUDA district</td>
+<td data-label="May add" role="cell">The same additions at district level</td>
+<td data-label="May not change" role="cell">The same limits</td>
+</tr>
+<tr role="row">
+<td data-label="Edition" role="cell">Briefs</td>
+<td data-label="Published by" role="cell">NCES, generated for every jurisdiction and role</td>
+<td data-label="May add" role="cell">Nothing, by design: one printable page</td>
+<td data-label="May not change" role="cell">Everything is fixed</td>
+</tr>
+<tr role="row">
+<td data-label="Edition" role="cell">Open builds</td>
+<td data-label="Published by" role="cell">Press, researchers and analytics firms</td>
+<td data-label="May add" role="cell">Anything, built on the evidence core</td>
+<td data-label="May not change" role="cell">May claim conformance only after passing the public rule checks</td>
+</tr>
+</tbody>
+</table></div>
+<p>The state edition is the new product, and its contract has five terms:</p>
+<ol type="1">
+<li>It arrives pre-filled under embargo, with the state’s nine reports and its briefs.</li>
+<li>It is a set of static files with no build step, hosted on the state’s own site.</li>
+<li>State-added values live in a separate labeled file with the same source and status fields.</li>
+<li>The headline statements, NAEP figures, rule checks and absence statements are locked.</li>
+<li>A conformance check runs before publishing, and its result is public. It also checks state-added figures against the state’s own published results.</li>
+</ol>
+<p>The embargo already works this way in part. The <a href="https://nces.ed.gov/nationsreportcard/subject/participating/pdfs/2026_naep_state_guide.pdf">2026 state guide</a> says NAEP State Coordinators “will receive selected data for review” before release, and states may publish their own results at release time. The 2017 policy says NCES “sets embargo policies in collaboration with the Governing Board,” so a pre-filled edition is a change to embargo terms and not to law.</p>
+<h2 id="release-model">Release model</h2>
+<p>NAEP should release at three speeds, so that the topline does not wait on depth and every state is ready on the morning of release. Current policy makes all valid data available in the data tools “at the time of initial public release,” so staging is a policy change, and it is worth making only if it brings the topline forward. The headline statements for the nation and every state are the part that must never wait. The timings below are proposals for NCES to test.</p>
+<div class="table-wrap"><table aria-label="Release stages" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Stage</th>
+<th role="columnheader" scope="col">When</th>
+<th role="columnheader" scope="col">What is released</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="Stage" role="cell">Embargoed preparation</td>
+<td data-label="When" role="cell">About three weeks before release</td>
+<td data-label="What is released" role="cell">Each state and TUDA district receives its pre-filled edition and briefs, and adds its own evidence</td>
+</tr>
+<tr role="row">
+<td data-label="Stage" role="cell">Topline</td>
+<td data-label="When" role="cell">Release day</td>
+<td data-label="What is released" role="cell">Evidence core version 1 and the national edition. The two headline reports lead, with every other report that needs no state input, for every jurisdiction</td>
+</tr>
+<tr role="row">
+<td data-label="Stage" role="cell">Depth</td>
+<td data-label="When" role="cell">Within about ten weeks</td>
+<td data-label="What is released" role="cell">Scores by content area, questionnaire results, finer student groups and new item-map tasks</td>
+</tr>
+<tr role="row">
+<td data-label="Stage" role="cell">Links</td>
+<td data-label="When" role="cell">Within six months</td>
+<td data-label="What is released" role="cell">State-standard mapping for that assessment year, linking studies and restricted-use files</td>
+</tr>
+<tr role="row">
+<td data-label="Stage" role="cell">Between releases</td>
+<td data-label="When" role="cell">Continuous</td>
+<td data-label="What is released" role="cell">Exposure calendars, explainers and the next release date, with no new achievement claims</td>
+</tr>
+</tbody>
+</table></div>
+<p>Until a new mapping arrives, report 4 shows the latest published one, labeled with its year.</p>
+<p>The structure shortens the path to release in one way only. Reports are generated from templates the Board approves in advance, so report writing and draft review leave the critical path. Scaling and bridge studies still set the earliest date. No public account was found of how the eleven months divide between analysis and production, and that split decides how much time the structure saves.</p>
+<h2 id="who-owns-what">Who owns what</h2>
+<p>Each part has one owner, and the split follows authority that already exists.</p>
+<div class="table-wrap"><table aria-label="Who owns each part" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Body</th>
+<th role="columnheader" scope="col">Owns</th>
+<th role="columnheader" scope="col">Basis today</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="Body" role="cell">NAGB</td>
+<td data-label="Owns" role="cell">The reporting rules, the set of standard reports, and the release plan and calendar</td>
+<td data-label="Basis today" role="cell"><a href="https://www.law.cornell.edu/uscode/text/20/9621">Statute</a> assigns the Board guidelines for reporting results and the initial public release</td>
+</tr>
+<tr role="row">
+<td data-label="Body" role="cell">NCES</td>
+<td data-label="Owns" role="cell">The evidence core, the statistical soundness of every generated report, the data tools and the state mapping</td>
+<td data-label="Basis today" role="cell">The 2017 policy makes the Commissioner responsible for administering the assessment and for the technical soundness and accuracy of released data</td>
+</tr>
+<tr role="row">
+<td data-label="Body" role="cell">State education agency</td>
+<td data-label="Owns" role="cell">The added evidence and narrative in its state edition</td>
+<td data-label="Basis today" role="cell">States may release their own results at or after the national release</td>
+</tr>
+<tr role="row">
+<td data-label="Body" role="cell">TUDA district</td>
+<td data-label="Owns" role="cell">The added evidence and narrative in its district edition</td>
+<td data-label="Basis today" role="cell">The 2017 policy provides brief reports for TUDA districts as it does for states</td>
+</tr>
+<tr role="row">
+<td data-label="Body" role="cell">Press, researchers and analytics firms</td>
+<td data-label="Owns" role="cell">Open builds on the evidence core</td>
+<td data-label="Basis today" role="cell">The law gives the public access to assessment data</td>
+</tr>
+</tbody>
+</table></div>
+<p>The vehicle is a revision of the Board’s 2017 policy on reporting, release and dissemination, which says its content “is subject to periodic review.” Five edits carry the structure:</p>
+<ol type="1">
+<li>Name the eight rules as testable standards.</li>
+<li>Make the evidence core a deliverable of every release.</li>
+<li>Define the brief state and district reports as generated editions.</li>
+<li>Move Board review from each draft report to the templates and the rules.</li>
+<li>Amend the principle that all valid data are available at the initial release, so that depth can follow on a published calendar.</li>
+</ol>
+<h2 id="roadmap">Roadmap</h2>
+<p>The structure can be proven beside the 2026 release, adopted for the 2028 results, and embedded in the contracts that follow. The first two phases end at a gate.</p>
+<ol type="1">
+<li><strong>Prove: now to December 2027.</strong> Settle the rules and the report templates on 2024 results before February 25, 2027, starting with the two headline reports. After the release, build the 2026 evidence core from published results and generate the nine reports for every state. Three to five volunteer states publish state editions. <em>Gate: the rule checks pass, the volunteer states used their editions, and the Reporting and Dissemination Committee endorses the rules.</em></li>
+<li><strong>Adopt: the 2028 results.</strong> The Board revises its reporting policy. The 2028 results are released through the structure at three speeds, and every state is offered an edition under embargo. Natural-language access can be added once the core and the rule checks exist, answering only from the core. <em>Gate: the 2028 release ran on the structure, and most states published an edition.</em></li>
+<li><strong>Embed: from 2029.</strong> The structure is written into the next NAEP contracts. <a href="https://aei.org/articles/the-national-assessment-of-educational-progress-gold-standard-or-lead-anchor">Mark Schneider writes</a> that the current contracts end in 2029. The structure extends to the voluntary state-level grade 8 civics and science assessments that the <a href="https://www.nagb.gov/content/dam/nagb/en/documents/what-we-do/quarterly-board-meeting-materials/2026-08/03-may-2026-general-session-minutes-and-committee-reports.pdf">Board scheduled in May 2026</a> for 2028 and 2029.</li>
+</ol>
+<p>The first phase fits the <a href="https://www.nagb.gov/powered-by-naep/next-gen-naep.html">Next Gen NAEP</a> calendar. The initiative concludes in early 2027 with a roadmap for the Board and NCES, and its <a href="https://www.nagb.gov/content/dam/nagb/en/documents/what-we-do/quarterly-board-meeting-materials/2026-08/04-general-sessions/session-overview-briefing-on-next-generation-naep.pdf">August 2026 briefing</a> names reporting as its first focus.</p>
+<h3 id="measures-of-success">Measures of success</h3>
+<p>Five measures would show whether the structure works. The 2024 and 2026 releases supply baselines for the first and the fourth.</p>
+<ul>
+<li><strong>Sound first readings.</strong> The share of state press releases and release-week news stories whose statements about standing and change match the tested ones, and the share that equate NAEP Proficient with grade level or credit a policy.</li>
+<li><strong>Coverage.</strong> The number of states and TUDA districts that publish a conforming edition on release day.</li>
+<li><strong>Conformance.</strong> The share of published editions that pass every rule check.</li>
+<li><strong>Time.</strong> The days from the end of testing to the topline, and from the topline to depth and to the state mapping.</li>
+<li><strong>Answers found.</strong> Whether readers in each role can answer the arrival questions correctly, and how long it takes them.</li>
+</ul>
+<h2 id="tradeoffs">Tradeoffs</h2>
+<p>The structure makes six choices on purpose, and each has a cost.</p>
+<div class="table-wrap"><table aria-label="Tradeoffs" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">It chooses</th>
+<th role="columnheader" scope="col">It gives up</th>
+<th role="columnheader" scope="col">Why</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="It chooses" role="cell">Two headline reports first, in every edition and for every role</td>
+<td data-label="It gives up" role="cell">First-screen billing for other findings, including student-group gaps</td>
+<td data-label="Why" role="cell">Those two statements are what people use NAEP to make, so they have to be right first</td>
+</tr>
+<tr role="row">
+<td data-label="It chooses" role="cell">One set of figures and rules in every edition</td>
+<td data-label="It gives up" role="cell">A state’s freedom to restate NAEP figures inside a conforming edition</td>
+<td data-label="Why" role="cell">A state’s own release shapes how its results are first read</td>
+</tr>
+<tr role="row">
+<td data-label="It chooses" role="cell">A topline that does not wait on depth</td>
+<td data-label="It gives up" role="cell">Every valid result in the data tools on release day, which current policy requires</td>
+<td data-label="Why" role="cell">The topline carries the release, and it now arrives eleven months after testing</td>
+</tr>
+<tr role="row">
+<td data-label="It chooses" role="cell">Reports generated from approved templates</td>
+<td data-label="It gives up" role="cell">Narrative written fresh for each release</td>
+<td data-label="Why" role="cell">NCES is much smaller, and report writing no longer sits on the critical path</td>
+</tr>
+<tr role="row">
+<td data-label="It chooses" role="cell">Named comparison frames with unadjusted scores</td>
+<td data-label="It gives up" role="cell">Official neutrality about which jurisdictions are comparable</td>
+<td data-label="Why" role="cell">Readers compare anyway, so the frame should be stated and tested</td>
+</tr>
+<tr role="row">
+<td data-label="It chooses" role="cell">Federated publishing with public conformance checks</td>
+<td data-label="It gives up" role="cell">Central control over how states present results</td>
+<td data-label="Why" role="cell">NAGB cannot compel a state’s release, and a pre-filled edition makes the sound path the easy one</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="risks-and-open-questions">Risks and open questions</h2>
+<p>Each risk below has a response that needs no new authority.</p>
+<div class="table-wrap"><table aria-label="Risks and open questions" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Risk or question</th>
+<th role="columnheader" scope="col">Why it matters</th>
+<th role="columnheader" scope="col">Response</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="Risk or question" role="cell">States publish outside the structure</td>
+<td data-label="Why it matters" role="cell">NAGB cannot compel a state’s own release</td>
+<td data-label="Response" role="cell">Make the conforming path the easy one: pre-filled under embargo, with a public conformance result</td>
+</tr>
+<tr role="row">
+<td data-label="Risk or question" role="cell">The 2026 trend may not be fully comparable</td>
+<td data-label="Why it matters" role="cell">New frameworks, school devices and automated scoring in reading arrive together, and the trend line depends on a bridge study</td>
+<td data-label="Response" role="cell">Apply rule 3 to NAEP itself and show whatever NCES determines</td>
+</tr>
+<tr role="row">
+<td data-label="Risk or question" role="cell">Peer comparisons may conflict with policy</td>
+<td data-label="Why it matters" role="cell">The 2017 policy says subgroup results “are not used to adjust findings”</td>
+<td data-label="Response" role="cell">Use named comparison sets with unadjusted scores and ask the Board to decide. Adjusted analyses such as the <a href="https://www.urban.org/research/publication/states-demographically-adjusted-performance-2024-national-assessment">Urban Institute’s</a> stay in open builds</td>
+</tr>
+<tr role="row">
+<td data-label="Risk or question" role="cell">Staging can look like withholding</td>
+<td data-label="Why it matters" role="cell">The 2017 policy makes all valid data available at the initial release</td>
+<td data-label="Response" role="cell">Publish the date of every stage in advance, and stage only if it brings the topline forward</td>
+</tr>
+<tr role="row">
+<td data-label="Risk or question" role="cell">Checks cannot read meaning</td>
+<td data-label="Why it matters" role="cell">A state’s narrative can imply a cause without using a flagged word</td>
+<td data-label="Response" role="cell">Keep state narrative in labeled sections, publish what the checks cover, and let report 9 model sound claims</td>
+</tr>
+<tr role="row">
+<td data-label="Risk or question" role="cell">NCES capacity</td>
+<td data-label="Why it matters" role="cell">NCES had 12 staff in January 2026, and GAO reports seven hires for NAEP</td>
+<td data-label="Response" role="cell">Generated reports cut the writing at each release, but building the core needs contractor work and funding that is not yet identified</td>
+</tr>
+<tr role="row">
+<td data-label="Risk or question" role="cell">The speed gain is unknown</td>
+<td data-label="Why it matters" role="cell">No public account was found of how the eleven months divide between analysis and production</td>
+<td data-label="Response" role="cell">Ask NCES for the split before promising an earlier date</td>
+</tr>
+<tr role="row">
+<td data-label="Risk or question" role="cell">Mapping coverage is partial</td>
+<td data-label="Why it matters" role="cell">The 2022 study left out Maine entirely and 12 jurisdictions for grade 8 mathematics</td>
+<td data-label="Response" role="cell">Rule 5: show the absence and its reason</td>
+</tr>
+<tr role="row">
+<td data-label="Risk or question" role="cell">AI answers arrive before the rules</td>
+<td data-label="Why it matters" role="cell">A model answering over raw results can repeat the known misreadings</td>
+<td data-label="Response" role="cell">Allow natural-language access only over the core, with the rule checks applied to its output</td>
+</tr>
+<tr role="row">
+<td data-label="Risk or question" role="cell">State agencies lack time</td>
+<td data-label="Why it matters" role="cell">A state edition must not need engineering staff</td>
+<td data-label="Response" role="cell">Static files, no build step, and state inputs limited to one labeled file</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="how-this-builds-on-the-prototype-work">How this builds on the prototype work</h2>
+<p>Each part of the structure builds on prototype work from the Next Gen NAEP design sprints. The <a href="https://ndadey.github.io/neap_design_sprint1/">first-sprint prototypes</a> and the landscape scan are public. The Montana exemplar was never published and is being rebuilt, so it is described here from project records, and the evidence core is still a design. ReportR is separate work on state test data, and it is also public.</p>
+<div class="table-wrap"><table aria-label="Prototype evidence for each part" role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Part</th>
+<th role="columnheader" scope="col">Prototype evidence</th>
+</tr>
+</thead>
+<tbody role="rowgroup">
+<tr role="row">
+<td data-label="Part" role="cell">The problem</td>
+<td data-label="Prototype evidence" role="cell">The <a href="https://ndadey.github.io/naep_landscape/">NAEP Output Landscape</a>: seven product families, six audiences and a usage matrix</td>
+</tr>
+<tr role="row">
+<td data-label="Part" role="cell">Entrances</td>
+<td data-label="Prototype evidence" role="cell">The <a href="https://ndadey.github.io/neap_design_sprint1/front-door.html">Question-First Front Door</a>, with a typed-question box and six roles, and the twelve arrival questions on the Montana hub</td>
+</tr>
+<tr role="row">
+<td data-label="Part" role="cell">Standard reports</td>
+<td data-label="Prototype evidence" role="cell">The <a href="https://ndadey.github.io/neap_design_sprint1/answer-card.html">Synthesized Answer Card</a>, which joins standing, significance and poverty-matched peers in one answer. Also the <a href="https://ndadey.github.io/neap_design_sprint1/state-console.html">State Leader Console</a> and the Montana state-leaders page</td>
+</tr>
+<tr role="row">
+<td data-label="Part" role="cell">Reporting rules</td>
+<td data-label="Prototype evidence" role="cell">The Montana instruments: significance gating, the scale ruler, break gutters, the exposure chart with its capped meter, the claim checker and the absence registry</td>
+</tr>
+<tr role="row">
+<td data-label="Part" role="cell">Evidence core</td>
+<td data-label="Prototype evidence" role="cell">The per-value provenance data pack, designed but not yet run against the NAEP API</td>
+</tr>
+<tr role="row">
+<td data-label="Part" role="cell">Local evidence</td>
+<td data-label="Prototype evidence" role="cell"><a href="https://ndadey.github.io/ReportR/">ReportR</a>, an R package for repeatable analyses of state summative test data. It works from one spec per assessment, writes its narratives from the results and reports small groups as missing. Specs for Mississippi and Arkansas ship with it as worked examples</td>
+</tr>
+<tr role="row">
+<td data-label="Part" role="cell">Editions</td>
+<td data-label="Prototype evidence" role="cell">The Montana exemplar: eight static pages, made up of a hub, a methods page and six audience pages. Also the Mississippi one-page brief for legislators and the Arkansas Annotated Report Card</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>NAGB, <a href="https://www.nagb.gov/powered-by-naep/next-gen-naep.html">Next Gen NAEP</a>, and the <a href="https://www.nagb.gov/content/dam/nagb/en/documents/what-we-do/quarterly-board-meeting-materials/2026-08/04-general-sessions/session-overview-briefing-on-next-generation-naep.pdf">August 2026 briefing on its goals</a></li>
+<li>NAGB, <a href="https://www.nagb.gov/news-and-events/news-releases/2026/the-2026-nation-s-report-card-to-be-released-on-february-25--202.html">The 2026 Nation’s Report Card to Be Released on February 25, 2027</a>, December 15, 2026</li>
+<li>Matthew Soldner and Lesley Muldoon, <a href="https://ies.ed.gov/learn/blog/whats-horizon-2026-nations-report-card">What’s on the Horizon for the 2026 Nation’s Report Card</a>, IES, January 21, 2026</li>
+<li>NAGB, <a href="https://www.nagb.gov/content/dam/nagb/en/documents/policies/reporting-release-dissemination-of-NAEP-results-policy-statement.pdf">Reporting, Release, and Dissemination of NAEP Results</a>, policy statement adopted March 4, 2017</li>
+<li><a href="https://www.law.cornell.edu/uscode/text/20/9621">20 U.S.C. 9621</a> and <a href="https://www.law.cornell.edu/uscode/text/20/9622">20 U.S.C. 9622</a>, the Board’s duties and the NAEP authorization</li>
+<li>NAGB, <a href="https://www.nagb.gov/content/dam/nagb/en/documents/what-we-do/quarterly-board-meeting-materials/2026-08/03-may-2026-general-session-minutes-and-committee-reports.pdf">May 2026 board minutes and committee reports</a></li>
+<li>NAGB, <a href="https://www.nagb.gov/naep/NAEP-achievement-levels.html">NAEP Achievement Levels</a></li>
+<li>NCES, <a href="https://ies.ed.gov/nces/2026/02/mapping-state-proficiency-standards-naep-scales-results-2022-naep-reading-and-mathematics">Mapping State Proficiency Standards Onto the NAEP Scales: Results From the 2022 NAEP Reading and Mathematics Assessments</a>, February 2026</li>
+<li>NCES, <a href="https://www.nationsreportcard.gov/api_documentation.aspx">NAEP Data Service API documentation</a> and <a href="https://www.nationsreportcard.gov/data_tools.asp">NAEP data tools</a></li>
+<li>NCES, <a href="https://nces.ed.gov/nationsreportcard/subject/participating/pdfs/2026_naep_state_guide.pdf">2026 State Guide to NAEP Participation</a></li>
+<li>GAO, <a href="https://www.gao.gov/assets/gao-27-109041.pdf">Institute of Education Sciences: Staff Reductions and Lack of Planning May Put Research, Evaluation, and Statistics At Risk</a>, GAO-27-109041, December 1, 2026</li>
+<li>Mark Schneider, <a href="https://aei.org/articles/the-national-assessment-of-educational-progress-gold-standard-or-lead-anchor">The National Assessment of Educational Progress: “Gold Standard” or Lead Anchor?</a>, AEI, February 25, 2026</li>
+<li>Lesley Muldoon, <a href="https://fordhaminstitute.org/national/commentary/next-gen-naep-initiative-aims-modernize-and-improve">Next-gen NAEP initiative aims to modernize and improve</a>, Fordham Institute, January 30, 2026</li>
+<li>Tim Daly, <a href="https://www.educationnext.org/hard-lessons-from-new-naep-results/">Hard Lessons from the New NAEP Results</a>, Education Next, February 7, 2025</li>
+<li>Lauren Forrow, Jennifer Starling, Brian Gill and Jonathan Gellar, <a href="https://mathematica.org/blogs/state-and-local-naep-declines-were-more-universal-than-commonly-reported">State and Local NAEP Declines Were More Universal Than Commonly Reported</a>, Mathematica, December 14, 2022</li>
+<li>Matthew Chingos and Kristin Blagg, <a href="https://www.urban.org/research/publication/states-demographically-adjusted-performance-2024-national-assessment">States’ Demographically Adjusted Performance on the 2024 National Assessment of Educational Progress</a>, Urban Institute, January 29, 2025</li>
+<li><a href="https://ndadey.github.io/naep_landscape/">The NAEP Output Landscape</a>, design sprint prototype, June 2026</li>
+<li><a href="https://ndadey.github.io/neap_design_sprint1/">Next Gen NAEP design sprint prototypes</a>, first sprint, June 2026</li>
+<li><a href="https://ndadey.github.io/ReportR/">ReportR: Repeatable Analyses of State Summative Assessment Data</a>, R package documentation</li>
+<li>NCES, <a href="https://nces.ed.gov/nationsreportcard/tdw/analysis/2000_2001/infer_multiplecompare.aspx">Comparison of Multiple Groups</a>, NAEP Technical Documentation</li>
+</ul>
+
+    </article>
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p>Draft for discussion. This page is a snapshot of a working draft as it stood on December 16, 2026, and it is not an official NAEP, NAGB or NCES product.</p>
+    <p>The page reports no NAEP scores. Its dates, counts and quotations are drawn from the linked sources as read on December 16, 2026.</p>
+    <p><a href="./">All Design Sprint 2 prototypes</a></p>
+  </div>
+</footer>
+</body>
+</html>
