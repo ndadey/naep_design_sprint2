@@ -21,7 +21,7 @@ These are concept prototypes. They are not NCES or National Assessment Governing
 | `maine/` | Maine state test and NAEP trends, 2015 to 2025: a worked example of comparing change within each test |
 | `chatbot/` | Ask NAEP, by the rules: a rule-based chatbot with no language model |
 | `reporting-structure.html` | A recommended reporting structure for NAEP, draft for discussion |
-| `deck/` | Reporting ideas, a 10-slide deck with examples from the 2024 results and screenshots of the mock-ups |
+| `deck/` | Reporting ideas, a 12-slide deck with five examples from NAEP results and screenshots of the mock-ups |
 
 The first five pages started as the June 2026 set in `ndadey/neap_design_sprint1`.
 The known errors in that set were corrected here in December 2026. `CHANGES.md`
