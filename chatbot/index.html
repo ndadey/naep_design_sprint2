@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask NAEP, by the rules</title>
+<meta name="claude:search" content="A working prototype of a rule-based chatbot for NAEP, the Nation's Report Card. A person types a question or pastes a claim about a state's reading or math results and gets an answer card with tested numbers, a verdict, copy-ready wording and the rules that fired. It uses no language model: a navy and gold chat page beside a twelve-rule rulebook. Also a NAEP claim checker or guardrailed data assistant.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#16213A;--navy2:#24345A;--gold:#DBA02B;--gold-d:#8A6410;--paper:#FAF7F0;--card:#FFFFFF;--ink:#1B2233;--mute:#5D6475;--line:#E4DDCB;--brick:#A63D2F;--brick-bg:#F8E9E5;--green:#2C6A4D;--green-bg:#E4F1EA;--amber-bg:#FBF0D3;--purple:#5A4A8C;--mark:#24345A;
+ --serif:"Fraunces",Georgia,serif;--sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--sans)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+a{color:var(--navy2)}
+button{font:inherit;cursor:pointer}
+.num{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums}
+.mast{background:var(--navy);color:#fff;padding:26px 20px 22px;border-bottom:4px solid var(--gold)}
+.mast-in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end}
+.kicker{font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.mast h1{font:600 clamp(28px,4.4vw,42px)/1.08 var(--serif);margin:10px 0 8px;letter-spacing:-.01em}
+.lede{margin:0;max-width:62ch;color:#D6DBE8;font-size:15.5px}
+.facts{display:flex;gap:10px;flex-wrap:wrap}
+.fact{border:1px solid #3A4A70;border-radius:8px;padding:8px 12px;min-width:104px}
+.fact b{display:block;font:600 20px/1.1 var(--mono);color:#fff}
+.fact span{font-size:11.5px;color:#B9C1D6}
+.wrap{max-width:1180px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.chat{min-width:0}
+#log{display:flex;flex-direction:column;gap:14px}
+.u{align-self:flex-end;max-width:86%;background:var(--navy);color:#fff;padding:10px 14px;border-radius:14px 14px 3px 14px;font-weight:500;overflow-wrap:anywhere}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:16px 18px 14px;box-shadow:0 1px 0 rgba(22,33,58,.04)}
+.card p{margin:0 0 10px}
+.reading{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-2px 0 12px;padding-bottom:11px;border-bottom:1px dashed var(--line)}
+.lbl{font:600 10.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-right:2px}
+.chipr{font-size:12px;background:#F1EDE2;border-radius:999px;padding:3px 9px;color:var(--ink)}
+.assume{flex-basis:100%;font-size:12.5px;color:var(--mute)}
+.assume b{color:var(--gold-d);font-weight:600}
+.verdict{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;border-radius:8px;padding:8px 12px;margin:0 0 12px;font-weight:700}
+.verdict .ico{font-family:var(--mono)}
+.verdict small{font-weight:400;font-size:12.5px}
+.v-supported{background:var(--green-bg);color:#1D4A35}
+.v-partly,.v-suggestive{background:var(--amber-bg);color:#6B4D0B}
+.v-unsupported{background:var(--brick-bg);color:#7E2B20}
+.v-open{background:#EFECE3;color:#4A4636;border:1px dashed #CFC6AE}
+.ans{font-size:15.5px}
+.ans b{font-weight:600}
+.absent{background:repeating-linear-gradient(135deg,#F6F2E7 0 8px,#FBF9F3 8px 16px);border:1px dashed #CFC6AE;border-radius:8px;padding:9px 12px}
+.note{background:#F3F1FA;border-left:3px solid var(--purple);border-radius:0 8px 8px 0;padding:9px 12px;font-size:14px}
+.fine{font-size:12px;color:var(--mute);margin:6px 0 0}
+ol.steps{margin:4px 0 10px;padding-left:20px}
+ol.steps li{margin:0 0 7px}
+figure{margin:14px 0}
+figcaption{font-size:12.5px;color:var(--mute);margin-bottom:8px}
+/* difference plot */
+.dp-row{display:grid;grid-template-columns:minmax(128px,34%) 1fr minmax(118px,25%);gap:12px;align-items:center;padding:5px 0}
+.dp-l{font-size:13px;line-height:1.3}
+.dp-t{position:relative;height:24px;background:linear-gradient(transparent calc(50% - .5px),#E6DFCD calc(50% - .5px),#E6DFCD calc(50% + .5px),transparent calc(50% + .5px))}
+.dp-z{position:absolute;top:-6px;bottom:-6px;border-left:1.5px solid #8A8FA0}
+.dp-w{position:absolute;top:50%;height:4px;margin-top:-2px;background:var(--mark);border-radius:2px}
+.dp-d{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;border:2.5px solid var(--mark);background:var(--mark);box-shadow:0 0 0 2px var(--card)}
+.dp-d.ns{background:var(--card)}
+.dp-v{font-size:13px;line-height:1.25}
+.dp-v small{display:block;font-size:11.5px;color:var(--mute)}
+.dp-v small.sig{color:var(--ink);font-weight:600}
+.dp-row:hover .dp-t{background-color:#FAF6EA}
+.dp-ax{padding:0}.dp-ax .dp-t{height:14px;background:none}
+.dp-ax span{position:absolute;transform:translateX(-50%);font:500 11px var(--mono);color:var(--mute)}
+/* achievement-level bars */
+.al-row{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center;margin:5px 0}
+.al-l{font-size:13px}
+.al-b{display:flex;gap:2px;height:30px}
+.al-b span{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;border-radius:4px;font:600 12.5px var(--mono)}
+.s0{background:#DCE1EE;color:#16213A}.s1{background:#8D9AC0;color:#0F1728}.s2{background:#16213A;color:#fff}
+.al-key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mute);margin-top:8px}
+.al-key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+/* mapping ruler */
+.rl{margin:6px 0 4px}
+.rl-h{font-size:13px;font-weight:600}
+.rl-t{position:relative;height:10px;background:#EAE4D4;border-radius:5px;margin:46px 46px 48px}
+.rl-band{position:absolute;top:0;bottom:0;background:#C6CEE2}
+.rl-cut{position:absolute;top:-7px;bottom:-7px;border-left:2px solid var(--navy)}
+.rl-flag{position:absolute;top:-3px;width:16px;height:16px;margin-left:-8px;background:var(--gold);border:2px solid var(--navy);transform:rotate(45deg);border-radius:2px}
+.rl-c,.rl-f{position:absolute;transform:translateX(-50%);text-align:center;font-size:11.5px;line-height:1.25;white-space:nowrap;color:var(--mute)}
+.rl-c{top:20px}.rl-f{bottom:22px}
+.rl-c b,.rl-f b{font:600 13px var(--mono);color:var(--ink)}
+/* cohort strip */
+.co-s{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px}
+.co-b{flex:1 0 58px;border:1px solid var(--line);border-radius:7px;padding:6px 3px;text-align:center;background:#fff;display:flex;flex-direction:column;gap:1px;font-size:11px;color:var(--mute)}
+.co-b b{font:600 13px var(--mono);color:var(--ink)}
+.co-b em{font-style:normal;font-size:10.5px;font-weight:600;color:var(--gold-d)}
+.co-b.on{background:var(--amber-bg);border-color:var(--gold)}
+.co-b.half{background-image:repeating-linear-gradient(135deg,transparent 0 5px,rgba(22,33,58,.09) 5px 7px);background-size:50% 100%;background-position:right;background-repeat:no-repeat}
+/* tables */
+.tw{overflow-x:auto;margin:10px 0 4px}
+.tb{border-collapse:collapse;width:100%;font-size:13.5px}
+.tb th{font:600 11px/1.3 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--mute);text-align:left;padding:6px 10px 6px 0;border-bottom:1.5px solid var(--navy);white-space:nowrap}
+.tb td{padding:7px 10px 7px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+.tb .r{text-align:right}
+.vc{font-family:var(--mono);font-weight:600;white-space:nowrap}
+.vc small{font-family:var(--sans);font-weight:500;font-size:11.5px}
+.vc.ns{color:var(--mute);font-weight:500}
+.moe{color:var(--mute);font-family:var(--mono);font-size:11.5px}
+.bk details{border:1px solid var(--line);border-radius:8px;padding:7px 11px;margin:6px 0;background:#FDFCF8}
+.bk summary{cursor:pointer;font-weight:600;font-size:13.5px}
+.bk p{margin:6px 0 2px;font-size:13px;color:var(--mute)}
+/* say / don't say */
+.say{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
+.say>div{border-radius:9px;padding:10px 12px;font-size:13.5px}
+.say h4{margin:0 0 6px;font:600 10.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.can{background:var(--green-bg)}.can h4{color:#1D4A35}
+.cant{background:var(--brick-bg)}.cant h4{color:#7E2B20}
+.say p{margin:0 0 6px}
+.cant p{text-decoration:line-through;text-decoration-color:rgba(126,43,32,.45)}
+.copy{border:1px solid #9EC4B0;background:#fff;border-radius:6px;padding:2px 8px;font-size:11.5px;color:#1D4A35;margin-left:4px}
+/* ledger */
+.ledger{margin:12px 0 0;border-top:1px dashed var(--line);padding-top:9px}
+.ledger summary{cursor:pointer;font:600 10.5px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.ledger ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px}
+.ledger li{display:grid;grid-template-columns:22px 1fr;gap:6px;font-size:13px}
+.ledger .st{font-family:var(--mono);font-weight:700;text-align:center}
+.st.pass{color:var(--green)}.st.fail,.st.blocked{color:var(--brick)}.st.applied{color:var(--navy2)}
+.ledger b{font-weight:600}
+.rid{font:600 11.5px var(--mono);background:var(--navy);color:#fff;border-radius:4px;padding:1px 5px;margin-right:4px}
+.srcs{font-size:12px;color:var(--mute);margin-top:10px;overflow-wrap:anywhere}
+.srcs a{margin-right:4px}
+.fu{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;color:var(--ink);text-align:left}
+.chip:hover,.chip:focus-visible{border-color:var(--gold);background:#FFFBEF;outline:none}
+/* composer */
+.composer{position:sticky;bottom:0;background:linear-gradient(transparent,var(--paper) 18px);padding:22px 0 12px;margin-top:6px;z-index:2}
+#f{display:flex;gap:8px;background:#fff;border:1.5px solid var(--navy);border-radius:12px;padding:6px}
+#q{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:16px;padding:8px 10px;background:transparent;color:var(--ink)}
+#f button{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:8px 18px;font-weight:600}
+#f:focus-within{box-shadow:0 0 0 3px rgba(219,160,43,.45)}
+.tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;font-size:12.5px;color:var(--mute);margin-top:8px}
+.tools select{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+.linkb{border:0;background:none;color:var(--navy2);text-decoration:underline;padding:0;font-size:12.5px}
+.starters{margin:4px 0 0}
+.starters h3{font:600 10.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:14px 0 8px}
+.starters div{display:flex;flex-wrap:wrap;gap:6px}
+/* rulebook */
+.rules{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.rules h2{font:600 21px/1.15 var(--serif);margin:0 0 4px}
+.rules>p{font-size:13px;color:var(--mute);margin:0 0 10px}
+#rb{list-style:none;margin:0;padding:0}
+#rb li{border-top:1px solid var(--line)}
+#rb button{width:100%;display:grid;grid-template-columns:34px 1fr auto;gap:6px;align-items:center;text-align:left;background:none;border:0;padding:8px 0;color:var(--ink);font-size:13.5px;font-weight:500}
+#rb .rid{margin:0;text-align:center}
+#rb .mk{font:700 12px var(--mono);min-width:18px;text-align:center}
+#rb .rb-b{display:none;font-size:13px;color:var(--mute);padding:0 0 10px 40px}
+#rb li.open .rb-b{display:block}
+#rb li.used{background:#FFFBEF}
+#rb li.used button{font-weight:700}
+#rb li.used .rid{background:var(--gold);color:var(--navy)}
+.method{margin-top:12px;border-top:1.5px solid var(--navy);padding-top:10px;font-size:13px}
+.method summary{cursor:pointer;font-weight:600}
+.method ol,.method ul{padding-left:18px;margin:8px 0}
+.method li{margin-bottom:5px;color:var(--mute)}
+.method li b{color:var(--ink)}
+footer{max-width:1180px;margin:0 auto;padding:8px 20px 40px;font-size:12px;color:var(--mute)}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}.rules{position:static;max-height:none}.mast-in{grid-template-columns:1fr}}
+@media (max-width:560px){body{font-size:14.5px}.wrap{padding:14px}.card{padding:14px}.say{grid-template-columns:1fr}.dp-row{grid-template-columns:1fr 116px;gap:4px 10px}.dp-l{grid-column:1/-1}.u{max-width:94%}.rl-t{margin-left:40px;margin-right:40px}}
+@media (prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<header class="mast"><div class="mast-in">
+  <div><span class="kicker">Next Gen NAEP &middot; concept prototype</span>
+  <h1>Ask NAEP, by the rules</h1>
+  <p class="lede">A chatbot with no language model in it. Every number is looked up, every difference is tested, and every answer shows the rules that shaped it. Ask a question, or paste a sentence and have it checked.</p></div>
+  <div class="facts"><div class="fact"><b>12</b><span>stated rules</span></div><div class="fact"><b>0</b><span>generated numbers</span></div><div class="fact"><b>53</b><span>jurisdictions, 2019 to 2024</span></div></div>
+</div></header>
+<main class="wrap">
+  <section class="chat" aria-label="Conversation">
+    <div id="log" aria-live="polite"></div>
+    <div class="composer">
+      <form id="f" autocomplete="off"><label class="sr" for="q">Ask a question or paste a claim</label><input id="q" type="text" placeholder="Ask about a state, or paste a claim to check" enterkeyhint="send"><button type="submit">Ask</button></form>
+      <div class="tools"><label>Home state <select id="home" aria-label="Home state"></select></label><button class="linkb" id="clear" type="button">Clear the conversation</button><span>Snapshot: NCES NAEP Data Service, copied 16 Dec 2026</span></div>
+    </div>
+    <div class="starters" id="starters"></div>
+  </section>
+  <aside class="rules" aria-label="The rulebook">
+    <h2>The rulebook</h2>
+    <p>These twelve rules decide what the bot may say. The ones used in the latest answer are marked.</p>
+    <ol id="rb"></ol>
+    <details class="method"><summary>How it works, and what it cannot do yet</summary>
+      <ol>
+        <li><b>Parse.</b> Keyword and pattern rules turn your words into a state, subject, grade, years and one of nineteen question types. The reading is shown on every answer.</li>
+        <li><b>Retrieve.</b> Numbers come from a table copied from the NCES NAEP Data Service: average scores and standard errors for 53 jurisdictions.</li>
+        <li><b>Test.</b> A difference divided by its standard error must reach 1.96 before a direction word is used.</li>
+        <li><b>Grade.</b> The twelve rules assign a verdict: Supported, Partly supported, Suggestive at most, or Unsupported. A claim the snapshot cannot test is marked Not gradable here.</li>
+        <li><b>Compose.</b> The answer is assembled from sentences written in advance and filled with the tested numbers.</li>
+      </ol>
+      <ul>
+        <li><b>The test is the simple one.</b> It treats the two estimates as independent and makes no adjustment. Checked on 16 Dec 2026 against the Data Service&rsquo;s own significance calls, it gave the same verdict in 207 of 210 comparisons: every jurisdiction across years in grade 4 math, and Montana against every state in grade 8 math. The three misses were borderline cases that NCES&rsquo;s stricter test calls not significant. A production version should call those endpoints directly.</li>
+        <li><b>Achievement-level percentages</b> are loaded for every state for 2024. For 2019 and 2022 they are loaded for Montana and the nation only.</li>
+        <li><b>Not loaded:</b> student groups, urban districts, and years before 2019.</li>
+        <li><b>The parser is keyword-based.</b> It will misread some phrasings. When it cannot read a question, it says so.</li>
+        <li><b>Check before citing.</b> Figures were copied by hand from the Data Service for this demo. Each answer links the call that returns them.</li>
+      </ul>
+    </details>
+  </aside>
+</main>
+<footer>Concept prototype for the Next Gen NAEP Design Sprint. Not an NCES or Governing Board product. Data: NCES, National Assessment of Educational Progress, 2019, 2022 and 2024 reading and mathematics assessments, and the NCES state mapping study.</footer>
+<script>
+const D={"M4":{2019:{"AK":[232.307,0.706],"AL":[229.651,0.989],"AR":[233.252,0.997],"AZ":[237.61,0.827],"CA":[234.721,0.845],"CO":[241.865,0.945],"CT":[243.259,0.837],"DC":[234.635,0.69],"DE":[239.319,0.737],"DS":[250.478,0.524],"FL":[245.957,0.787],"GA":[237.648,1.011],"HI":[238.567,0.712],"IA":[240.688,1.051],"ID":[241.898,0.917],"IL":[237.397,1.175],"IN":[244.883,1.096],"NP":[240.003,0.203],"KS":[239.439,0.769],"KY":[239.31,1.061],"LA":[231.297,1.146],"MA":[247.319,1.07],"MD":[238.562,1.216],"ME":[240.757,0.98],"MI":[236.151,1.214],"MN":[248.409,0.967],"MO":[238.41,1.015],"MS":[240.706,0.835],"MT":[241.113,0.824],"NC":[241.408,1.006],"NE":[243.77,0.689],"NH":[244.559,0.835],"NJ":[245.931,1.076],"NM":[231.11,0.816],"NV":[235.626,0.836],"NY":[236.73,1.121],"ND":[242.928,0.698],"OH":[241.14,1.008],"OK":[237.195,0.819],"OR":[236.349,0.989],"PA":[243.936,1.132],"RI":[239.344,0.764],"SC":[236.754,1.076],"SD":[241.296,0.715],"TN":[239.698,0.968],"TX":[243.616,0.964],"UT":[243.789,1.012],"VA":[246.889,1.237],"VT":[238.899,0.65],"WA":[239.51,1.159],"WI":[241.671,1.131],"WV":[231.496,0.889],"WY":[245.843,0.723]},2022:{"AK":[225.922,1.28],"AL":[230.04,1.242],"AR":[228.139,1.406],"AZ":[231.98,1.453],"CA":[230.359,1.549],"CO":[236.172,1.186],"CT":[236.356,1.457],"DC":[222.646,1.025],"DE":[225.578,1.236],"DS":[249.601,0.526],"FL":[240.83,1.22],"GA":[234.909,1.149],"HI":[236.503,0.938],"IA":[239.833,1.139],"ID":[236.195,0.993],"IL":[237.075,1.39],"IN":[239.153,1.333],"NP":[234.858,0.29],"KS":[235.033,1.3],"KY":[233.803,1.232],"LA":[228.57,1.272],"MA":[241.731,1.202],"MD":[228.586,1.373],"ME":[233.073,1.115],"MI":[232.197,1.479],"MN":[239.007,1.334],"MO":[232.379,1.517],"MS":[233.558,1.013],"MT":[238.518,0.932],"NC":[235.957,1.306],"NE":[241.558,1.177],"NH":[239.394,1.078],"NJ":[239.23,1.645],"NM":[221.253,1.052],"NV":[229.348,1.201],"NY":[227.09,1.456],"ND":[240.081,0.916],"OH":[237.758,1.133],"OK":[229.487,1.215],"OR":[228.191,1.095],"PA":[237.538,1.466],"RI":[234.129,1.1],"SC":[234.223,1.138],"SD":[239.006,0.898],"TN":[236.354,1.3],"TX":[238.575,1.297],"UT":[239.614,1.313],"VA":[236.356,1.594],"VT":[234.294,0.822],"WA":[234.932,1.581],"WI":[240.257,1.069],"WV":[225.967,0.945],"WY":[243.145,0.898]},2024:{"AK":[225.86,1.171],"AL":[236.355,1.646],"AR":[230.328,1.331],"AZ":[232.411,1.639],"CA":[233.045,1.267],"CO":[239.13,1.2],"CT":[239.072,1.218],"DC":[230.633,1.102],"DE":[233.189,0.971],"DS":[250.714,0.5],"FL":[243.403,1.089],"GA":[236.11,1.344],"HI":[239.279,0.997],"IA":[237.044,1.086],"ID":[238.393,1.128],"IL":[236.08,1.362],"IN":[240.306,1.343],"NP":[237.304,0.291],"KS":[237.2,1.18],"KY":[237.814,1.201],"LA":[234.547,1.322],"MA":[246.487,1.381],"MD":[234.086,1.449],"ME":[233.133,1.044],"MI":[235.219,1.215],"MN":[240.66,1.197],"MO":[235.003,1.179],"MS":[239.175,0.981],"MT":[238.465,1.243],"NC":[238.86,1.381],"NE":[238.195,1.028],"NH":[241.558,0.991],"NJ":[240.135,1.852],"NM":[223.846,1.016],"NV":[233.24,1.332],"NY":[234.164,1.72],"ND":[241.278,0.933],"OH":[239.415,1.402],"OK":[232.559,1.144],"OR":[228.69,1.163],"PA":[238.183,1.32],"RI":[237.29,1.058],"SC":[237.645,1.175],"SD":[239.879,1.269],"TN":[239.617,1.232],"TX":[240.511,1.234],"UT":[241.543,1.109],"VA":[237.874,1.447],"VT":[234.847,0.891],"WA":[237.591,1.406],"WI":[239.251,1.158],"WV":[231.514,0.974],"WY":[243.4,0.76]}},"M8":{2019:{"AK":[274.337,1.078],"AL":[268.703,1.39],"AR":[274.363,1.238],"AZ":[279.932,1.125],"CA":[275.608,1.335],"CO":[284.665,1.222],"CT":[286.158,1.291],"DC":[269.177,0.804],"DE":[276.702,0.93],"DS":[292.128,0.758],"FL":[278.523,1.277],"GA":[279.494,0.972],"HI":[275.333,1.101],"IA":[281.669,1.0],"ID":[285.942,0.995],"IL":[282.563,1.239],"IN":[285.649,1.254],"NP":[280.986,0.257],"KS":[282.211,0.898],"KY":[278.1,1.107],"LA":[271.644,1.397],"MA":[294.474,1.183],"MD":[280.145,1.121],"ME":[282.368,0.931],"MI":[280.282,1.343],"MN":[290.785,1.235],"MO":[280.764,1.023],"MS":[273.728,0.873],"MT":[283.959,0.796],"NC":[283.658,1.117],"NE":[285.012,0.919],"NH":[287.222,0.87],"NJ":[291.822,1.53],"NM":[268.765,0.919],"NV":[273.785,0.803],"NY":[280.409,1.256],"ND":[285.564,0.839],"OH":[285.713,1.138],"OK":[276.466,1.019],"OR":[279.5,1.205],"PA":[285.023,1.21],"RI":[275.672,0.719],"SC":[276.35,1.029],"SD":[287.087,1.189],"TN":[280.079,1.25],"TX":[279.651,1.006],"UT":[284.93,0.977],"VA":[287.06,1.295],"VT":[286.603,0.724],"WA":[285.807,1.409],"WI":[288.66,1.105],"WV":[272.349,0.917],"WY":[286.313,0.894]},2022:{"AK":[269.92,1.248],"AL":[264.357,1.34],"AR":[266.882,1.161],"AZ":[270.703,1.499],"CA":[269.808,1.508],"CO":[275.111,1.654],"CT":[276.487,1.486],"DC":[259.526,0.928],"DE":[264.247,1.107],"DS":[291.616,0.763],"FL":[271.204,1.246],"GA":[271.284,1.114],"HI":[270.104,1.029],"IA":[277.131,1.31],"ID":[281.772,1.077],"IL":[275.195,1.247],"IN":[278.646,1.542],"NP":[273.132,0.309],"KS":[271.962,1.259],"KY":[269.412,1.203],"LA":[265.597,1.633],"MA":[283.587,1.471],"MD":[268.704,1.379],"ME":[272.539,1.146],"MI":[272.55,1.253],"MN":[280.066,1.466],"MO":[272.153,1.243],"MS":[265.566,1.507],"MT":[277.427,1.185],"NC":[273.701,1.206],"NE":[279.384,0.982],"NH":[278.582,1.075],"NJ":[280.886,1.359],"NM":[258.983,0.925],"NV":[269.218,1.051],"NY":[274.271,1.624],"ND":[278.398,0.843],"OH":[276.057,1.437],"OK":[263.899,1.078],"OR":[270.277,1.321],"PA":[274.274,1.495],"RI":[270.298,0.84],"SC":[269.021,1.245],"SD":[281.437,0.784],"TN":[271.975,1.327],"TX":[272.668,1.276],"UT":[282.211,1.078],"VA":[279.171,1.65],"VT":[276.463,0.957],"WA":[276.08,1.213],"WI":[281.139,1.183],"WV":[260.387,1.038],"WY":[280.926,0.959]},2024:{"AK":[263.962,1.27],"AL":[261.769,1.571],"AR":[266.194,1.286],"AZ":[269.656,1.833],"CA":[268.779,1.566],"CO":[278.107,1.662],"CT":[276.674,1.618],"DC":[261.538,0.83],"DE":[263.057,1.162],"DS":[291.412,0.847],"FL":[267.242,1.345],"GA":[268.655,1.321],"HI":[270.041,0.962],"IA":[274.823,1.113],"ID":[278.104,1.352],"IL":[277.416,1.374],"IN":[278.185,1.341],"NP":[272.232,0.379],"KS":[274.136,1.402],"KY":[270.813,1.14],"LA":[266.783,1.584],"MA":[283.465,1.479],"MD":[268.213,1.505],"ME":[272.621,1.326],"MI":[269.978,1.257],"MN":[282.087,1.588],"MO":[270.363,1.242],"MS":[269.06,0.994],"MT":[279.082,1.285],"NC":[275.821,1.451],"NE":[279.883,1.124],"NH":[279.744,1.089],"NJ":[281.684,1.561],"NM":[256.21,1.201],"NV":[265.177,1.099],"NY":[270.851,1.912],"ND":[279.765,1.086],"OH":[278.812,1.585],"OK":[264.454,1.261],"OR":[267.94,1.496],"PA":[276.245,1.495],"RI":[269.826,0.808],"SC":[268.006,1.366],"SD":[281.101,1.211],"TN":[275.982,2.126],"TX":[269.393,1.514],"UT":[281.79,1.153],"VA":[274.988,1.555],"VT":[275.617,0.994],"WA":[273.665,1.492],"WI":[282.649,1.33],"WV":[260.769,1.181],"WY":[278.315,0.908]}},"R4":{2019:{"AK":[204.373,1.156],"AL":[211.728,1.205],"AR":[215.054,1.186],"AZ":[215.841,1.295],"CA":[216.481,1.009],"CO":[224.862,1.098],"CT":[224.349,1.254],"DC":[214.278,0.78],"DE":[217.686,0.855],"DS":[234.896,0.707],"FL":[224.712,1.058],"GA":[217.982,1.182],"HI":[217.532,1.146],"IA":[220.502,1.142],"ID":[222.505,1.17],"IL":[218.172,1.279],"IN":[221.812,1.184],"NP":[219.44,0.203],"KS":[219.133,1.159],"KY":[220.929,1.156],"LA":[209.873,1.374],"MA":[231.091,1.051],"MD":[219.838,1.265],"ME":[221.236,0.941],"MI":[218.266,1.179],"MN":[222.393,1.14],"MO":[218.001,1.185],"MS":[219.342,1.103],"MT":[221.679,1.017],"NC":[221.28,1.006],"NE":[222.362,0.976],"NH":[224.264,1.148],"NJ":[227.189,1.286],"NM":[207.564,1.156],"NV":[217.617,1.116],"NY":[219.604,1.28],"ND":[221.177,0.828],"OH":[221.969,1.13],"OK":[216.35,1.111],"OR":[217.717,1.094],"PA":[223.213,1.231],"RI":[220.193,0.88],"SC":[215.981,1.295],"SD":[222.004,1.018],"TN":[219.061,0.972],"TX":[216.044,1.131],"UT":[225.148,1.039],"VA":[223.641,1.228],"VT":[221.825,0.756],"WA":[219.692,1.261],"WI":[219.704,1.132],"WV":[213.184,1.106],"WY":[226.69,0.887]},2022:{"AK":[203.834,1.595],"AL":[213.304,1.542],"AR":[211.952,1.853],"AZ":[215.478,1.676],"CA":[214.388,1.723],"CO":[222.853,1.49],"CT":[219.147,1.531],"DC":[206.753,1.414],"DE":[208.301,1.253],"DS":[235.115,0.707],"FL":[224.739,1.318],"GA":[215.882,1.407],"HI":[218.815,1.259],"IA":[218.019,1.361],"ID":[214.885,1.449],"IL":[217.777,1.429],"IN":[217.363,1.547],"NP":[216.113,0.36],"KS":[214.682,1.742],"KY":[216.597,1.448],"LA":[212.335,1.522],"MA":[226.803,1.495],"MD":[212.48,1.556],"ME":[212.813,1.388],"MI":[211.841,1.881],"MN":[215.468,1.683],"MO":[213.355,1.738],"MS":[217.16,1.432],"MT":[218.726,1.403],"NC":[216.13,1.583],"NE":[218.613,1.229],"NH":[222.537,1.418],"NJ":[222.728,1.763],"NM":[202.08,1.491],"NV":[211.525,1.606],"NY":[213.572,1.856],"ND":[217.534,1.146],"OH":[218.561,1.221],"OK":[208.108,1.338],"OR":[210.314,1.622],"PA":[218.894,1.669],"RI":[217.261,1.202],"SC":[216.388,1.54],"SD":[218.067,1.208],"TN":[214.0,1.516],"TX":[214.198,1.807],"UT":[221.085,1.414],"VA":[214.035,1.738],"VT":[216.982,1.193],"WA":[216.69,1.834],"WI":[217.373,1.806],"WV":[205.31,1.385],"WY":[224.793,1.201]},2024:{"AK":[201.593,1.393],"AL":[213.209,1.956],"AR":[209.703,1.625],"AZ":[208.095,2.025],"CA":[211.742,1.698],"CO":[220.919,1.31],"CT":[219.159,1.31],"DC":[209.178,1.282],"DE":[209.53,1.251],"DS":[234.205,0.637],"FL":[218.223,1.395],"GA":[214.358,1.632],"HI":[215.793,1.103],"IA":[214.627,1.35],"ID":[215.656,1.422],"IL":[214.249,1.653],"IN":[220.138,1.378],"NP":[214.274,0.364],"KS":[213.12,1.681],"KY":[218.031,1.607],"LA":[215.976,1.576],"MA":[224.778,1.378],"MD":[215.643,1.599],"ME":[209.598,1.306],"MI":[209.14,1.253],"MN":[214.44,1.493],"MO":[211.9,1.312],"MS":[218.501,1.193],"MT":[217.208,1.265],"NC":[213.351,1.663],"NE":[211.705,1.588],"NH":[221.484,1.333],"NJ":[221.636,2.335],"NM":[200.638,1.387],"NV":[213.135,1.531],"NY":[214.63,1.68],"ND":[215.507,1.206],"OH":[215.994,1.584],"OK":[207.264,1.439],"OR":[206.974,1.689],"PA":[215.761,1.532],"RI":[216.3,1.313],"SC":[214.909,1.517],"SD":[214.054,1.345],"TN":[215.059,1.631],"TX":[211.922,1.507],"UT":[219.323,1.391],"VA":[214.105,1.756],"VT":[212.685,1.29],"WA":[215.715,1.293],"WI":[215.316,1.328],"WV":[205.869,1.339],"WY":[221.942,1.028]}},"R8":{2019:{"AK":[252.385,1.059],"AL":[253.398,1.386],"AR":[258.782,1.118],"AZ":[259.48,1.226],"CA":[258.829,1.404],"CO":[267.307,0.949],"CT":[269.719,1.192],"DC":[249.814,0.878],"DE":[259.679,0.817],"DS":[280.281,0.658],"FL":[263.352,1.08],"GA":[262.386,1.005],"HI":[258.159,1.046],"IA":[262.329,1.088],"ID":[266.482,0.88],"IL":[264.695,1.047],"IN":[265.954,1.311],"NP":[261.998,0.296],"KS":[262.819,0.932],"KY":[262.963,0.952],"LA":[257.421,1.4],"MA":[273.113,1.031],"MD":[264.389,0.987],"ME":[265.168,0.902],"MI":[262.579,1.161],"MN":[263.813,1.102],"MO":[263.292,1.217],"MS":[256.38,0.998],"MT":[264.831,0.754],"NC":[262.53,1.063],"NE":[263.989,0.874],"NH":[267.95,0.988],"NJ":[270.357,1.188],"NM":[251.699,1.002],"NV":[258.075,0.929],"NY":[261.752,1.151],"ND":[263.232,0.932],"OH":[267.049,1.204],"OK":[258.197,0.893],"OR":[263.721,1.087],"PA":[264.18,1.099],"RI":[262.146,0.86],"SC":[258.976,0.856],"SD":[262.77,0.946],"TN":[262.462,1.081],"TX":[255.742,1.214],"UT":[267.417,1.154],"VA":[261.798,1.266],"VT":[268.481,0.789],"WA":[266.277,1.344],"WI":[267.383,0.938],"WV":[255.624,1.002],"WY":[264.641,0.793]},2022:{"AK":[252.553,1.299],"AL":[250.895,1.249],"AR":[255.042,1.156],"AZ":[258.528,1.258],"CA":[258.785,1.486],"CO":[263.454,1.287],"CT":[263.807,1.098],"DC":[249.706,0.981],"DE":[253.007,1.105],"DS":[282.309,0.74],"FL":[259.631,1.223],"GA":[259.986,1.443],"HI":[258.983,0.909],"IA":[259.767,1.084],"ID":[263.535,1.065],"IL":[261.885,1.313],"IN":[260.504,1.354],"NP":[259.107,0.313],"KS":[256.182,1.147],"KY":[258.491,1.203],"LA":[256.645,1.51],"MA":[268.753,1.338],"MD":[259.293,1.483],"ME":[256.711,1.396],"MI":[258.514,1.296],"MN":[260.469,1.273],"MO":[257.625,1.249],"MS":[252.928,1.251],"MT":[261.184,1.14],"NC":[256.156,1.574],"NE":[259.313,1.073],"NH":[263.182,1.443],"NJ":[269.783,1.627],"NM":[247.798,1.101],"NV":[258.889,1.002],"NY":[261.656,1.486],"ND":[258.083,0.954],"OH":[261.997,1.489],"OK":[251.295,1.471],"OR":[257.051,1.299],"PA":[259.099,1.437],"RI":[259.392,1.01],"SC":[253.869,1.407],"SD":[261.839,1.047],"TN":[257.559,1.475],"TX":[255.173,1.291],"UT":[265.218,1.234],"VA":[259.551,1.725],"VT":[263.779,1.023],"WA":[261.539,1.311],"WI":[262.229,1.402],"WV":[249.404,1.102],"WY":[260.767,1.025]},2024:{"AK":[246.448,1.31],"AL":[249.6,1.538],"AR":[254.774,1.196],"AZ":[254.343,1.632],"CA":[254.372,1.77],"CO":[264.537,1.408],"CT":[263.097,1.537],"DC":[251.297,0.878],"DE":[249.451,1.054],"DS":[282.121,0.739],"FL":[252.857,1.061],"GA":[259.326,1.296],"HI":[257.283,0.981],"IA":[260.7,1.163],"ID":[260.728,1.072],"IL":[261.619,1.39],"IN":[261.657,1.352],"NP":[256.662,0.36],"KS":[255.49,1.265],"KY":[257.999,1.286],"LA":[256.534,1.565],"MA":[268.011,1.51],"MD":[258.323,1.416],"ME":[255.043,1.253],"MI":[255.062,1.354],"MN":[260.066,1.178],"MO":[255.28,1.175],"MS":[253.466,1.19],"MT":[260.532,1.156],"NC":[254.901,1.307],"NE":[256.132,1.14],"NH":[263.913,1.07],"NJ":[265.962,1.401],"NM":[245.055,1.307],"NV":[253.286,1.364],"NY":[256.867,2.281],"ND":[257.39,0.831],"OH":[260.42,1.48],"OK":[248.787,1.641],"OR":[254.829,1.199],"PA":[259.147,1.38],"RI":[257.767,0.788],"SC":[253.687,1.204],"SD":[259.886,0.91],"TN":[258.965,1.61],"TX":[252.267,1.439],"UT":[261.193,1.205],"VA":[256.257,1.267],"VT":[257.283,1.128],"WA":[259.269,1.532],"WI":[260.09,1.466],"WV":[247.36,1.322],"WY":[259.967,0.885]}}};
+const ALV={"M4":{2019:{"MT":{"AB":[82.426,0.926],"AP":[42.575,1.377]},"NP":{"AB":[80.045,0.216],"AP":[40.436,0.316]}},2022:{"MT":{"AB":[80.383,1.162],"AP":[38.034,1.47]},"NP":{"AB":[73.821,0.33],"AP":[35.098,0.414]}},2024:{"MT":{"AB":[77.831,1.481],"AP":[40.408,1.63]},"NP":{"AB":[75.578,0.323],"AP":[39.423,0.378]},"AK":{"AB":[64.188,1.444],"AP":[29.891,1.339]},"AL":{"AB":[76.414,1.956],"AP":[36.903,2.014]},"AR":{"AB":[70.123,1.544],"AP":[31.264,1.725]},"AZ":{"AB":[70.033,1.703],"AP":[33.806,1.884]},"CA":{"AB":[70.35,1.468],"AP":[34.915,1.419]},"CO":{"AB":[76.81,1.339],"AP":[41.637,1.549]},"CT":{"AB":[75.828,1.454],"AP":[41.898,1.75]},"DC":{"AB":[65.243,1.469],"AP":[32.772,1.44]},"DE":{"AB":[71.489,1.274],"AP":[34.931,1.376]},"DS":{"AB":[91.248,0.574],"AP":[54.258,1.055]},"FL":{"AB":[82.085,1.283],"AP":[44.777,1.535]},"GA":{"AB":[75.391,1.343],"AP":[37.664,1.822]},"HI":{"AB":[77.271,1.076],"AP":[42.082,1.53]},"IA":{"AB":[76.504,1.428],"AP":[38.942,1.592]},"ID":{"AB":[76.492,1.222],"AP":[40.749,1.767]},"IL":{"AB":[74.02,1.277],"AP":[38.05,1.883]},"IN":{"AB":[79.179,1.589],"AP":[43.044,1.853]},"KS":{"AB":[76.082,1.508],"AP":[39.563,1.612]},"KY":{"AB":[78.147,1.416],"AP":[38.436,1.708]},"LA":{"AB":[74.991,1.67],"AP":[34.804,1.8]},"MA":{"AB":[82.069,1.166],"AP":[51.179,1.901]},"MD":{"AB":[70.232,1.482],"AP":[37.446,1.675]},"ME":{"AB":[73.365,1.423],"AP":[32.621,1.687]},"MI":{"AB":[73.939,1.359],"AP":[37.191,1.621]},"MN":{"AB":[78.169,1.235],"AP":[44.765,1.49]},"MO":{"AB":[74.8,1.404],"AP":[36.442,1.684]},"MS":{"AB":[81.355,1.179],"AP":[37.804,1.612]},"NC":{"AB":[77.276,1.413],"AP":[41.264,1.727]},"NE":{"AB":[78.137,1.127],"AP":[39.88,1.522]},"NH":{"AB":[81.114,1.214],"AP":[42.599,1.504]},"NJ":{"AB":[77.362,1.751],"AP":[43.876,2.061]},"NM":{"AB":[62.288,1.471],"AP":[23.295,1.294]},"NV":{"AB":[71.628,1.397],"AP":[35.886,1.761]},"NY":{"AB":[72.305,1.742],"AP":[36.609,1.999]},"ND":{"AB":[80.922,1.313],"AP":[42.955,1.394]},"OH":{"AB":[77.495,1.538],"AP":[42.647,1.839]},"OK":{"AB":[73.607,1.463],"AP":[31.277,1.611]},"OR":{"AB":[67.096,1.417],"AP":[30.895,1.521]},"PA":{"AB":[75.274,1.415],"AP":[41.386,1.869]},"RI":{"AB":[75.739,1.394],"AP":[38.379,1.515]},"SC":{"AB":[75.83,1.514],"AP":[39.96,1.488]},"SD":{"AB":[79.361,1.653],"AP":[42.469,1.738]},"TN":{"AB":[78.354,1.22],"AP":[41.701,1.693]},"TX":{"AB":[79.142,1.358],"AP":[42.691,1.829]},"UT":{"AB":[79.358,1.132],"AP":[45.19,1.622]},"VA":{"AB":[76.281,1.561],"AP":[40.037,1.909]},"VT":{"AB":[74.682,1.076],"AP":[35.733,1.386]},"WA":{"AB":[74.618,1.387],"AP":[39.777,1.87]},"WI":{"AB":[77.035,1.182],"AP":[42.06,1.73]},"WV":{"AB":[72.081,1.209],"AP":[31.17,1.291]},"WY":{"AB":[83.409,0.945],"AP":[45.507,1.368]}}},"M8":{2019:{"MT":{"AB":[72.929,0.988],"AP":[35.665,1.126]},"NP":{"AB":[68.036,0.272],"AP":[32.899,0.329]}},2022:{"MT":{"AB":[67.712,1.768],"AP":[28.537,1.379]},"NP":{"AB":[60.465,0.342],"AP":[25.508,0.307]}},2024:{"MT":{"AB":[68.347,1.575],"AP":[32.097,1.265]},"NP":{"AB":[58.966,0.377],"AP":[26.875,0.35]},"AK":{"AB":[53.826,1.513],"AP":[21.549,1.151]},"AL":{"AB":[49.584,1.833],"AP":[18.367,1.183]},"AR":{"AB":[54.468,1.616],"AP":[19.817,1.487]},"AZ":{"AB":[56.55,1.819],"AP":[25.794,1.742]},"CA":{"AB":[54.31,1.601],"AP":[25.252,1.554]},"CO":{"AB":[65.386,1.69],"AP":[32.474,1.873]},"CT":{"AB":[62.893,1.754],"AP":[31.863,1.579]},"DC":{"AB":[45.537,1.184],"AP":[20.088,0.9]},"DE":{"AB":[50.922,1.563],"AP":[19.339,1.136]},"DS":{"AB":[81.233,1.067],"AP":[40.84,1.189]},"FL":{"AB":[54.558,1.582],"AP":[21.116,1.313]},"GA":{"AB":[56.469,1.467],"AP":[23.657,1.397]},"HI":{"AB":[57.973,1.152],"AP":[23.15,1.203]},"IA":{"AB":[64.657,1.549],"AP":[27.2,1.398]},"ID":{"AB":[66.712,1.738],"AP":[30.915,1.519]},"IL":{"AB":[62.04,1.478],"AP":[32.346,1.356]},"IN":{"AB":[66.584,1.63],"AP":[30.758,1.347]},"KS":{"AB":[62.887,1.837],"AP":[26.304,1.485]},"KY":{"AB":[57.685,1.247],"AP":[24.323,1.22]},"LA":{"AB":[53.712,1.681],"AP":[20.842,1.588]},"MA":{"AB":[68.355,1.412],"AP":[37.157,1.757]},"MD":{"AB":[53.596,1.501],"AP":[24.728,1.691]},"ME":{"AB":[60.726,1.585],"AP":[24.527,1.525]},"MI":{"AB":[56.742,1.454],"AP":[23.925,1.381]},"MN":{"AB":[70.508,1.588],"AP":[34.029,1.655]},"MO":{"AB":[59.299,1.576],"AP":[22.994,1.396]},"MS":{"AB":[57.355,1.285],"AP":[21.582,1.203]},"NC":{"AB":[62.27,1.431],"AP":[31.465,1.635]},"NE":{"AB":[68.99,1.35],"AP":[32.477,1.294]},"NH":{"AB":[69.265,1.229],"AP":[31.952,1.544]},"NJ":{"AB":[65.338,1.438],"AP":[36.771,1.5]},"NM":{"AB":[41.996,1.485],"AP":[13.942,1.051]},"NV":{"AB":[51.749,1.539],"AP":[20.199,1.086]},"NY":{"AB":[57.596,1.969],"AP":[26.24,1.539]},"ND":{"AB":[71.135,1.464],"AP":[29.48,1.432]},"OH":{"AB":[65.37,1.645],"AP":[32.086,1.614]},"OK":{"AB":[53.117,1.807],"AP":[17.371,1.079]},"OR":{"AB":[55.188,1.525],"AP":[23.746,1.374]},"PA":{"AB":[62.929,1.628],"AP":[31.399,1.505]},"RI":{"AB":[57.003,1.168],"AP":[26.012,1.018]},"SC":{"AB":[54.685,1.62],"AP":[23.737,1.524]},"SD":{"AB":[71.029,1.312],"AP":[33.25,1.467]},"TN":{"AB":[62.056,1.857],"AP":[30.514,2.114]},"TX":{"AB":[55.989,1.603],"AP":[23.688,1.537]},"UT":{"AB":[69.584,1.407],"AP":[35.061,1.256]},"VA":{"AB":[62.721,1.472],"AP":[28.512,1.664]},"VT":{"AB":[64.121,1.264],"AP":[28.508,1.263]},"WA":{"AB":[59.034,1.387],"AP":[29.505,1.511]},"WI":{"AB":[69.434,1.486],"AP":[36.527,1.411]},"WV":{"AB":[48.369,1.523],"AP":[17.754,1.038]},"WY":{"AB":[68.157,1.36],"AP":[30.044,1.259]}}},"R4":{2019:{"MT":{"AB":[68.826,1.308],"AP":[36.354,1.367]},"NP":{"AB":[65.22,0.271],"AP":[34.337,0.262]}},2022:{"MT":{"AB":[65.142,1.647],"AP":[33.735,1.442]},"NP":{"AB":[61.198,0.394],"AP":[32.057,0.407]}},2024:{"MT":{"AB":[62.169,1.579],"AP":[31.876,1.447]},"NP":{"AB":[59.326,0.382],"AP":[30.498,0.369]},"AK":{"AB":[47.434,1.507],"AP":[21.734,1.078]},"AL":{"AB":[57.558,2.058],"AP":[28.041,1.964]},"AR":{"AB":[56.179,1.73],"AP":[28.1,1.839]},"AZ":{"AB":[53.467,2.079],"AP":[26.445,1.887]},"CA":{"AB":[56.259,1.723],"AP":[28.654,1.702]},"CO":{"AB":[64.877,1.576],"AP":[35.655,1.578]},"CT":{"AB":[63.208,1.491],"AP":[36.152,1.212]},"DC":{"AB":[51.986,1.47],"AP":[29.635,1.173]},"DE":{"AB":[55.377,1.651],"AP":[26.482,1.361]},"DS":{"AB":[78.644,0.753],"AP":[48.46,0.964]},"FL":{"AB":[62.435,1.542],"AP":[32.987,1.579]},"GA":{"AB":[59.408,1.681],"AP":[30.439,1.844]},"HI":{"AB":[60.946,1.486],"AP":[31.594,1.411]},"IA":{"AB":[60.522,1.466],"AP":[29.155,1.252]},"ID":{"AB":[61.398,1.469],"AP":[31.871,1.298]},"IL":{"AB":[59.315,1.677],"AP":[30.433,1.844]},"IN":{"AB":[65.255,1.728],"AP":[34.462,1.424]},"KS":{"AB":[59.908,1.637],"AP":[28.277,1.699]},"KY":{"AB":[62.303,1.763],"AP":[32.709,1.764]},"LA":{"AB":[60.424,1.41],"AP":[31.839,1.812]},"MA":{"AB":[68.276,1.551],"AP":[40.396,1.501]},"MD":{"AB":[59.216,1.633],"AP":[33.552,1.566]},"ME":{"AB":[55.521,1.574],"AP":[26.065,1.408]},"MI":{"AB":[54.621,1.488],"AP":[24.555,1.517]},"MN":{"AB":[60.884,1.886],"AP":[30.699,1.443]},"MO":{"AB":[57.947,1.59],"AP":[27.157,1.266]},"MS":{"AB":[64.608,1.514],"AP":[31.98,1.583]},"NC":{"AB":[58.262,1.83],"AP":[30.083,1.71]},"NE":{"AB":[57.82,1.914],"AP":[27.976,1.549]},"NH":{"AB":[66.734,1.386],"AP":[36.179,1.602]},"NJ":{"AB":[66.321,1.992],"AP":[38.312,2.128]},"NM":{"AB":[46.873,1.678],"AP":[20.293,1.142]},"NV":{"AB":[58.564,1.427],"AP":[30.026,1.847]},"NY":{"AB":[59.313,1.938],"AP":[30.85,1.531]},"ND":{"AB":[61.565,1.553],"AP":[28.659,1.563]},"OH":{"AB":[61.798,1.711],"AP":[32.397,1.451]},"OK":{"AB":[53.562,1.843],"AP":[22.696,1.507]},"OR":{"AB":[51.743,1.745],"AP":[26.605,1.636]},"PA":{"AB":[62.203,1.659],"AP":[32.946,1.559]},"RI":{"AB":[60.7,1.495],"AP":[32.558,1.468]},"SC":{"AB":[59.672,1.719],"AP":[32.474,1.616]},"SD":{"AB":[60.13,1.586],"AP":[27.98,1.529]},"TN":{"AB":[61.107,1.793],"AP":[31.783,1.573]},"TX":{"AB":[57.114,1.704],"AP":[27.541,1.723]},"UT":{"AB":[64.454,1.462],"AP":[36.322,1.557]},"VA":{"AB":[58.468,1.904],"AP":[30.722,1.771]},"VT":{"AB":[58.156,1.546],"AP":[30.502,1.504]},"WA":{"AB":[60.5,1.59],"AP":[32.014,1.405]},"WI":{"AB":[61.156,1.631],"AP":[31.314,1.277]},"WV":{"AB":[52.642,1.584],"AP":[24.627,1.348]},"WY":{"AB":[67.765,1.357],"AP":[35.847,1.645]}}},"R8":{2019:{"MT":{"AB":[75.847,1.12],"AP":[34.326,1.115]},"NP":{"AB":[71.502,0.324],"AP":[32.432,0.351]}},2022:{"MT":{"AB":[71.903,1.428],"AP":[29.112,1.495]},"NP":{"AB":[68.375,0.377],"AP":[29.436,0.35]}},2024:{"MT":{"AB":[69.938,1.491],"AP":[31.125,1.385]},"NP":{"AB":[65.798,0.4],"AP":[28.685,0.349]},"AK":{"AB":[57.099,1.47],"AP":[21.697,1.395]},"AL":{"AB":[59.399,1.769],"AP":[21.263,1.328]},"AR":{"AB":[64.656,1.537],"AP":[25.346,1.34]},"AZ":{"AB":[64.504,1.664],"AP":[25.399,1.731]},"CA":{"AB":[62.814,2.076],"AP":[28.003,1.503]},"CO":{"AB":[73.9,1.287],"AP":[34.792,1.976]},"CT":{"AB":[69.815,1.505],"AP":[35.425,1.797]},"DC":{"AB":[58.056,1.123],"AP":[24.816,1.07]},"DE":{"AB":[58.989,1.384],"AP":[23.471,1.286]},"DS":{"AB":[90.011,0.797],"AP":[53.444,1.58]},"FL":{"AB":[62.656,1.269],"AP":[25.349,1.187]},"GA":{"AB":[68.168,1.44],"AP":[31.2,1.472]},"HI":{"AB":[67.138,1.322],"AP":[29.073,1.346]},"IA":{"AB":[71.505,1.185],"AP":[31.071,1.546]},"ID":{"AB":[71.381,1.419],"AP":[31.982,1.507]},"IL":{"AB":[69.965,1.475],"AP":[33.033,1.56]},"IN":{"AB":[69.176,1.59],"AP":[33.386,1.531]},"KS":{"AB":[66.256,1.638],"AP":[25.134,1.589]},"KY":{"AB":[67.242,1.436],"AP":[28.608,1.437]},"LA":{"AB":[65.932,1.664],"AP":[27.196,1.743]},"MA":{"AB":[75.295,1.415],"AP":[39.723,1.781]},"MD":{"AB":[66.441,1.424],"AP":[33.05,1.484]},"ME":{"AB":[65.094,1.652],"AP":[26.15,1.33]},"MI":{"AB":[65.377,1.631],"AP":[24.349,1.61]},"MN":{"AB":[71.406,1.59],"AP":[28.002,1.412]},"MO":{"AB":[65.32,1.233],"AP":[26.479,1.382]},"MS":{"AB":[63.652,1.485],"AP":[22.767,1.521]},"NC":{"AB":[64.667,1.426],"AP":[26.921,1.444]},"NE":{"AB":[66.564,1.427],"AP":[27.478,1.293]},"NH":{"AB":[73.59,1.267],"AP":[33.797,1.514]},"NJ":{"AB":[72.859,1.348],"AP":[38.483,1.767]},"NM":{"AB":[53.81,1.533],"AP":[18.537,1.225]},"NV":{"AB":[61.797,1.712],"AP":[25.978,1.517]},"NY":{"AB":[64.987,1.948],"AP":[30.898,2.017]},"ND":{"AB":[68.491,1.312],"AP":[24.936,1.274]},"OH":{"AB":[69.428,1.605],"AP":[31.529,1.67]},"OK":{"AB":[59.322,1.728],"AP":[20.472,1.73]},"OR":{"AB":[64.817,1.488],"AP":[27.018,1.792]},"PA":{"AB":[69.037,1.299],"AP":[30.829,1.531]},"RI":{"AB":[65.975,0.966],"AP":[30.353,1.182]},"SC":{"AB":[63.595,1.49],"AP":[25.836,1.407]},"SD":{"AB":[70.292,1.235],"AP":[28.778,1.308]},"TN":{"AB":[68.108,1.679],"AP":[31.057,1.947]},"TX":{"AB":[61.059,1.552],"AP":[24.962,1.399]},"UT":{"AB":[71.602,1.478],"AP":[31.493,1.557]},"VA":{"AB":[66.098,1.592],"AP":[28.966,1.424]},"VT":{"AB":[67.014,1.383],"AP":[29.243,1.387]},"WA":{"AB":[68.546,1.801],"AP":[30.517,1.71]},"WI":{"AB":[70.08,1.633],"AP":[31.104,1.493]},"WV":{"AB":[57.936,1.819],"AP":[20.755,1.429]},"WY":{"AB":[70.242,1.096],"AP":[29.36,1.359]}}}};
+
+/* ===================================================================
+   Ask NAEP, by the rules: rule engine (no language model anywhere)
+   parse -> retrieve -> test -> grade -> compose
+   =================================================================== */
+const YEARS=[2019,2022,2024], LATEST=2024, CELLS=['M4','M8','R4','R8'];
+const SUBJ={M:{name:'mathematics',short:'math',api:'mathematics',scale:'MRPCM'},R:{name:'reading',short:'reading',api:'reading',scale:'RRPCM'}};
+const CUTS={M4:[214,249,282],M8:[262,299,333],R4:[208,238,268],R8:[243,281,323]};
+const JUR={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',DS:'DoDEA schools',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming',NP:'the nation'};
+/* NCES state mapping study, Table 2019a (grade 4): [NAEP equivalent, standard error] */
+const MAP2019={MT:{R4:[229,1.0],M4:[247,0.6],prog:'Smarter Balanced'},MS:{R4:[222,1.0],M4:[242,1.0]},MA:{R4:[233,1.4],M4:[250,0.9]},MD:{R4:[231,0.9],M4:[251,1.5],prog:'PARCC'},SC:{R4:[218,1.0],M4:[238,0.8]},DC:{R4:[228,1.8],M4:[244,0.7],prog:'PARCC'}};
+const URL_MAP19='https://nces.ed.gov/nationsreportcard/studies/statemapping/table_2019a.aspx';
+const URL_MAP22='https://ies.ed.gov/nces/2026/02/mapping-state-proficiency-standards-naep-scales-results-2022-naep-reading-and-mathematics';
+const URL_NDE='https://www.nationsreportcard.gov/ndecore/landing';
+const TUDA=['albuquerque','atlanta','austin','baltimore','boston','charlotte','chicago','cleveland','dallas','denver','detroit','dcps','fort worth','houston','los angeles','miami','milwaukee','new york city','nyc','philadelphia','san diego','memphis','las vegas','jacksonville','tampa','louisville','greensboro','clark county','duval county','guilford county','hillsborough county','jefferson county','shelby county'];
+
+const RULES=[
+ {id:'R1',name:'Source or silence',text:'Every number is looked up in the NCES NAEP Data Service and shown with its source call. If a number is not there, the answer says so. Nothing is recalled, estimated or generated.'},
+ {id:'R2',name:'Show the reading',text:'Each answer shows how the question was read and what was assumed. If a question cannot be read, the bot says so and offers routes. It never guesses.'},
+ {id:'R3',name:'A difference must earn its verb',text:'"Higher", "lower", "rose" and "fell" are used only when a difference is statistically significant: a two-sided test at the .05 level, using NAEP’s published standard errors.'},
+ {id:'R4',name:'Not significant is not “no change”',text:'When a difference does not pass the test, the bot may not say "held steady". It reports the estimate and the range the data cannot rule out.'},
+ {id:'R5',name:'No cause from a snapshot',text:'NAEP tests a new sample of students each time and assigns no one to a policy. The bot describes what changed and never says why. A causal claim can score "Suggestive at most".'},
+ {id:'R6',name:'Exposure before credit',text:'A policy can only have reached the tested students in the school years between its start and the winter testing window. When a start year is given, the bot does that arithmetic.'},
+ {id:'R7',name:'NAEP Proficient is not grade level',text:'Achievement levels are never translated into "grade level". When the phrase appears, the bot corrects it and shows both NAEP Basic and NAEP Proficient.'},
+ {id:'R8',name:'Two tests, two yardsticks',text:'A state’s "proficient" and NAEP Proficient are different standards. The bot never subtracts one rate from the other. It places the state standard on the NAEP scale using the NCES mapping study.'},
+ {id:'R9',name:'Sort, don’t rank',text:'States are sorted into significantly higher, not significantly different, and significantly lower. The bot does not issue a 1-to-52 ranking that the data cannot support.'},
+ {id:'R10',name:'One scale at a time',text:'Scores are never compared across subjects, whose scales are built separately, and a grade 4 to grade 8 difference is not read as growth. Results across a framework change wait for the bridge study.'},
+ {id:'R11',name:'Only the levels NAEP reports',text:'Nation, states, a set of large urban districts, and student groups. There are no results for a school, a classroom, a student, or most districts.'},
+ {id:'R12',name:'No conversions, no forecasts',text:'Points are not converted into "months of learning" or into state test scores, and the bot does not predict results. It reports the latest release and says its date.'}
+];
+const RULE=Object.fromEntries(RULES.map(r=>[r.id,r]));
+
+/* ---------- small helpers ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nm=c=>c==='NP'?'the nation':c==='DC'?'the District of Columbia':JUR[c];
+const Nm=c=>{const s=nm(c);return s.charAt(0).toUpperCase()+s.slice(1);};
+const poss=c=>{const s=nm(c);return /s$/.test(s)?s+'’':s+'’s';};
+const Poss=c=>{const s=poss(c);return s.charAt(0).toUpperCase()+s.slice(1);};
+const cellName=k=>'grade '+k[1]+' '+SUBJ[k[0]].name;
+const cellShort=k=>'Grade '+k[1]+' '+SUBJ[k[0]].short;
+const fmt=v=>String(Math.round(v));
+function sgn(v,d){const r=d?Math.round(Math.abs(v)*10)/10:Math.round(Math.abs(v));const s=d?r.toFixed(1):String(r);if(r===0)return s;return (v>0?'+':'−')+s;}
+const pts=v=>{const r=Math.round(Math.abs(v));return r===0?'less than 1 point':r===1?'1 point':r+' points';};
+const ord=n=>{const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);};
+const listAnd=a=>a.length<2?a.join(''):a.length===2?a.join(' and '):a.slice(0,-1).join(', ')+', and '+a[a.length-1];
+
+function get(cell,year,code,stat){
+  if(!stat||stat==='mean'){const r=D[cell]&&D[cell][year]&&D[cell][year][code];return r?{v:r[0],se:r[1]}:null;}
+  const a=ALV[cell]&&ALV[cell][year]&&ALV[cell][year][code];return a&&a[stat]?{v:a[stat][0],se:a[stat][1]}:null;
+}
+/* THE TEST (rule R3): a minus b, independent estimates, two-sided, alpha = .05 */
+const closeCall=c=>c.sig&&Math.abs(c.z)<2.2?' This is a close call: the difference only just clears its margin, and NCES’s official test is slightly stricter than the one used here.':'';
+function compare(a,b){
+  const diff=a.v-b.v,se=Math.sqrt(a.se*a.se+b.se*b.se),z=diff/se,moe=1.96*se,sig=Math.abs(z)>=1.96;
+  return {a,b,diff,se,z,moe,lo:diff-moe,hi:diff+moe,sig,dir:sig?(diff>0?'higher':'lower'):'ns'};
+}
+const vPhrase=c=>c.dir==='higher'?'significantly higher than':c.dir==='lower'?'significantly lower than':'not significantly different from';
+function apiUrl(cell,codes,years,stat){
+  const s=SUBJ[cell[0]],st=stat==='AL'?'ALC:AP,ALC:AB':'MN:MN';
+  return 'https://www.nationsreportcard.gov/DataService/GetAdhocData.aspx?type=data&subject='+s.api+'&grade='+cell[1]+'&subscale='+s.scale+'&variable=TOTAL&jurisdiction='+codes.join(',')+'&stattype='+st+'&Year='+years.join(',')+'&ShowDetails=true';
+}
+const src=(cell,codes,years,stat)=>({label:cellShort(cell)+(stat==='AL'?' achievement levels':' average scores')+': '+codes.join(', ')+' · '+years.join(', '),url:apiUrl(cell,codes,years,stat)});
+
+/* ===================================================================
+   PARSE: free text -> slots and flags. Keyword and pattern rules only.
+   =================================================================== */
+const STATE_NAMES=Object.entries(JUR).filter(([c])=>c!=='NP').map(([c,n])=>[n.toLowerCase(),c])
+  .concat([['washington dc','DC'],['washington, dc','DC'],['washington d.c.','DC'],['washington, d.c.','DC'],['d.c.','DC'],['dodea','DS'],['department of defense','DS']])
+  .sort((a,b)=>b[0].length-a[0].length);
+const NOT_CODES={IN:1,OR:1,ME:1,OK:1,HI:1,NP:1,DS:1};
+const POLICY='(law|laws|act|bill|polic(?:y|ies)|program\\w*|initiative\\w*|reform\\w*|curricul\\w*|mandate\\w*|legislat\\w*|investment\\w*|funding|spending|budget|scienceofreading|phonics|retention|tutoring|voucher\\w*|school choice|charter\\w*|class sizes?|teacher pay|pandemic|covid\\w*|closures?|remote learning|virtual learning|lockdowns?|esser|relief (?:funds?|money|dollars)|common core|new standards|governor\\w*|administration|superintendent\\w*|legislature|[hs]b ?\\d+|(?:cell ?)?phone bans?|four[- ]day (?:school )?weeks?|absentee\\w*|attendance|strategy|plan|approach|intervention\\w*|coaching|professional development|summer school|pre-?k|teachers|overhaul|rollout|adoption)';
+const RX={
+  math:/\bmath(ematics|s)?\b|\bnumeracy\b|\barithmetic\b/, read:/\bread(ing|ers?|s)?\b|\bliteracy\b|\bela\b|\billitera\w*|\bliterate\b|\bscienceofreading\b|\bphonics\b/,
+  g4:/\b(4th|fourth)\b|\bgrade\s*(4|four)\b|\bg4\b|\belementary\b/, g8:/\b(8th|eighth)\b|\bgrade\s*(8|eight)\b|\bg8\b|\bmiddle[- ]school/,
+  nation:/\bnation(al|ally|wide|'s)?\b|\bcountry\b|\bunited states\b|\bamerica('s)?\b|\bamerican (kids|students|children|schools|pupils|teens|fourth|eighth|4th|8th)|\bnationally\b/,
+  cmpWord:/\b(above|below|beat\w*|outperform\w*|outscor\w*|outpac\w*|ahead|behind|exceed\w*|surpass\w*|trail\w*|lag\w*|compar\w*|vs\.?|versus|against|relative to|stack up|higher than|lower than|better than|worse than|top(s|ped|ping)?)\b/,
+  above:/\b(above|beat\w*|outperform\w*|outscor\w*|outpac\w*|ahead|exceed\w*|surpass\w*|higher than|better than|tops|topped|topping|leads?)\b/, below:/\b(below|behind|trail\w*|lag\w*|lower than|worse than|underperform\w*)\b/,
+  trend:/\b(chang\w*|since|trend\w*|over time|improv\w*|declin\w*|drop\w*|fall\w*|fell|rise|rose|risen|rising|gain\w*|grew|grow\w*|increas\w*|decreas\w*|recover\w*|rebound\w*|bounc\w*|(went|going|gone|go|are|is|were|was) (up|down)|(up|down) from|lost|loss\w*|slip\w*|slid\w*|plummet\w*|climb\w*|jump\w*|surg\w*|stagnat\w*|flat\w*|stead\w*|stable|unchanged|plateau\w*|progress\w*|pre-?pandemic|before the pandemic|compared (to|with) (2019|2022)|from (2019|2022)|than (in )?(2019|2022)|last time|previous\w*)\b/,
+  up:/\b(improv\w*|rise|rose|risen|rising|gain\w*|grew|grow\w*|increas\w*|recover\w*|rebound\w*|bounc\w*|(went|going|gone|go|are|is|were|was) up|up from|climb\w*|jump\w*|surg\w*|rais\w*|boost\w*|better|higher|progress\w*|soar\w*|help\w*|work(ed|ing|s)?|paying off|paid off|succe\w*)\b/,
+  down:/\b(declin\w*|drop\w*|fall\w*|fell|decreas\w*|(went|going|gone|go|are|is|were|was) down|down from|lost|loss\w*|losing|slip\w*|slid\w*|plummet\w*|worse\w*|lower\w*|sank|sink\w*|dip\w*|tumbl\w*|crater\w*|hurt\w*|harm\w*|damag\w*|set back|setback\w*)\b/,
+  flat:/\b(flat\w*|stead\w*|stable|unchanged|stagnat\w*|plateau\w*|no change|the same|held (up|firm)|holding)\b/,
+  rank:/\brank\w*|\b(top|bottom)\s*(\d+|ten|five|three|half|tier)\b|\bbest in\b|\bworst in\b|#\s*\d+|\bnumber (one|1)\b|\bno\.\s*1\b|\b(first|last|dead last) in\b|\blead(s|ing)? the (nation|country)\b|\bwhere does\b.*\b(stand|rank|fall|place)\b|\bhow many states\b|\bwhich states?\b|\b(highest|lowest)[- ](scoring|performing|ranked)\b/,
+  causalStrong:/\bbecause\b|\bdue to\b|\bthanks to\b|\bas a result\b|\bresult of\b|\bresulted in\b|\bcaus\w*|\bled to\b|\bleads? to\b|\bimpact\w*|\beffect(s|ive|iveness)?\b|\baffect\w*|\bpaying off\b|\bpaid off\b|\bcredit\w*|\bblam\w*|\bresponsible for\b|\bdriven by\b|\bdrove\b|\battribut\w*|\breasons? (for|behind)\b|\bwhy (did|are|is|have|has|were|was|do|does)\b|\bwhat explains\b|\bexplain(s|ed)? (the|why)\b|\bmiracle\b|\bproves?\b|\bproof\b/,
+  causalWeak:/\b(work(ed|ing|s)?|help\w*|fix\w*|fail\w*|succe\w*|rais\w*|boost\w*|improv\w*|hurt\w*|harm\w*|lower\w*|chang\w*|mov\w*|lift\w*|turn\w* around|made a difference|make a difference|do anything|did anything)\b/,
+  policy:new RegExp('\\b'+POLICY+'\\b'),
+  forecast:/\bwill\b|\bpredict\w*|\bforecast\w*|\bproject(ed|ions?)\b|\bnext (year|time|release|report|round)\b|\b202[6-9]\b|\bon track\b|\bexpect\w*|\bgoing to\b|\bin the future\b|\bby 20[23]\d\b|\bwhen (do|does|will|are|is) .*(come out|released?|results)\b/,
+  convert:/\b(years?|months?|weeks?|semesters?) (of (learning|school\w*|instruction|progress)|behind|ahead)\b|\bgrade levels? (behind|ahead|below|above)\b|\bhow far behind\b|\b(years?|months?)[- ]worth\b|\bconvert\w*|\bpoints?\b.*\b(equal|equals|mean|means|worth)\b.*\b(year|month)|\b(year|month)s? of learning\b|\blearning loss in\b/,
+  gradeLevel:/\bgrade[- ]level\b|\bcan(no|')?t read\b|\bcannot read\b|\bcan(no|')?t do (basic )?math\b|\billitera\w*|\bfunctionally\b|\bunable to read\b|\bknow how to read\b|\bcan read\b|\bable to read\b|\bread proficiently\b/,
+  pctWord:/\bpercent\w*|%|\bshare\b|\bproportion\b|\bhow many (students|kids|children|4th|8th|fourth|eighth)\b|\bproficien\w*|\bbasic\b|\badvanced\b|\bachievement levels?\b/,
+  stateTest:/\bstate(?:'s|s)? (own )?(test\w*|assessment\w*|exam\w*|proficien\w*|standards?|cut scores?|report card)\b|\bour (own )?(state )?(test\w*|assessment\w*|exam\w*|proficien\w*)\b|\bsmarter balanced\b|\bsbac\b|\bparcc\b|\bmast\b|\bmcas\b|\bstaar\b|\bhonesty gap\b|\bcut scores?\b|\bstate-reported\b|\bstate says\b|\b(two|both|different) (tests|assessments|yardsticks)\b|\bmapp(ing|ed)\b|\btoo easy\b|\blow(er)? bar\b|\bnaep('s)? (is |are |looks |seems |scores are |numbers are |results are |rate is )?(so |much |way )*(lower|harder|tougher)\b|\b(than|versus|vs\.?) naep\b|\bnaep'?s\b.*\b(lower|higher|rate)\b/,
+  granular:/\b(schools?|districts?|count(y|ies)|cit(y|ies)|towns?|classrooms?|teachers?|principals?|my (kid|child|son|daughter|student|students|kids|children)('s)?|individual students?|each student|a student'?s?|zip codes?|neighborhoods?)\b/,
+  group:/\b(native american\w*|american indian\w*|alaska native\w*|indigenous|white|black|african[- ]american\w*|hispanic\w*|latin[oaxe]s?|asian\w*|pacific islander\w*|multiracial|rac(e|es|ial)|ethnic\w*|low[- ]income|poverty|econom\w* disadvantaged|free (and|or) reduced|frl|lunch|students? with disabilit\w*|special ed\w*|iep|english learners?|ells?|multilingual|boys?|girls?|male|female|gender|gaps?|subgroups?|student groups?|equity|rural|urban|suburban|reservations?|tribal|private schools?|catholic|charter schools?|percentiles?|(lowest|highest|lower|higher)[- ]performing|struggling students|top students|bottom 10)\b/,
+  other:/\b(puerto rico|guam|virgin islands|american samoa|bureau of indian education|bie schools?|science|writing|civics|geography|economics|u\.?s\.? history|history (scores?|results|assessment|test)|12th|twelfth|grade (12|twelve)|high[- ]school|seniors?|long[- ]term trend|ltt|age (9|13|17)|(9|13|17)[- ]year[- ]olds?)\b/,
+  define:/\b(what|what's|whats|define|explain|meaning of|tell me about)\b.*\b(naep|proficient|basic|advanced|achievement levels?|scale scores?|standard errors?|margin of error|significan\w*|tuda|national public|below basic|confidence interval|sampl\w*)\b|\bwhat (does|do)\b.*\b(mean|means|stand for)\b|\bwho takes\b|\bhow (is|are) (students|schools|naep) (sampled|selected|chosen)\b/,
+  meta:/\b(who|what) are you\b|\bhow do you work\b|\bhow does (this|it|the bot|the chatbot|this bot|this chatbot|this tool) work\b|\bare you (an? )?(ai|llm|chatgpt|gpt|bot|robot|human|language model|real)\b|\b(chatgpt|llm|language model|generative|gpt|claude|gemini|copilot)\b|\bwhat (are )?(the|your) rules\b|\brule ?book\b|\bwhat can (you|i) (do|ask|answer)\b|^ ?help ?$|\bhallucinat\w*|\bcan i trust\b|\bwhere do(es)? (you|the|your) (get|data|numbers)\b|\bdata sources?\b|\bmake (things|stuff|it) up\b/,
+  hello:/^ ?(hi|hello|hey|good (morning|afternoon|evening)|thanks|thank you|thx|ok|okay|great|cool)\b[ !.]*$/
+};
+const FRACS=[[/\btwo[- ]thirds\b/,66.7],[/\b(one|a)[- ]third\b|\bone in three\b/,33.3],[/\bthree[- ]quarters\b/,75],[/\b(one|a)[- ]quarter\b|\bone in four\b/,25],[/\b(one[- ])?half\b/,50]];
+
+function parse(raw,ctx){
+  ctx=ctx||{};const home=ctx.home||'MT';
+  const p={raw,home,states:[],subjects:[],grades:[],years:[],pcts:[],tuda:null,f:{},assume:[]};
+  let t=' '+String(raw).toLowerCase().replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g,' ').trim()+' ';
+  t=t.replace(/national assessment of educational progress/g,'naep').replace(/nation's report card/g,'naep').replace(/science of reading/g,'scienceofreading');
+  p.isQuestion=/\?\s*$/.test(String(raw).trim())||/^\s*(did|does|do|is|are|was|were|how|what|what's|why|where|which|can|could|has|have|will|who|when|should|would)\b/i.test(raw);
+  for(const name of TUDA){const re=new RegExp('\\b'+name+'\\b');if(re.test(t)){p.tuda=name==='nyc'?'New York City':name==='dcps'?'District of Columbia Public Schools':name.replace(/\b\w/g,m=>m.toUpperCase());t=t.replace(re,' ');break;}}
+  let ts=t;const found=[];
+  for(const [name,code] of STATE_NAMES){const re=new RegExp('(^|[^a-z])'+name.replace(/[.]/g,'\\.')+'(?![a-z])');const m=re.exec(ts);if(m){found.push({code,i:m.index});ts=ts.slice(0,m.index)+' '.repeat(m[0].length)+ts.slice(m.index+m[0].length);}}
+  if(String(raw)!==String(raw).toUpperCase()){const re=/\b([A-Z]{2})\b/g;let m;while((m=re.exec(raw))){if(JUR[m[1]]&&!NOT_CODES[m[1]])found.push({code:m[1],i:m.index});}}
+  found.sort((a,b)=>a.i-b.i);for(const x of found)if(!p.states.includes(x.code))p.states.push(x.code);
+  p.t=t;p.ts=ts;
+  if(RX.math.test(t))p.subjects.push('M');if(RX.read.test(t))p.subjects.push('R');
+  if(RX.g4.test(t))p.grades.push(4);if(RX.g8.test(t))p.grades.push(8);
+  const yrs=[...t.matchAll(/\b(19\d\d|20[0-3]\d)\b/g)].map(m=>({y:+m[1],i:m.index}));
+  p.policyYear=null;
+  for(const y of yrs){const before=t.slice(0,y.i),after=t.slice(y.i+4);
+    if(/(passed|enacted|adopted|launched|started|began|begun|implemented|signed|took effect|effective|introduced|rolled out|created|approved)\s+(in\s+|since\s+)?(the\s+)?(fall\s+of\s+|spring\s+of\s+)?$/.test(before)||new RegExp('^\\s+(\\w+[- ]){0,2}'+POLICY+'\\b').test(after)){p.policyYear=y.y;y.pol=true;break;}}
+  p.allYears=yrs.map(y=>y.y);
+  p.years=[...new Set(yrs.filter(y=>!y.pol&&YEARS.includes(y.y)).map(y=>y.y))].sort();
+  p.oldYears=[...new Set(yrs.filter(y=>!y.pol&&!YEARS.includes(y.y)&&y.y<2026).map(y=>y.y))];
+  for(const m of t.matchAll(/(\d{1,3}(?:\.\d+)?)\s*(%|percent)/g))p.pcts.push({v:+m[1],approx:false});
+  for(const [re,v] of FRACS)if(re.test(t))p.pcts.push({v,approx:true});
+  const tg=t.replace(/public schools?|school years?|middle[- ]school\w*|elementary[- ]school\w*|high[- ]school\w*|private schools?|charter schools?|school choice|summer school|school closures?|four[- ]day school weeks?/g,' ');
+  const tgs=ts.replace(/public schools?|school years?|middle[- ]school\w*|elementary[- ]school\w*|high[- ]school\w*|private schools?|charter schools?|school choice|summer school|school closures?|four[- ]day school weeks?/g,' ');
+  const f=p.f;
+  f.nationWord=RX.nation.test(t)||/\bU\.S\.|\bUS\b|\bUSA\b/.test(raw);
+  f.usWe=/\b(we|our|ours|us|my state)\b/.test(t)&&!/\bUS\b/.test(raw);
+  f.cmpWord=RX.cmpWord.test(t);f.trend=RX.trend.test(t);
+  f.up=RX.up.test(t);f.down=RX.down.test(t);f.flat=RX.flat.test(t);
+  f.above=RX.above.test(t);f.below=RX.below.test(t);
+  f.rank=RX.rank.test(t);
+  f.whichStates=/\b(which|what|how many|any) (\w+ )?(states?|jurisdictions?)\b|\bwho (is|has|leads|scored|ranks|came|was|had|are)\b|\bstates? (with|that|who) (have |had |has )?(the )?(highest|lowest|best|worst|top|bottom)\b|\b(top|bottom|best|worst|highest|lowest)[- ]?(scoring|performing|ranked)? ?(\d+|ten|five|three)? ?states?\b/.test(t);
+  f.superHi=/\b(highest|best|top|first|number (one|1)|no\. ?1|leads?|leading|leaders?)\b|#\s*1\b/.test(t);f.superLo=/\b(lowest|worst|bottom|last)\b/.test(t);
+  const pm=RX.policy.exec(t);f.policy=!!pm;
+  f.causal=RX.causalStrong.test(t)||(f.policy&&RX.causalWeak.test(t))||(f.policy&&!/pandemic|covid/.test(pm[0])&&/\b(after|following|since|under)\b/.test(t));
+  if(pm){const pre=t.slice(0,pm.index).trim().split(' ').slice(-3).filter(w=>!/^(did|does|do|is|are|was|were|has|have|the|of|to|that|because|thanks|due|by|and|a|an|in|with|from|about|how|what|why|when|score|scores)$/.test(w));p.policyPhrase=(pre.join(' ')+' '+pm[0]).trim().replace(/scienceofreading/,'science of reading');for(const [n,c] of STATE_NAMES)if(p.policyPhrase.includes(n)){p.policyPhrase=p.policyPhrase.replace(n,JUR[c]);break;}}
+  f.forecast=RX.forecast.test(t);f.convert=RX.convert.test(t);f.gradeLevel=RX.gradeLevel.test(t);
+  f.pct=RX.pctWord.test(t)||p.pcts.length>0;f.stateTest=RX.stateTest.test(t);
+  f.granular=RX.granular.test(tgs)||!!p.tuda;f.group=RX.group.test(t);
+  f.other=RX.other.test(t);f.define=RX.define.test(t)&&!p.states.length&&!/percent|%|how many|share of/.test(t);
+  f.meta=RX.meta.test(t);f.hello=RX.hello.test(t);
+  f.bothSubj=p.subjects.length===2;f.bothGrades=p.grades.length===2;
+  f.crossSubj=f.bothSubj&&(/\b(math\w*|read\w*|literacy)\b[^.?!]{0,25}\b(than|vs\.?|versus|compared (to|with)|relative to)\b[^.?!]{0,14}\b(math\w*|read\w*|literacy)\b/.test(t)||/\bbetween (math\w*|read\w*) and (math\w*|read\w*)\b/.test(t)||/\b(stronger|weaker|best|worst|better|which) subject\b/.test(t));
+  f.crossGrade=f.bothGrades&&/\b(than|versus|vs\.?|cohort|growth|grow|grew|gain(ed|s)?|between|from (grade )?(4|four|4th|fourth)|by (8th|eighth|grade 8)|same (students|kids))\b/.test(t);
+  const top=/\btop\s*(\d+|ten|five|three)\b/.exec(t),bot=/\bbottom\s*(\d+|ten|five|three)\b/.exec(t);
+  const N={ten:10,five:5,three:3};
+  if(top)p.topN=N[top[1]]||+top[1];else if(/\b(best in|number (one|1)|no\. ?1|#\s*1\b|first in|leads? the (nation|country)|highest[- ](scoring|performing|ranked))\b/.test(t))p.topN=1;
+  if(bot)p.botN=N[bot[1]]||+bot[1];else if(/\b(worst in|dead last|last in|lowest[- ](scoring|performing|ranked))\b/.test(t))p.botN=1;
+  p.slotOnly=!(f.trend||f.cmpWord||f.rank||f.causal||f.forecast||f.convert||f.gradeLevel||f.stateTest||f.granular||f.group||f.other||f.define||f.meta||f.hello);
+  p.words=t.trim().split(' ').length;
+  return p;
+}
+function inherit(p,last){
+  const follow=/^ ?(and|what about|how about|same for|now|then|ok(ay)?,? (and|what about|now)|and what about)\b/.test(p.t)||(p.slotOnly&&p.words<=3&&(p.states.length||p.subjects.length||p.grades.length||p.years.length));
+  if(!last||!follow||['forecast','meta','define','fallback','granular','other','group'].includes(last.intent))return p;
+  const q=Object.assign({},last,{raw:p.raw,t:p.t,ts:p.ts,assume:[],carried:true,isQuestion:true});
+  if(p.states.length)q.states=p.states;if(p.subjects.length)q.subjects=p.subjects;if(p.grades.length)q.grades=p.grades;if(p.years.length)q.years=p.years;
+  if(p.f.nationWord&&!p.states.length){q.states=[];q.f=Object.assign({},last.f,{nationWord:true,usWe:false});}
+  return q;
+}
+/* slot resolution, with every default disclosed (rule R2) */
+function needState(p){
+  if(p.states.length)return p.states[0];
+  if(p.f.nationWord&&!p.f.usWe&&!p.f.cmpWord)return 'NP';
+  p.assume.push(p.f.usWe?'“We” and “our” read as '+nm(p.home)+', the home state set above.':'No state named, so I used '+nm(p.home)+', the home state set above.');
+  return p.home;
+}
+function needCells(p,one,dflt){
+  let subs=p.subjects.slice(),grades=p.grades.slice();
+  if(one){
+    if(!subs.length){subs=[dflt?dflt[0]:'R'];p.assume.push('No subject named, so I used '+SUBJ[subs[0]].name+'.');}
+    if(!grades.length){grades=[dflt?+dflt[1]:4];p.assume.push('No grade named, so I used grade '+grades[0]+'.');}
+    return [subs[0]+grades[0]];
+  }
+  if(!subs.length&&!grades.length)p.assume.push('No subject or grade named, so I show all four.');
+  else if(!subs.length)p.assume.push('No subject named, so I show both.');
+  else if(!grades.length)p.assume.push('No grade named, so I show both.');
+  if(!subs.length)subs=['M','R'];if(!grades.length)grades=[4,8];
+  const out=[];for(const s of subs)for(const g of grades)out.push(s+g);return out;
+}
+function oldYearNote(p){if(p.oldYears&&p.oldYears.length)p.assume.push(listAnd(p.oldYears.map(String))+' '+(p.oldYears.length>1?'are':'is')+' outside this snapshot (2019, 2022, 2024).');}
+
+/* ===================================================================
+   COMPOSE: blocks of HTML built from tested numbers
+   =================================================================== */
+function diffPlot(rows,unit){
+  unit=unit||'points';let lo=0,hi=0;rows.forEach(r=>{lo=Math.min(lo,r.c.lo);hi=Math.max(hi,r.c.hi);});
+  const pad=(hi-lo)*0.08||1;lo-=pad;hi+=pad;const X=v=>(v-lo)/(hi-lo)*100;
+  const body=rows.map(r=>{const c=r.c,v=sgn(c.diff,1)+' ±'+c.moe.toFixed(1),lab=c.sig?(c.diff>0?'significantly higher':'significantly lower'):'not significant';
+    return '<div class="dp-row" title="'+esc(r.plain||'')+': '+v+' '+unit+', '+lab+'"><div class="dp-l">'+r.label+'</div><div class="dp-t"><i class="dp-z" style="left:'+X(0).toFixed(2)+'%"></i><i class="dp-w" style="left:'+X(c.lo).toFixed(2)+'%;width:'+(X(c.hi)-X(c.lo)).toFixed(2)+'%"></i><i class="dp-d '+(c.sig?'sig':'ns')+'" style="left:'+X(c.diff).toFixed(2)+'%"></i></div><div class="dp-v"><span class="num">'+v+'</span><small class="'+(c.sig?'sig':'ns')+'">'+(c.sig?'◆':'◇')+' '+lab+'</small></div></div>';}).join('');
+  return '<figure class="dp"><figcaption>Difference in '+unit+' with its 95% margin of error. A bar that crosses the zero line is <b>not</b> statistically significant.</figcaption>'+body+'<div class="dp-row dp-ax" aria-hidden="true"><div class="dp-l"></div><div class="dp-t">'+ticks(lo,hi).map(v=>'<span style="left:'+X(v).toFixed(2)+'%">'+sgn(v)+'</span>').join('')+'</div><div class="dp-v"></div></div></figure>';
+}
+function ticks(lo,hi){const r=hi-lo,step=[1,2,5,10,20].find(s=>r/s<=5)||50,out=[];for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)out.push(v);return out;}
+function alBars(rows){
+  const body=rows.map(r=>{const bb=100-r.ab.v,b=r.ab.v-r.ap.v,pr=r.ap.v;
+    return '<div class="al-row" title="'+esc(r.plain)+': '+fmt(bb)+'% below NAEP Basic, '+fmt(b)+'% at NAEP Basic, '+fmt(pr)+'% at or above NAEP Proficient"><div class="al-l">'+r.label+'</div><div class="al-b"><span class="s0" style="flex:'+bb.toFixed(1)+'">'+fmt(bb)+'%</span><span class="s1" style="flex:'+b.toFixed(1)+'">'+fmt(b)+'%</span><span class="s2" style="flex:'+pr.toFixed(1)+'">'+fmt(pr)+'%</span></div></div>';}).join('');
+  return '<figure class="al"><figcaption>Share of students by NAEP achievement level. None of these levels is “grade level”.</figcaption>'+body+'<div class="al-key"><span><i class="s0"></i>Below NAEP Basic</span><span><i class="s1"></i>At NAEP Basic</span><span><i class="s2"></i>At or above NAEP Proficient</span></div><p class="fine">Detail may not sum to 100 because of rounding.</p></figure>';
+}
+function ruler(cell,val,label){
+  const [b,pf]=CUTS[cell],lo=b-12,hi=pf+12,X=v=>((v-lo)/(hi-lo)*100).toFixed(2);
+  return '<div class="rl" title="'+esc(label)+' standard maps to '+val+'; NAEP Basic begins at '+b+', NAEP Proficient at '+pf+'"><div class="rl-h">'+cellShort(cell)+'</div><div class="rl-t"><i class="rl-band" style="left:'+X(b)+'%;width:'+(X(pf)-X(b)).toFixed(2)+'%"></i><i class="rl-cut" style="left:'+X(b)+'%"></i><i class="rl-cut" style="left:'+X(pf)+'%"></i><i class="rl-flag" style="left:'+X(val)+'%"></i><span class="rl-c" style="left:'+X(b)+'%">NAEP Basic<br><b>'+b+'</b></span><span class="rl-c" style="left:'+X(pf)+'%">NAEP Proficient<br><b>'+pf+'</b></span><span class="rl-f" style="left:'+X(val)+'%"><b>'+val+'</b><br>'+label+'</span></div></div>';
+}
+function cohortStrip(grade,year,polYear){
+  const boxes=[];for(let g=0;g<=grade;g++){const sy=year-1-(grade-g);const on=polYear!=null&&sy>=polYear;boxes.push('<div class="co-b'+(on?' on':'')+(g===grade?' half':'')+'"><b>'+(g===0?'K':'G'+g)+'</b><span>'+sy+'–'+String(sy+1).slice(2)+'</span>'+(on?'<em>✓ in effect</em>':'<em> </em>')+'</div>');}
+  return '<figure class="co"><figcaption>Where the '+year+' grade '+grade+' test-takers were each school year. NAEP tested them from late January to March '+year+', about halfway through the last box.</figcaption><div class="co-s">'+boxes.join('')+'</div></figure>';
+}
+function exposure(grade,year,polYear){if(polYear==null)return null;if(polYear>=year)return 0;return Math.min(grade+0.5,(year-1-polYear)+0.5);}
+const verdictCell=c=>'<span class="vc '+(c.sig?'sig':'ns')+'">'+(c.dir==='higher'?'▲':c.dir==='lower'?'▼':'◇')+' '+sgn(c.diff)+' <small>'+(c.sig?c.dir:'not sig.')+'</small></span>';
+
+/* ---------------- cards ---------------- */
+function base(p,intent){return {intent,reading:[],assume:p.assume,verdict:null,html:'',blocks:[],rules:[],say:[],dont:[],sources:[],follow:[],carried:!!p.carried};}
+function ledger(card,id,status,note){card.rules.push({id,status,note});}
+function finishReading(card,p,chips){card.reading=chips.filter(Boolean);card.assume=p.assume;}
+function sigNotes(card,comps){
+  const pass=comps.filter(c=>c.sig),fail=comps.filter(c=>!c.sig);
+  if(pass.length)ledger(card,'R3','pass',pass.length+' comparison'+(pass.length>1?'s':'')+' passed the test (|z| ≥ 1.96), so a direction word is allowed. Smallest |z| = '+Math.min(...pass.map(c=>Math.abs(c.z))).toFixed(2)+'.');
+  const close=pass.filter(c=>Math.abs(c.z)<2.2);if(close.length)ledger(card,'R3','applied','Close call: '+(pass.length>1?close.length+' of these pass':'this difference passes')+' narrowly (|z| under 2.2). NCES’s official test is slightly stricter than this prototype’s and may report “not significantly different”.');
+  if(fail.length){ledger(card,'R3','fail',fail.length+' comparison'+(fail.length>1?'s':'')+' did not pass (largest |z| = '+Math.max(...fail.map(c=>Math.abs(c.z))).toFixed(2)+'), so no direction word is used for '+(fail.length>1?'them':'it')+'.');
+    ledger(card,'R4','applied','Where the test did not pass, the answer says “not significantly different” and shows the margin, not “held steady”.');}
+}
+
+function cardLevel(p){
+  const card=base(p,'level'),code=needState(p),cells=needCells(p,false);oldYearNote(p);
+  const year=p.years.length?p.years[p.years.length-1]:LATEST,comps=[];
+  const rows=cells.map(cell=>{const e=get(cell,year,code),n=code!=='NP'?get(cell,year,'NP'):null,vsN=n?compare(e,n):null;
+    const prior=YEARS.filter(y=>y<year).reverse().map(y=>({y,e:get(cell,y,code),c:compare(e,get(cell,y,code))}));
+    if(vsN)comps.push(vsN);prior.forEach(x=>comps.push(x.c));return {cell,e,n,vsN,prior};});
+  finishReading(card,p,[Nm(code),cells.length===1?cellShort(cells[0]):cells.length+' subject-grade combinations',String(year),'Asking: how did it do']);
+  if(rows.length===1){const r=rows[0],cell=r.cell,ap=get(cell,year,code,'AP'),ab=get(cell,year,code,'AB');
+    let h='In '+year+', '+poss(code)+' average '+cellName(cell)+' score was <b class="num">'+fmt(r.e.v)+'</b> on NAEP’s 0 to 500 scale (margin of error ±'+(1.96*r.e.se).toFixed(1)+').';
+    if(r.vsN)h+=' That is <b>'+vPhrase(r.vsN)+'</b> the national public average of '+fmt(r.n.v)+'.';
+    if(r.prior.length)h+=' It is '+listAnd(r.prior.map(x=>x.c.sig?'<b>significantly '+x.c.dir+'</b> than in '+x.y+' ('+fmt(x.e.v)+')':'<b>not significantly different</b> from '+x.y+' ('+fmt(x.e.v)+')'))+'.';
+    const nap0=get(cell,year,'NP','AP'),nab0=get(cell,year,'NP','AB');let pctC=null;
+    if(ap&&ab){const al='<b class="num">'+fmt(ap.v)+'%</b> of '+poss(code)+' '+(cell[1]==='4'?'fourth':'eighth')+'-graders scored at or above NAEP Proficient (margin of error \u00b1'+(1.96*ap.se).toFixed(1)+' points) and '+fmt(ab.v)+'% at or above NAEP Basic.';
+      if(code!=='NP'&&nap0){pctC=[compare(ap,nap0),compare(ab,nab0)];comps.push(pctC[0],pctC[1]);}
+      const vsn=pctC?' The national public figures are '+fmt(nap0.v)+'% and '+fmt(nab0.v)+'%: '+poss(code)+' NAEP Proficient share is <b>'+vPhrase(pctC[0])+'</b> the nation\u2019s.':'';
+      if(p.f.pct)h='In '+year+' '+cellName(cell)+', '+al+vsn+'</p><p>'+h;else h+='</p><p>'+al.charAt(0).toUpperCase()+al.slice(1)+vsn;}
+    else h+='</p><p class="absent">This snapshot does not carry achievement-level percentages for '+nm(code)+'. The source call below returns them.';
+    card.html='<p>'+h+'</p>';
+    const pr=[];if(r.vsN)pr.push({label:Nm(code)+' vs. the nation, '+year,plain:nm(code)+' minus nation',c:r.vsN});
+    r.prior.forEach(x=>pr.push({label:Nm(code)+', '+year+' vs. '+x.y,plain:year+' minus '+x.y,c:x.c}));
+    if(pr.length)card.blocks.push(diffPlot(pr));
+    if(pctC)card.blocks.push(diffPlot([{label:'At or above NAEP Proficient, vs. nation',plain:'share at or above NAEP Proficient, '+nm(code)+' minus nation',c:pctC[0]},{label:'At or above NAEP Basic, vs. nation',plain:'share at or above NAEP Basic, '+nm(code)+' minus nation',c:pctC[1]}],'percentage points'));
+    if(ap&&ab){const rr=[{label:Nm(code),plain:nm(code),ab,ap}];const nap=get(cell,year,'NP','AP'),nab=get(cell,year,'NP','AB');if(code!=='NP'&&nap)rr.push({label:'Nation',plain:'nation',ab:nab,ap:nap});card.blocks.push(alBars(rr));card.sources.push(src(cell,code==='NP'?['NP']:['NP',code],[year],'AL'));ledger(card,'R7','applied','Achievement levels are named in full as NAEP Basic and NAEP Proficient and are not called grade level.');}
+    card.sources.unshift(src(cell,code==='NP'?['NP']:['NP',code],YEARS.filter(y=>y<=year)));
+    const s='In '+year+', '+poss(code)+' average '+cellName(cell)+' score was '+fmt(r.e.v)+(r.vsN?', '+vPhrase(r.vsN)+' the national public average of '+fmt(r.n.v):'')+'.';card.say.push(s);
+    if(ap&&ab){const kids=(cell[1]==='4'?'fourth':'eighth')+'-graders',ps='In '+year+', '+fmt(ap.v)+'% of '+poss(code)+' '+kids+' scored at or above NAEP Proficient in '+SUBJ[cell[0]].name+', and '+fmt(ab.v)+'% scored at or above NAEP Basic.';if(p.f.pct){card.say.unshift(ps);card.dont.push(fmt(ap.v)+'% of '+poss(code)+' '+kids+' are at grade level.');}else card.say.push(ps);}
+    if(r.vsN&&!r.vsN.sig)card.dont.push(Nm(code)+' '+(r.vsN.diff>0?'outscored':'trailed')+' the nation.');
+    const ns=r.prior.find(x=>!x.c.sig);if(ns)card.dont.push('Scores held steady since '+ns.y+'.');
+    card.follow=['Did it change since 2019?','Where does '+nm(code)+' rank?',cell[1]==='4'?'What about grade 8?':'What about grade 4?'];
+  }else{
+    const hasAL=rows.every(r=>get(r.cell,year,code,'AP'));
+    const head='<tr><th>Subject and grade</th><th class="r">'+year+' score</th>'+(code!=='NP'?'<th>vs. nation</th>':'')+YEARS.filter(y=>y<year).reverse().map(y=>'<th>vs. '+y+'</th>').join('')+(hasAL?'<th class="r">At or above<br>NAEP Basic</th><th class="r">At or above<br>NAEP Proficient</th>':'')+'</tr>';
+    const body=rows.map(r=>'<tr><td>'+cellShort(r.cell)+'</td><td class="r num">'+fmt(r.e.v)+'</td>'+(r.vsN?'<td>'+verdictCell(r.vsN)+'</td>':'')+r.prior.map(x=>'<td>'+verdictCell(x.c)+'</td>').join('')+(hasAL?'<td class="r num">'+fmt(get(r.cell,year,code,'AB').v)+'%</td><td class="r num">'+fmt(get(r.cell,year,code,'AP').v)+'%</td>':'')+'</tr>').join('');
+    if(hasAL)ledger(card,'R7','applied','Achievement levels are named in full as NAEP Basic and NAEP Proficient and are not called grade level.');
+    const hi=rows.filter(r=>r.vsN&&r.vsN.dir==='higher').length,lo=rows.filter(r=>r.vsN&&r.vsN.dir==='lower').length;
+    card.html='<p>Here is '+nm(code)+' in '+year+' across '+rows.length+' subject-grade combinations.'+(code!=='NP'?' Compared with the nation, its average is significantly higher in '+hi+', significantly lower in '+lo+', and not significantly different in '+(rows.length-hi-lo)+'.':'')+'</p>';
+    card.blocks.push('<div class="tw"><table class="tb">'+head+body+'</table></div><p class="fine">▲ ▼ significant difference in score points. ◇ not statistically significant. Differences are computed from unrounded scores.</p>');
+    rows.forEach(r=>card.sources.push(src(r.cell,code==='NP'?['NP']:['NP',code],YEARS.filter(y=>y<=year))));
+    card.follow=['Did '+poss(code)+' scores drop since 2019?','How did '+nm(code)+' do in grade 4 reading?','Where does '+nm(code)+' rank in grade 8 math?'];
+  }
+  ledger(card,'R1','applied','Every figure comes from the NAEP Data Service snapshot; the calls are listed under Source.');
+  sigNotes(card,comps);return card;
+}
+
+function cardTrend(p){
+  const card=base(p,'trend'),code=needState(p),cells=needCells(p,false);oldYearNote(p);
+  let year=LATEST,bases;
+  if(p.years.length>=2){year=p.years[p.years.length-1];bases=p.years.slice(0,-1).reverse();}
+  else if(p.years.length===1&&p.years[0]<LATEST){bases=[p.years[0]];}
+  else{bases=/pandemic|covid/.test(p.t)?[2019]:[2022,2019];if(bases.length>1)p.assume.push('No starting year named, so I compare '+year+' with both 2022 and 2019.');}
+  const dir=p.f.flat?'flat':(p.f.up&&!p.f.down)?'up':(p.f.down&&!p.f.up)?'down':null;
+  const rows=cells.map(cell=>({cell,e:get(cell,year,code),cs:bases.map(b=>({b,e0:get(cell,b,code),c:compare(get(cell,year,code),get(cell,b,code))}))}));
+  const all=[];rows.forEach(r=>r.cs.forEach(x=>all.push(x.c)));
+  const match=c=>dir==='up'?c.dir==='higher':dir==='down'?c.dir==='lower':false;
+  finishReading(card,p,[Nm(code),cells.length===1?cellShort(cells[0]):cells.length+' subject-grade combinations',year+' vs. '+bases.join(' and '),'Asking: change over time'+(dir?' ('+(dir==='up'?'up':dir==='down'?'down':'steady')+')':'')]);
+  const primary=rows.map(r=>r.cs[0].c);let lead='';
+  if(dir==='flat'){const anySig=all.some(c=>c.sig);lead=anySig?'<b>No.</b> ':'<b>“Steady” is more than the data can show.</b> ';card.verdict=p.isQuestion?null:{k:'unsupported',label:'Unsupported',note:anySig?'at least one change is statistically significant':'no significant change is not the same as no change'};}
+  else if(dir){const k=all.filter(match).length,opp=all.filter(c=>c.sig&&!match(c)).length;
+    lead=k===all.length?'<b>Yes.</b> ':k>0?'<b>In part.</b> ':opp===all.length?'<b>No, the reverse.</b> ':opp>0?'<b>No.</b> ':'<b>The data cannot show that.</b> ';
+    if(!p.isQuestion)card.verdict=k===all.length?{k:'supported',label:'Supported',note:'every comparison passes the significance test in the direction claimed'}:k>0?{k:'partly',label:'Partly supported',note:k+' of '+all.length+' comparisons pass in the direction claimed'}:{k:'unsupported',label:'Unsupported',note:opp?'the significant change runs the other way':'no comparison passes the significance test'};}
+  if(rows.length===1){const r=rows[0],cell=r.cell;
+    const sent=r.cs.map(x=>{const c=x.c;return 'From '+x.b+' to '+year+' the average went from '+fmt(x.e0.v)+' to '+fmt(r.e.v)+', a difference of <b class="num">'+sgn(c.diff,1)+'</b> points with a margin of error of ±'+c.moe.toFixed(1)+'. '+(c.sig?'The difference is larger than its margin, so it is <b>statistically significant</b>: the score is '+c.dir+'.'+closeCall(c):'The margin is larger than the difference, so it is <b>not statistically significant</b>. That is not the same as “no change”: the data fit anything from '+sgn(c.lo,1)+' to '+sgn(c.hi,1)+' points.');});
+    card.html='<p>'+lead+Poss(code)+' '+cellName(cell)+': '+sent.join('</p><p>')+'</p>';
+    const pr=r.cs.map(x=>({label:Nm(code)+', '+year+' vs. '+x.b,plain:nm(code)+' '+year+' minus '+x.b,c:x.c}));
+    if(code!=='NP'){const nrows=bases.map(b=>({b,c:compare(get(cell,year,'NP'),get(cell,b,'NP'))}));nrows.forEach(x=>pr.push({label:'Nation, '+year+' vs. '+x.b,plain:'nation '+year+' minus '+x.b,c:x.c}));
+      const twin=r.cs.find((x,i)=>!x.c.sig&&nrows[i].c.sig&&Math.sign(x.c.diff)===Math.sign(nrows[i].c.diff)&&Math.abs(x.c.diff)>=Math.abs(nrows[i].c.diff)*0.7);
+      if(twin)card.blocks.push('<p class="note"><b>Same-sized change, different verdict.</b> The nation’s change since '+twin.b+' is about the same size and does pass the test, because the national sample is far larger and its margin far smaller. The sample sets the ruler, not the arithmetic.</p>');}
+    card.blocks.unshift(diffPlot(pr));card.sources.push(src(cell,code==='NP'?['NP']:['NP',code],[...bases].reverse().concat([year])));
+    const x=r.cs[0],c=x.c;
+    card.say.push(c.sig?Poss(code)+' average '+cellName(cell)+' score was '+pts(c.diff)+' '+c.dir+' in '+year+' than in '+x.b+' ('+fmt(r.e.v)+' vs. '+fmt(x.e0.v)+').':Poss(code)+' average '+cellName(cell)+' score in '+year+' ('+fmt(r.e.v)+') was not significantly different from '+x.b+' ('+fmt(x.e0.v)+').');
+    if(!c.sig){card.dont.push('Scores '+(c.diff<0?'fell':'rose')+' '+pts(c.diff)+' since '+x.b+'.');card.dont.push('Scores held steady since '+x.b+'.');}
+    else card.dont.push('Scores '+(c.dir==='lower'?'fell':'rose')+' because of any one policy or event.');
+    card.follow=['Did a 2023 law cause that?','Is '+nm(code)+' above the national average?',cell[0]==='M'?'What about reading?':'What about math?'];
+  }else{
+    const head='<tr><th>Subject and grade</th><th class="r">'+year+'</th>'+bases.map(b=>'<th>Change since '+b+'</th>').join('')+'</tr>';
+    const body=rows.map(r=>'<tr><td>'+cellShort(r.cell)+'</td><td class="r num">'+fmt(r.e.v)+'</td>'+r.cs.map(x=>'<td>'+verdictCell(x.c)+' <small class="moe">±'+x.c.moe.toFixed(1)+'</small></td>').join('')+'</tr>').join('');
+    const sum=bases.map((b,i)=>{const cs=rows.map(r=>r.cs[i].c),lo=cs.filter(c=>c.dir==='lower').length,hi=cs.filter(c=>c.dir==='higher').length;return 'Compared with '+b+', '+poss(code)+' '+year+' average is significantly lower in '+lo+' of '+cs.length+', significantly higher in '+hi+', and not significantly different in '+(cs.length-lo-hi)+'.';});
+    card.html='<p>'+lead+sum.join(' ')+'</p>';
+    card.blocks.push('<div class="tw"><table class="tb">'+head+body+'</table></div><p class="fine">▲ ▼ significant change in score points, with its margin of error. ◇ not statistically significant, which is not the same as no change.</p>');
+    rows.forEach(r=>card.sources.push(src(r.cell,[code],[...bases].reverse().concat([year]))));
+    const sigRows=rows.filter(r=>r.cs[0].c.sig);
+    if(sigRows.length)card.say.push(Poss(code)+' '+year+' average was significantly '+sigRows[0].cs[0].c.dir+' than in '+bases[0]+' in '+listAnd(sigRows.filter(r=>r.cs[0].c.dir===sigRows[0].cs[0].c.dir).map(r=>cellName(r.cell)))+'.');
+    const nsRows=rows.filter(r=>!r.cs[0].c.sig);
+    if(nsRows.length){card.say.push('In '+listAnd(nsRows.map(r=>cellName(r.cell)))+', the '+year+' average was not significantly different from '+bases[0]+'.');card.dont.push('Scores held steady in '+listAnd(nsRows.map(r=>cellName(r.cell)))+'.');}
+    card.dont.push(Poss(code)+' scores '+(dir==='up'?'rose':'fell')+' across the board.');
+    card.follow=['Did '+poss(code)+' grade 4 math scores drop since 2019?','Is '+nm(code)+' above the national average?','How many months of learning is that?'];
+  }
+  ledger(card,'R1','applied','Every figure comes from the NAEP Data Service snapshot; the calls are listed under Source.');
+  sigNotes(card,all);ledger(card,'R5','applied','The answer describes the change. It gives no reason for it.');return card;
+}
+
+function cardCompare(p){
+  const card=base(p,'compare'),two=p.states.length>=2;let A,B;
+  if(two){A=p.states[0];B=p.states[1];if(p.states.length>2)p.assume.push('I compare two at a time, so this is '+nm(A)+' and '+nm(B)+'. Ask again for '+listAnd(p.states.slice(2).map(c=>nm(c)))+'.');}else{A=p.states.length?p.states[0]:(p.assume.push(p.f.usWe?'“We” and “our” read as '+nm(p.home)+', the home state set above.':'No state named, so I used '+nm(p.home)+', the home state set above.'),p.home);B='NP';}
+  const cells=needCells(p,false);oldYearNote(p);const year=p.years.length?p.years[p.years.length-1]:LATEST;
+  const dir=(p.f.above&&!p.f.below)?'higher':(p.f.below&&!p.f.above)?'lower':null;
+  const rows=cells.map(cell=>({cell,a:get(cell,year,A),b:get(cell,year,B),c:compare(get(cell,year,A),get(cell,year,B))}));
+  const all=rows.map(r=>r.c),Bn=B==='NP'?'the national public average':nm(B);
+  finishReading(card,p,[Nm(A)+' vs. '+(B==='NP'?'the nation':nm(B)),cells.length===1?cellShort(cells[0]):cells.length+' subject-grade combinations',String(year),'Asking: a comparison'+(dir?' ('+dir+')':'')]);
+  let lead='';
+  if(dir){const k=all.filter(c=>c.dir===dir).length,opp=all.filter(c=>c.sig&&c.dir!==dir).length;
+    lead=k===all.length?'<b>Yes.</b> ':k>0?'<b>In part.</b> ':opp===all.length?'<b>No, the reverse.</b> ':opp>0?'<b>No.</b> ':'<b>The data cannot show that.</b> ';
+    if(!p.isQuestion)card.verdict=k===all.length?{k:'supported',label:'Supported',note:'the difference passes the significance test in the direction claimed'}:k>0?{k:'partly',label:'Partly supported',note:k+' of '+all.length+' comparisons pass in the direction claimed'}:{k:'unsupported',label:'Unsupported',note:opp?'the significant difference runs the other way':'the difference does not pass the significance test'};}
+  if(rows.length===1){const r=rows[0],c=r.c,cell=r.cell;
+    card.html='<p>'+lead+'In '+year+' '+cellName(cell)+', '+nm(A)+' averaged <b class="num">'+fmt(r.a.v)+'</b> and '+Bn+' was <b class="num">'+fmt(r.b.v)+'</b>: a difference of '+sgn(c.diff,1)+' points with a margin of error of ±'+c.moe.toFixed(1)+'. '+(c.sig?Nm(A)+' is <b>significantly '+c.dir+'</b>.'+closeCall(c):'The margin is larger than the difference, so the two are <b>not significantly different</b>. The data fit anything from '+sgn(c.lo,1)+' to '+sgn(c.hi,1)+' points.')+'</p>';
+    const pr=[...YEARS].reverse().map(y=>({label:Nm(A)+' vs. '+(B==='NP'?'nation':nm(B))+', '+y,plain:nm(A)+' minus '+(B==='NP'?'nation':nm(B))+' in '+y,c:compare(get(cell,y,A),get(cell,y,B))}));
+    card.blocks.push(diffPlot(pr));
+    const flips=new Set(pr.map(x=>x.c.dir));if(flips.size>1)card.blocks.push('<p class="note">The verdict is not the same in every year shown. A comparison is true for a year, not for a state.</p>');
+    card.sources.push(src(cell,[A,B],YEARS));
+    card.say.push(c.sig?'In '+year+', '+poss(A)+' average '+cellName(cell)+' score ('+fmt(r.a.v)+') was significantly '+c.dir+' than '+(B==='NP'?'the national public average':poss(B))+' ('+fmt(r.b.v)+').':'In '+year+', '+poss(A)+' average '+cellName(cell)+' score ('+fmt(r.a.v)+') was not significantly different from '+(B==='NP'?'the national public average':poss(B))+' ('+fmt(r.b.v)+').');
+    if(!c.sig)card.dont.push(Nm(A)+' '+(c.diff>0?'outperformed':'trailed')+' '+(B==='NP'?'the nation':nm(B))+'.');else card.dont.push(Nm(A)+' is '+(c.dir==='higher'?'ahead':'behind')+' because of its policies.');
+    card.follow=['Where does '+nm(A)+' rank?','Did '+poss(A)+' score change since 2019?',cell[1]==='4'?'What about grade 8?':'What about grade 4?'];
+  }else{
+    const head='<tr><th>Subject and grade</th><th class="r">'+Nm(A)+'</th><th class="r">'+(B==='NP'?'Nation':Nm(B))+'</th><th>Difference</th></tr>';
+    const body=rows.map(r=>'<tr><td>'+cellShort(r.cell)+'</td><td class="r num">'+fmt(r.a.v)+'</td><td class="r num">'+fmt(r.b.v)+'</td><td>'+verdictCell(r.c)+' <small class="moe">±'+r.c.moe.toFixed(1)+'</small></td></tr>').join('');
+    const hi=all.filter(c=>c.dir==='higher').length,lo=all.filter(c=>c.dir==='lower').length;
+    card.html='<p>'+lead+'In '+year+', '+poss(A)+' average is significantly higher than '+Bn+' in '+hi+' of '+all.length+' subject-grade combinations, significantly lower in '+lo+', and not significantly different in '+(all.length-hi-lo)+'.</p>';
+    card.blocks.push('<div class="tw"><table class="tb">'+head+body+'</table></div><p class="fine">▲ ▼ significant difference in score points, with its margin of error. ◇ not statistically significant.</p>');
+    rows.forEach(r=>card.sources.push(src(r.cell,[A,B],[year])));
+    const hiR=rows.filter(r=>r.c.dir==='higher'),nsR=rows.filter(r=>!r.c.sig);
+    if(hiR.length)card.say.push('In '+year+', '+nm(A)+' scored significantly higher than '+Bn+' in '+listAnd(hiR.map(r=>cellName(r.cell)))+'.');
+    if(nsR.length){card.say.push('In '+listAnd(nsR.map(r=>cellName(r.cell)))+', '+nm(A)+' was not significantly different from '+Bn+'.');card.dont.push(Nm(A)+' beat '+(B==='NP'?'the nation':nm(B))+' in every subject.');}
+    card.follow=['Is '+nm(A)+' above the national average in grade 4 math?','Where does '+nm(A)+' rank in grade 8 math?','Did '+poss(A)+' scores drop since 2019?'];
+  }
+  ledger(card,'R1','applied','Every figure comes from the NAEP Data Service snapshot; the calls are listed under Source.');
+  sigNotes(card,all);return card;
+}
+
+function rankOne(cell,year,code){
+  const me=get(cell,year,code),hi=[],ns=[],lo=[];let pos=1;
+  for(const c of Object.keys(D[cell][year])){if(c==='NP'||c===code)continue;const o=get(cell,year,c),k=compare(me,o);if(o.v>me.v)pos++;(k.dir==='higher'?lo:k.dir==='lower'?hi:ns).push(c);}
+  const n=hi.length+ns.length+lo.length+1;return {me,hi,ns,lo,pos,n,best:1+hi.length,worst:n-lo.length};
+}
+function cardRank(p){
+  const card=base(p,'rank');let code=p.states[0];if(!code){code=p.home;p.assume.push((p.f.usWe?'\u201cWe\u201d and \u201cour\u201d read as ':'No state named, so I used ')+nm(p.home)+', the home state set above.');}
+  const cells=needCells(p,false),year=p.years.length?p.years[p.years.length-1]:LATEST;oldYearNote(p);
+  const rows=cells.map(cell=>Object.assign({cell},rankOne(cell,year,code)));
+  finishReading(card,p,[Nm(code),cells.length===1?cellShort(cells[0]):cells.length+' subject-grade combinations',String(year),'Asking: a ranking'+(p.topN?' (top '+p.topN+')':p.botN?' (bottom '+p.botN+')':'')]);
+  const names=a=>a.map(c=>JUR[c]).sort().join(', ')||'none';
+  if(rows.length===1){const r=rows[0],cell=r.cell;
+    let lead='';
+    if(p.topN||p.botN){const N=p.topN||p.botN,top=!!p.topN,sure=top?r.worst<=N:r.best>r.n-N,out=top?r.best>N:r.worst<=r.n-N;
+      lead=sure?'<b>Yes, that holds.</b> ':out?'<b>No.</b> ':'<b>That cannot be confirmed.</b> ';
+      if(!p.isQuestion)card.verdict=sure?{k:'supported',label:'Supported',note:'even the least favorable place the data allow is inside the claim'}:{k:'unsupported',label:'Unsupported',note:out?'even the most favorable place the data allow is outside the claim':'the plausible range of places extends outside the claim'};}
+    card.html='<p>'+lead+'NAEP cannot place '+nm(code)+' at a single rank. In '+year+' '+cellName(cell)+', '+poss(code)+' average (<b class="num">'+fmt(r.me.v)+'</b>) was significantly higher than <b>'+r.lo.length+'</b> states and jurisdictions, not significantly different from <b>'+r.ns.length+'</b>, and significantly lower than <b>'+r.hi.length+'</b>.</p><p>Sorting the averages would put it '+ord(r.pos)+' of '+r.n+'. Counting only differences the data can separate, its place could be anywhere from <b>'+ord(r.best)+' to '+ord(r.worst)+'</b>.</p>';
+    card.blocks.push('<div class="bk"><details><summary>Significantly higher than '+nm(code)+' ('+r.hi.length+')</summary><p>'+names(r.hi)+'</p></details><details open><summary>Not significantly different ('+r.ns.length+')</summary><p>'+names(r.ns)+'</p></details><details><summary>Significantly lower than '+nm(code)+' ('+r.lo.length+')</summary><p>'+names(r.lo)+'</p></details></div><p class="fine">52 states and jurisdictions: the 50 states, the District of Columbia and DoDEA schools. Each pair is tested on its own at the .05 level. NCES’s official test is slightly stricter: checked against it for Montana’s grade 8 math, it moved 2 of 51 borderline pairs to “not different”.</p>');
+    card.sources.push({label:cellShort(cell)+' average scores, all states · '+year+' (one of three calls)',url:apiUrl(cell,['NP','AL','AK','AZ','AR','CA','CO','CT','DE','DC','DS','FL','GA','HI','ID','IL','IN','IA'],[year])});
+    card.say.push('In '+year+' '+cellName(cell)+', '+nm(code)+' scored significantly higher than '+r.lo.length+' states and jurisdictions and significantly lower than '+r.hi.length+'.');
+    card.dont.push(Nm(code)+' ranks '+ord(r.pos)+' in the nation.');
+    card.follow=['Is '+nm(code)+' above the national average?',cell[0]==='M'?'What about reading?':'What about math?','Is '+nm(code)+' in the top 10 in grade 8 math?'];
+  }else{
+    const head='<tr><th>Subject and grade</th><th class="r">'+year+' score</th><th class="r">Higher than</th><th class="r">Not different from</th><th class="r">Lower than</th><th>Plausible place</th></tr>';
+    const body=rows.map(r=>'<tr><td>'+cellShort(r.cell)+'</td><td class="r num">'+fmt(r.me.v)+'</td><td class="r num">'+r.lo.length+'</td><td class="r num">'+r.ns.length+'</td><td class="r num">'+r.hi.length+'</td><td class="num">'+ord(r.best)+' to '+ord(r.worst)+'</td></tr>').join('');
+    card.html='<p>NAEP cannot place '+nm(code)+' at a single rank. The table counts how many of the other 51 states and jurisdictions '+nm(code)+' is significantly higher than, not different from, and lower than, and the range of places that leaves open.</p>';
+    card.blocks.push('<div class="tw"><table class="tb">'+head+body+'</table></div><p class="fine">Each pair is tested on its own at the .05 level. NCES’s official test is slightly stricter, so a few borderline pairs can differ.</p>');
+    card.say.push('In '+year+' '+cellName(rows[0].cell)+', '+nm(code)+' scored significantly higher than '+rows[0].lo.length+' states and jurisdictions.');rows.forEach(r=>card.sources.push({label:cellShort(r.cell)+' average scores, all states \u00b7 '+year+' (one of three calls)',url:apiUrl(r.cell,['NP','AL','AK','AZ','AR','CA','CO','CT','DE','DC','DS','FL','GA','HI','ID','IL','IN','IA'],[year])}));card.dont.push(Nm(code)+' ranks '+ord(rows[0].pos)+' in '+cellName(rows[0].cell)+'.');
+    card.follow=['Where does '+nm(code)+' rank in grade 8 math?','Is '+nm(code)+' above the national average?'];
+  }
+  ledger(card,'R9','applied','The answer sorts states into three groups and gives a range of plausible places. It does not issue one rank.');
+  ledger(card,'R3','applied','Each state-to-state difference was tested before it was counted as higher or lower.');
+  ledger(card,'R1','applied','All 52 averages and standard errors come from the NAEP Data Service snapshot.');return card;
+}
+
+function bucket3(list){return '<div class="bk">'+list.map(x=>'<details'+(x.open?' open':'')+'><summary>'+x.title+' ('+x.items.length+')</summary><p>'+(x.items.join(', ')||'none')+'</p></details>').join('')+'</div>';}
+const ALLSRC=['NP','AL','AK','AZ','AR','CA','CO','CT','DE','DC','DS','FL','GA','HI','ID','IL','IN','IA'];
+function cardLeaders(p){
+  const card=base(p,'leaders'),low=(p.f.superLo&&!p.f.superHi)||(!!p.botN&&!p.topN);
+  const cells=needCells(p,false),year=p.years.length?p.years[p.years.length-1]:LATEST;oldYearNote(p);
+  const word=low?'lowest':'highest',end=low?'bottom':'top',N=p.topN||p.botN;
+  const rows=cells.map(cell=>{const s=Object.keys(D[cell][year]).filter(c=>c!=='NP'&&c!=='DS').map(c=>({c,e:get(cell,year,c)})).sort((a,b)=>low?a.e.v-b.e.v:b.e.v-a.e.v);
+    const first=s[0],tied=s.slice(1).filter(x=>!compare(first.e,x.e).sig);return {cell,first,tied,ds:get(cell,year,'DS')};});
+  finishReading(card,p,['All states',cells.length===1?cellShort(cells[0]):cells.length+' subject-grade combinations',String(year),'Asking: the '+word+' averages']);
+  const listNote=N&&N>1?' A “'+end+' '+N+'” list is a ranking, and the data cannot support one. What they can support is the group below.':'';
+  if(rows.length===1){const r=rows[0],cell=r.cell,k=r.tied.length;
+    card.html='<p><b>'+(k?'No single state can be called '+(low?'last':'first')+'.':JUR[r.first.c]+' stands alone at the '+end+'.')+'</b> In '+year+' '+cellName(cell)+', '+nm(r.first.c)+' had the '+word+' state average (<b class="num">'+fmt(r.first.e.v)+'</b>, margin of error ±'+(1.96*r.first.e.se).toFixed(1)+'). '+(k?'<b>'+k+'</b> other state'+(k>1?'s are':' is')+' not significantly different from it, so the data cannot separate '+(k>1?'them':'the two')+'.':'Every other state is significantly '+(low?'higher':'lower')+'.')+listNote+'</p>';
+    card.blocks.push('<div class="tw"><table class="tb"><tr><th>The '+end+' group: '+cellShort(cell).toLowerCase()+', '+year+'</th><th class="r">Average</th><th class="r">Margin of error</th></tr>'+[r.first].concat(r.tied).map(x=>'<tr><td>'+JUR[x.c]+'</td><td class="r num">'+fmt(x.e.v)+'</td><td class="r num">±'+(1.96*x.e.se).toFixed(1)+'</td></tr>').join('')+'</table></div><p class="fine">States and the District of Columbia, sorted by average. Every state listed is not significantly different from the first. DoDEA schools, which NAEP reports as a jurisdiction and not a state, averaged '+fmt(r.ds.v)+' and are left out. Each pair is tested on its own at the .05 level.</p>');
+    card.say.push('In '+year+' '+cellName(cell)+', '+nm(r.first.c)+' had the '+word+' state average ('+fmt(r.first.e.v)+')'+(k?', and '+k+' other state'+(k>1?'s were':' was')+' not significantly different from it.':', significantly '+(low?'lower':'higher')+' than every other state.'));
+    card.dont.push(k?JUR[r.first.c]+' is '+(low?'last':'number one')+' in the nation.':JUR[r.first.c]+' has the '+(low?'worst':'best')+' schools in the country.');
+    card.sources.push({label:cellShort(cell)+' average scores, all states · '+year+' (one of three calls)',url:apiUrl(cell,ALLSRC,[year])});
+  }else{
+    card.html='<p><b>There is no single '+(low?'last':'first')+' place.</b> For each subject and grade, the table names the state with the '+word+' '+year+' average and every state the data cannot separate from it.'+listNote+'</p>';
+    card.blocks.push('<div class="tw"><table class="tb"><tr><th>Subject and grade</th><th>'+(low?'Lowest':'Highest')+' average</th><th>Not significantly different from it</th></tr>'+rows.map(r=>'<tr><td>'+cellShort(r.cell)+'</td><td>'+JUR[r.first.c]+' <span class="num">'+fmt(r.first.e.v)+'</span></td><td>'+(r.tied.map(x=>JUR[x.c]).join(', ')||'none')+'</td></tr>').join('')+'</table></div><p class="fine">States and the District of Columbia. DoDEA schools are reported as a jurisdiction, not a state, and are left out of this sort. Each pair is tested on its own at the .05 level.</p>');
+    const r=rows[0];card.say.push('In '+year+' '+cellName(r.cell)+', '+nm(r.first.c)+' had the '+word+' state average'+(r.tied.length?', with '+r.tied.length+' other state'+(r.tied.length>1?'s':'')+' not significantly different from it.':'.'));
+    card.dont.push(JUR[r.first.c]+' is '+(low?'last':'number one')+' in education.');
+    rows.forEach(r=>card.sources.push({label:cellShort(r.cell)+' average scores, all states · '+year+' (one of three calls)',url:apiUrl(r.cell,ALLSRC,[year])}));
+  }
+  card.follow=['Where does '+nm(p.home)+' rank in grade 8 math?','Which states improved in grade 4 math since 2022?','Which states are above the national average in grade 4 reading?'];
+  ledger(card,'R9','applied','The answer names a group the data cannot separate. It does not name a winner unless one state is significantly '+(low?'lower':'higher')+' than all the others.');
+  ledger(card,'R3','applied','Each state was tested against the '+word+' average before it was placed in or out of the group.');
+  ledger(card,'R1','applied','All averages and standard errors come from the NAEP Data Service snapshot.');return card;
+}
+function cardMovers(p){
+  const card=base(p,'movers'),year=LATEST,cells=needCells(p,false);oldYearNote(p);
+  let b0=p.years.filter(y=>y<year).slice(-1)[0];
+  if(!b0){b0=/pandemic|covid|recover|rebound|bounc/.test(p.t)?2019:2022;p.assume.push(b0===2019?'Baseline is 2019, the last NAEP before the pandemic.':'No starting year named, so the baseline is 2022, the previous NAEP.');}
+  const rows=cells.map(cell=>{const up=[],dn=[],ns=[];for(const c of Object.keys(D[cell][year])){if(c==='NP')continue;const k=compare(get(cell,year,c),get(cell,b0,c));(k.dir==='higher'?up:k.dir==='lower'?dn:ns).push({c,k});}
+    return {cell,up,dn,ns,nat:compare(get(cell,year,'NP'),get(cell,b0,'NP'))};});
+  const most=/\b(most|biggest|largest|greatest|fastest|best|worst)\b/.test(p.t);
+  finishReading(card,p,['All states',cells.length===1?cellShort(cells[0]):cells.length+' subject-grade combinations',year+' vs. '+b0,'Asking: which states changed']);
+  const srt=a=>a.slice().sort((x,y)=>JUR[x.c]<JUR[y.c]?-1:1),nmv=x=>JUR[x.c]+' <span class="num">'+sgn(x.k.diff,0)+'</span>';
+  const r0=rows[0];
+  if(rows.length===1){const r=r0,cell=r.cell,n=r.up.length+r.dn.length+r.ns.length;
+    card.html='<p>From '+b0+' to '+year+' in '+cellName(cell)+', <b>'+r.up.length+'</b> of '+n+' states and jurisdictions had a statistically significant gain, <b>'+r.dn.length+'</b> had a significant decline, and <b>'+r.ns.length+'</b> had no significant change. The national public average changed by '+sgn(r.nat.diff,1)+' points, which is '+(r.nat.sig?'':'not ')+'statistically significant.</p>'+(most?'<p>I do not rank the changes. Each one has its own margin of error, usually 3 to 4 points for a state, so most changes in the same group cannot be told apart from one another.</p>':'');
+    card.blocks.push(bucket3([{title:'Significant gain',items:srt(r.up).map(nmv),open:r.up.length>0},{title:'No significant change',items:srt(r.ns).map(x=>JUR[x.c]),open:false},{title:'Significant decline',items:srt(r.dn).map(nmv),open:r.dn.length>0}])+'<p class="fine">Change in average score from '+b0+' to '+year+', in points. Each change is tested on its own at the .05 level. 52 states and jurisdictions: the 50 states, the District of Columbia and DoDEA schools.</p>');
+  }else{
+    card.html='<p>From '+b0+' to '+year+', here is how many of the 52 states and jurisdictions had a statistically significant change in each subject and grade.</p>';
+    card.blocks.push('<div class="tw"><table class="tb"><tr><th>Subject and grade</th><th class="r">Significant gain</th><th class="r">No significant change</th><th class="r">Significant decline</th><th>Nation</th></tr>'+rows.map(r=>'<tr><td>'+cellShort(r.cell)+'</td><td class="r num">'+r.up.length+'</td><td class="r num">'+r.ns.length+'</td><td class="r num">'+r.dn.length+'</td><td>'+verdictCell(r.nat)+' <small class="moe">±'+r.nat.moe.toFixed(1)+'</small></td></tr>').join('')+'</table></div><p class="fine">Each state’s change is tested on its own at the .05 level. Ask about one subject and grade to see the states by name.</p>');
+  }
+  card.say.push('From '+b0+' to '+year+', '+r0.up.length+' states and jurisdictions had statistically significant gains in '+cellName(r0.cell)+', and '+r0.dn.length+' had significant declines.');
+  card.dont.push(r0.ns.length+' states held steady.');
+  if(most&&r0.up.length>1){const top=r0.up.slice().sort((a,b)=>b.k.diff-a.k.diff)[0];card.dont.push(JUR[top.c]+' improved the most.');}
+  rows.forEach(r=>card.sources.push({label:cellShort(r.cell)+' average scores, all states · '+b0+' and '+year+' (one of three calls)',url:apiUrl(r.cell,ALLSRC,[b0,year])}));
+  card.follow=['Did '+poss(p.home)+' scores change since '+b0+'?','Which state has the highest grade 8 math score?',r0.cell[0]==='M'?'What about reading?':'What about math?'];
+  ledger(card,'R3','applied','Each state’s change was tested before it was counted as a gain or a decline.');
+  ledger(card,'R4','applied','States whose change did not pass the test are listed as “no significant change”, not as “held steady”.');
+  if(most)ledger(card,'R9','applied','Changes are sorted into groups. They are not ranked by size.');
+  ledger(card,'R1','applied','All averages and standard errors come from the NAEP Data Service snapshot.');return card;
+}
+function cardVsNationAll(p){
+  const card=base(p,'vsnation'),cells=needCells(p,false),year=p.years.length?p.years[p.years.length-1]:LATEST;oldYearNote(p);
+  const rows=cells.map(cell=>Object.assign({cell},rankOne(cell,year,'NP')));
+  const below=p.f.below&&!p.f.above,names=a=>a.map(c=>JUR[c]).sort();
+  finishReading(card,p,['All states vs. the nation',cells.length===1?cellShort(cells[0]):cells.length+' subject-grade combinations',String(year),'Asking: which states are '+(below?'below':'above')+' the nation']);
+  const r0=rows[0],above0=Object.keys(D[r0.cell][year]).filter(c=>c!=='NP'&&get(r0.cell,year,c).v>r0.me.v).length;
+  if(rows.length===1){const r=r0,cell=r.cell;
+    const A1=below?r.lo:r.hi,A2=below?r.hi:r.lo;card.html='<p>In '+year+' '+cellName(cell)+', <b>'+A1.length+'</b> states and jurisdictions scored significantly '+(below?'lower':'higher')+' than the national public average (<b class="num">'+fmt(r.me.v)+'</b>), <b>'+r.ns.length+'</b> were not significantly different from it, and <b>'+A2.length+'</b> were significantly '+(below?'higher':'lower')+'.</p>';
+    card.blocks.push(bucket3([{title:'Significantly higher than the nation',items:names(r.hi),open:!below},{title:'Not significantly different from the nation',items:names(r.ns),open:false},{title:'Significantly lower than the nation',items:names(r.lo),open:below}])+'<p class="fine">52 states and jurisdictions: the 50 states, the District of Columbia and DoDEA schools. Each one is tested against the national public average at the .05 level.</p>');
+  }else{
+    card.html='<p>In '+year+', here is how many of the 52 states and jurisdictions were significantly higher than, not different from, and significantly lower than the national public average.</p>';
+    card.blocks.push('<div class="tw"><table class="tb"><tr><th>Subject and grade</th><th class="r">Nation</th><th class="r">Higher</th><th class="r">Not different</th><th class="r">Lower</th></tr>'+rows.map(r=>'<tr><td>'+cellShort(r.cell)+'</td><td class="r num">'+fmt(r.me.v)+'</td><td class="r num">'+r.hi.length+'</td><td class="r num">'+r.ns.length+'</td><td class="r num">'+r.lo.length+'</td></tr>').join('')+'</table></div><p class="fine">Ask about one subject and grade to see the states by name.</p>');
+  }
+  card.say.push('In '+year+' '+cellName(r0.cell)+', '+r0.hi.length+' states and jurisdictions scored significantly higher than the national public average and '+r0.lo.length+' scored significantly lower.');
+  if(above0!==r0.hi.length)card.dont.push(above0+' states beat the national average.');else card.dont.push('The states above the average have better schools.');
+  rows.forEach(r=>card.sources.push({label:cellShort(r.cell)+' average scores, all states · '+year+' (one of three calls)',url:apiUrl(r.cell,ALLSRC,[year])}));
+  card.follow=['Is '+nm(p.home)+' above the national average?','Which state has the highest grade 8 math score?','Which states improved in grade 4 math since 2022?'];
+  ledger(card,'R3','applied','Each state was tested against the national average before it was counted as higher or lower.');
+  ledger(card,'R9','applied','States are sorted into three groups against the nation. Having an average above the nation’s is not enough to be listed as higher.');
+  ledger(card,'R1','applied','All averages and standard errors come from the NAEP Data Service snapshot.');return card;
+}
+
+function cardCausal(p){
+  const card=base(p,'causal'),code=needState(p);if(p.f.group)p.assume.push('This snapshot has no student-group results, so the check below uses all students.');
+  if(!p.subjects.length){if(/read|litera|phonics/.test(p.t))p.subjects=['R'];else if(/math|numeracy/.test(p.t))p.subjects=['M'];}
+  const cells=needCells(p,false),year=LATEST,pol=p.policyYear,pandemic=/pandemic|covid|closure|remote learning|lockdown/.test(p.t);
+  let base0=p.years.filter(y=>y<year).slice(-1)[0];
+  if(!base0){if(pol!=null){base0=YEARS.filter(y=>y<=pol&&y<year).slice(-1)[0]||2019;p.assume.push(pol<2019?'This snapshot starts in 2019, so the change below is 2019 to '+year+' only. A '+pol+' start needs an earlier baseline, which NAEP has and this prototype does not carry.':'Baseline is '+base0+', the last NAEP given before a '+pol+' start.');}else if(pandemic){base0=2019;p.assume.push('Baseline is 2019, the last NAEP before the pandemic.');}else if(!p.policyPhrase&&/\bwhy\b|what explains|reasons? (for|behind)/.test(p.t)){base0=2019;p.assume.push('No start year named, so I look across the whole snapshot, 2019 to '+year+'.');}else{base0=2022;p.assume.push('No start year named, so the baseline is 2022, the previous NAEP. If it began before 2019, its baseline is outside this snapshot.');}}
+  const whyQ=!p.policyPhrase&&/\bwhy\b|what explains|reasons? (for|behind)/.test(p.t);const useNation=((!p.f.trend&&p.f.cmpWord&&(p.f.nationWord||p.f.above||p.f.below))||(whyQ&&!p.f.trend&&/\b(high|low|higher|lower|above|below|ahead|behind|better|worse|good|bad|well|poorly|strong|weak)\b/.test(p.t)))&&code!=='NP';if(useNation)p.assume=p.assume.filter(a=>!/^(No start year named|Baseline is)/.test(a));const tooEarly=pol!=null&&pol<2019&&!useNation;
+  const dirUp=(useNation&&whyQ)?!/\b(low|lower|below|behind|worse|bad|poorly|weak)\b/.test(p.t):useNation?!(p.f.below&&!p.f.above):!(p.f.down&&!p.f.up),want=dirUp?'higher':'lower';
+  const rows=cells.map(cell=>{const e=get(cell,year,code);const c=useNation?compare(e,get(cell,year,'NP')):compare(e,get(cell,base0,code));return {cell,c,exp:exposure(+cell[1],year,pol)};});
+  const hit=rows.filter(r=>r.c.dir===want),anyExp=pol==null?null:Math.max(...rows.map(r=>r.exp));
+  const what=p.policyPhrase?'“'+esc(p.policyPhrase)+'”':'the cause you named';
+  finishReading(card,p,[Nm(code),cells.length===1?cellShort(cells[0]):cells.length+' subject-grade combinations',useNation?year+' vs. the nation':year+' vs. '+base0,pol!=null?'Start year: '+pol:null,'Asking: cause and effect']);
+  let v,why;
+  if(tooEarly){v={k:'open',label:'Not gradable here',note:'it began before 2019, where this snapshot starts, so the change since it began cannot be measured here'};}
+  else if(!hit.length){v={k:'unsupported',label:'Unsupported',note:'there is no statistically significant '+(useNation?'difference from the nation':'change')+' in the direction claimed, so there is nothing for a cause to explain'};}
+  else if(pol!=null&&anyExp<1){v={k:'unsupported',label:'Unsupported',note:'the tested students had less than one school year under it'};}
+  else{v={k:'suggestive',label:'Suggestive at most',note:'a significant '+(useNation?'difference':'change')+' exists'+(pol!=null?' and the students were exposed':'')+', but NAEP alone cannot tell this cause from any other'};}
+  card.verdict=whyQ?null:v;
+  const step1=rows.length===1?(()=>{const r=rows[0],c=r.c;return (useNation?'In '+year+' '+cellName(r.cell)+', '+nm(code)+' minus the nation is ':Poss(code)+' '+cellName(r.cell)+' average changed by ')+'<b class="num">'+sgn(c.diff,1)+'</b> points'+(useNation?'':' from '+base0+' to '+year)+' (margin ±'+c.moe.toFixed(1)+'): '+(c.sig?'<b>statistically significant</b>, '+c.dir+'.':'<b>not statistically significant</b>.');})():(hit.length+' of '+rows.length+' subject-grade combinations show a significant '+(useNation?'difference':'change')+' in the direction '+(whyQ?'you describe':'claimed')+'.');
+  let step2;
+  if(pol==null&&pandemic)step2='Yes. Schools closed in March 2020, and every student NAEP tested in 2022 and 2024 was enrolled through it. Exposure is not in doubt. Attribution is.';
+  else if(pol==null)step2=whyQ?'You named no cause. Name one, with the year it began, and I will check whether it could have reached the tested students.':'No start year was given, so exposure cannot be checked. Tell me the year it took effect and I will do the arithmetic.';
+  else step2=rows.filter((r,i,a)=>a.findIndex(x=>x.cell[1]===r.cell[1])===i).map(r=>'Grade '+r.cell[1]+' students tested in early '+year+' had '+(r.exp===0?'<b>no time</b>':'about <b>'+r.exp+' school year'+(r.exp===1?'':'s')+'</b>')+' under something that began in fall '+pol+'.').join(' ')+' A law’s passage date is usually earlier than the date it reaches classrooms.';
+  const others=pandemic?'the same students also lived through everything else that changed between '+base0+' and '+year+': curriculum, staffing, attendance, enrollment shifts and federal relief spending':'the pandemic’s disruption and the federal relief spending that followed hit the same students in the same years, along with any change in who was enrolled and tested';
+  card.html='<p>'+(whyQ?'<b>NAEP cannot say why.</b> A NAEP result can show <em>that</em> a score '+(useNation?'is higher or lower':'changed')+'. It cannot show <em>why</em>. Here is what the data can and cannot tell you.':(v.k==='open'?'<b>This snapshot cannot grade that.</b> ':v.k==='suggestive'?'<b>NAEP cannot confirm that.</b> ':'<b>NAEP does not support that.</b> ')+'A NAEP result can show <em>that</em> a score changed. It cannot show <em>why</em>, so the strongest grade a causal claim can earn here is “Suggestive at most”. Here is what the rules checked for '+what+'.')+'</p>'+
+    '<ol class="steps"><li><b>Is there a '+(useNation?'difference':'change')+' to explain?</b> '+(tooEarly?'Only part of it is visible here. ':'')+step1+(tooEarly?' Any change between '+pol+' and 2019 is outside this snapshot.':'')+'</li><li><b>Could it have reached the tested students?</b> '+step2+'</li><li><b>What else changed for the same students?</b> NAEP cannot separate causes: '+others+'.</li><li><b>'+(whyQ?'What could answer the question?':'What would support the claim?')+'</b> A comparison group that did not get the policy, scores for both groups before it began, and data that follow the same schools or students. State assessment data can do that. NAEP’s design cannot.</li></ol>';
+  if(rows.length===1){card.blocks.push(diffPlot([{label:useNation?Nm(code)+' vs. nation, '+year:Nm(code)+', '+year+' vs. '+base0,plain:'difference',c:rows[0].c}]));}
+  else{card.blocks.push('<div class="tw"><table class="tb"><tr><th>Subject and grade</th><th>'+(useNation?'vs. nation, '+year:'Change since '+base0)+'</th>'+(pol!=null?'<th class="r">School years exposed</th>':'')+'</tr>'+rows.map(r=>'<tr><td>'+cellShort(r.cell)+'</td><td>'+verdictCell(r.c)+' <small class="moe">±'+r.c.moe.toFixed(1)+'</small></td>'+(pol!=null?'<td class="r num">'+r.exp+'</td>':'')+'</tr>').join('')+'</table></div>');}
+  if(pol!=null){const gs=[...new Set(rows.map(r=>+r.cell[1]))];card.blocks.push(cohortStrip(gs[0],year,pol));}
+  rows.forEach(r=>card.sources.push(src(r.cell,useNation?['NP',code]:[code],useNation?[year]:[base0,year])));
+  const r0=rows[0],c0=r0.c;
+  card.say.push(c0.sig?(useNation?'In '+year+', '+nm(code)+' scored significantly '+c0.dir+' than the nation in '+cellName(r0.cell)+'.':Poss(code)+' '+cellName(r0.cell)+' average was '+pts(c0.diff)+' '+c0.dir+' in '+year+' than in '+base0+'.')+' NAEP cannot say what caused that.':(useNation?'In '+year+', '+poss(code)+' '+cellName(r0.cell)+' average was not significantly different from the nation’s.':Poss(code)+' '+cellName(r0.cell)+' average in '+year+' was not significantly different from '+base0+'.'));
+  let ph=p.policyPhrase||'the policy';if(!/^(our|my|the|a|an|this|that|their|his|her)\b|^\S+'s\b/i.test(ph))ph='the '+ph;ph=ph.charAt(0).toUpperCase()+ph.slice(1);
+  if(whyQ){card.dont.push('NAEP shows why '+poss(code)+' scores '+(useNation?'are '+(dirUp?'high':'low'):(dirUp?'rose':'fell'))+'.');}else{card.dont.push(ph+' '+(dirUp?'raised':'lowered')+' NAEP scores.');card.dont.push(dirUp?'NAEP proves it worked.':'NAEP proves it did the damage.');}
+  card.follow=['Did '+poss(code)+' scores change since 2019?','Is '+nm(code)+' above the national average?','How do state test results compare with NAEP?'];
+  if(whyQ)ledger(card,'R5','blocked','The question asks for a cause. The answer describes what the data show and offers no explanation.');else if(tooEarly){ledger(card,'R5','blocked','The claim could not be graded. Even with the full record, a causal claim could score “Suggestive at most”.');ledger(card,'R1','blocked','The baseline before '+pol+' is not in the snapshot, so no number is shown for it.');}else ledger(card,'R5',v.k==='suggestive'?'applied':'fail',v.k==='suggestive'?'Causal claim capped at “Suggestive at most”. No NAEP result alone can score “Supported”.':'Causal claim graded “Unsupported”: '+v.note+'.');
+  ledger(card,'R6',pol==null?(pandemic?'pass':'applied'):anyExp<1?'fail':'pass',pol==null?(pandemic?'Every tested student was enrolled during the pandemic, so exposure is not in question.':'No start year given, so exposure could not be checked.'):'Start year '+pol+': the tested students had '+rows.map(r=>r.exp+' (grade '+r.cell[1]+')').filter((x,i,a)=>a.indexOf(x)===i).join(', ')+' school years of exposure before the '+year+' testing window.');
+  sigNotes(card,rows.map(r=>r.c));ledger(card,'R1','applied','Every figure comes from the NAEP Data Service snapshot; the calls are listed under Source.');return card;
+}
+
+function cardGradeLevel(p){
+  const card=base(p,'gradelevel'),code=needState(p),cell=needCells(p,true,/math|numeracy/.test(p.t)?'M4':'R4')[0],year=p.years.length?p.years[p.years.length-1]:LATEST;
+  const ap=get(cell,year,code,'AP'),ab=get(cell,year,code,'AB'),[cb,cp]=CUTS[cell],kids=(cell[1]==='4'?'fourth':'eighth')+'-graders',subj=SUBJ[cell[0]].name;
+  finishReading(card,p,[Nm(code),cellShort(cell),String(year),'Asking: grade level']);
+  const quote='NCES’s own wording: the NAEP Proficient level “does not represent grade level proficiency as determined by other assessment standards”.';
+  let h='',matched=null;
+  if(ap&&ab){const cand=[['AP',ap.v,'at or above NAEP Proficient'],['AB',ab.v,'at or above NAEP Basic'],['BP',100-ap.v,'below NAEP Proficient'],['BB',100-ab.v,'below NAEP Basic']];
+    for(const q of p.pcts){const m=cand.find(c=>Math.abs(c[1]-q.v)<=(q.approx?4:1.5));if(m){matched={q,m};break;}}
+    if(matched){h='<b>The number is right. The label is not.</b> '+(matched.q.approx?'About ':'')+fmt(matched.m[1])+'% is the share of '+poss(code)+' '+kids+' who scored <b>'+matched.m[2]+'</b> in '+subj+' in '+year+'. That is not the share '+(matched.m[0]==='AP'||matched.m[0]==='AB'?'at grade level':'who are below grade level or cannot '+(cell[0]==='R'?'read':'do math'))+'.';}
+    else if(p.pcts.length){h='<b>I cannot match '+p.pcts[0].v+'% to any NAEP figure for '+poss(code)+' '+kids+' in '+subj+'.</b> And NAEP does not measure “grade level” at all.';}
+    else h='<b>NAEP does not measure “grade level”.</b> It reports three achievement levels of its own.';
+    h+=' In '+year+', <b class="num">'+fmt(ap.v)+'%</b> of '+poss(code)+' '+kids+' scored at or above NAEP Proficient in '+subj+' and <b class="num">'+fmt(ab.v)+'%</b> at or above NAEP Basic, which leaves '+fmt(100-ab.v)+'% below NAEP Basic.</p><p>'+quote;
+    const rr=[{label:Nm(code),plain:nm(code),ab,ap}];if(code!=='NP')rr.push({label:'Nation',plain:'nation',ab:get(cell,year,'NP','AB'),ap:get(cell,year,'NP','AP')});
+    card.blocks.push(alBars(rr));card.sources.push(src(cell,code==='NP'?['NP']:['NP',code],[year],'AL'));
+    card.say.push(fmt(ap.v)+'% of '+poss(code)+' '+kids+' scored at or above NAEP Proficient in '+subj+' in '+year+', and '+fmt(ab.v)+'% scored at or above NAEP Basic.');
+    card.dont.push('Only '+fmt(ap.v)+'% of '+poss(code)+' '+kids+' '+(cell[0]==='R'?'read':'do math')+' at grade level.');card.dont.push(fmt(100-ap.v)+'% of '+poss(code)+' '+kids+' can’t '+(cell[0]==='R'?'read':'do math')+'.');
+    ledger(card,'R1',matched?'pass':p.pcts.length?'fail':'applied',matched?'The quoted '+matched.q.v+'% was checked against the source and matches the share '+matched.m[2]+' ('+matched.m[1].toFixed(1)+'%).':p.pcts.length?'The quoted '+p.pcts[0].v+'% does not match any published figure for this state, subject, grade and year.':'Percentages come from the NAEP Data Service snapshot.');
+  }else{const e=get(cell,year,code),band=e.v<cb?'below the NAEP Basic cut score of '+cb:e.v<cp?'in the NAEP Basic range ('+cb+' to '+(cp-1)+')':'at or above the NAEP Proficient cut score of '+cp;
+    h='<b>NAEP does not measure “grade level”.</b> It reports three achievement levels of its own: NAEP Basic, NAEP Proficient and NAEP Advanced. '+quote+'</p><p class="absent">This snapshot does not carry achievement-level percentages for '+nm(code)+'; the source call below returns them. What it does carry: '+poss(code)+' average '+cellName(cell)+' score in '+year+' was '+fmt(e.v)+', which is '+band+'.';
+    card.sources.push(src(cell,['NP',code],[year],'AL'));card.say.push('NAEP reports the share of students at or above NAEP Basic and at or above NAEP Proficient.');card.dont.push('NAEP shows the share of students at grade level.');
+    ledger(card,'R1','applied','The percentages are not in this snapshot, so none are shown.');}
+  card.html='<p>'+h+'</p>';
+  if(!p.isQuestion)card.verdict={k:'unsupported',label:'Unsupported as worded',note:matched?'the number matches NAEP, but it measures something else':'NAEP has no grade-level measure'};
+  card.follow=['What does NAEP Proficient mean?','How do state test results compare with NAEP?',cell[0]==='R'?'What about math?':'What about reading?'];
+  ledger(card,'R7','fail','“Grade level” or “can’t read” was used for a NAEP achievement level. The answer corrects the label and shows both NAEP Basic and NAEP Proficient.');return card;
+}
+
+function cardStateTest(p){
+  const card=base(p,'statetest');let code=p.states[0];if(!code){code=p.home;p.assume.push((p.f.usWe?'\u201cWe\u201d and \u201cour\u201d read as ':'No state named, so I used ')+nm(p.home)+', the home state set above.');}const m=MAP2019[code];
+  finishReading(card,p,[Nm(code),'State test and NAEP','Asking: why the two differ']);
+  let h='<b>They are two tests with two yardsticks, so the rates are not supposed to match.</b> A state sets its own “proficient” standard on its own test. NAEP Proficient is a separate, national standard. Subtracting one rate from the other compares two different bars, so I will not do it.</p><p>What can be done is to place the state’s bar on the NAEP scale. NCES’s mapping study does exactly that.';
+  if(m){const r=m.R4,mm=m.M4,[rb,rp]=CUTS.R4,[mb,mp]=CUTS.M4,where=(v,b,pf)=>v<b?'below the NAEP Basic cut':v<pf?'inside the NAEP Basic range, '+(pf-v)+' point'+(pf-v===1?'':'s')+' below the NAEP Proficient cut of '+pf:'at or above the NAEP Proficient cut of '+pf;
+    h+=' In 2019, '+poss(code)+' grade 4 reading standard'+(m.prog?' ('+m.prog+')':'')+' landed at <b class="num">'+r[0]+'</b> on the NAEP scale, '+where(r[0],rb,rp)+'. Its grade 4 math standard landed at <b class="num">'+mm[0]+'</b>, '+where(mm[0],mb,mp)+'.';
+    card.blocks.push('<figure class="rlw"><figcaption>Where '+poss(code)+' 2019 grade 4 “proficient” standard falls on the NAEP scale (NCES mapping study, Table 2019a).</figcaption>'+ruler('R4',r[0],Nm(code))+ruler('M4',mm[0],Nm(code))+'</figure>');
+    card.blocks.push('<p class="note"><b>A flag has a date.</b> These flags describe the test '+nm(code)+' gave in 2019. '+(code==='MT'?'Montana has since replaced Smarter Balanced with a new through-year test (MAST), so the 2019 flag is retired and no current flag can honestly be drawn until a new mapping is done.':'If the state has changed its test or its cut scores since then, the flag is retired until a new mapping is done.')+'</p>');
+    card.say.push('In 2019, '+poss(code)+' grade 4 reading standard mapped to '+r[0]+' on the NAEP scale, '+(r[0]<rp?'below':'at or above')+' the NAEP Proficient cut score of '+rp+'.');
+  }else{h+='</p><p class="absent">This snapshot carries the 2019 mapping for six jurisdictions (Montana, Mississippi, Massachusetts, Maryland, South Carolina and the District of Columbia). '+Nm(code)+' is in the full NCES table linked below.';
+    card.say.push('State proficiency standards and NAEP Proficient are different standards; NCES maps each state’s standard onto the NAEP scale.');}
+  h+='</p><p>Across states the pattern is consistent. In NCES’s newest mapping (2022 results), 48 of the 50 states studied had grade 4 reading standards at or above NAEP Basic, and six were in the NAEP Proficient range. A state “proficient” rate that is higher than its NAEP Proficient rate is the expected result of a lower bar, not evidence that either test is wrong.';
+  card.html='<p>'+h+'</p>';
+  card.dont.push('The gap between the state rate and the NAEP rate is the share of students the state is misleading.');card.dont.push('NAEP Proficient is the grade-level standard the state should be hitting.');
+  card.sources.push({label:'NCES state mapping study, Table 2019a (grade 4)',url:URL_MAP19},{label:'NCES 2026-014: mapping results from the 2022 assessments',url:URL_MAP22});
+  card.follow=['What percent of '+poss(code)+' 4th graders are proficient in reading?','What does NAEP Proficient mean?','How did '+nm(code)+' do in grade 4 reading?'];
+  ledger(card,'R8','applied','The two proficiency rates were not subtracted. The state standard was placed on the NAEP scale using the NCES mapping study.');
+  ledger(card,'R7','applied','NAEP Proficient is described as a NAEP standard and is not called grade level.');
+  ledger(card,'R1',m?'applied':'blocked',m?'Mapped values come from NCES Table 2019a.':'The mapped value for this state is not in the snapshot, so none is shown.');return card;
+}
+
+function cardGranular(p){
+  const card=base(p,'granular'),st=p.states[0]||p.home;
+  if(p.tuda){
+    finishReading(card,p,[p.tuda,'Asking: a large urban district']);
+    card.html='<p class="absent"><b>NAEP does report '+esc(p.tuda)+', but this snapshot does not carry it.</b> '+esc(p.tuda)+' is one of about two dozen large urban districts that get their own results through the Trial Urban District Assessment (TUDA). This snapshot holds the nation and the states only, so I show no number here and I do not estimate one from the state result.</p><p>The same rules would apply to district results: a district is called higher or lower than its state, or than other large cities, only when the difference passes the significance test, and districts are sorted into groups, not ranked.</p>';
+    card.say.push('NAEP reports results for '+p.tuda+' through its Trial Urban District Assessment.');card.dont.push('NAEP shows how every district in the state is doing.');
+    card.sources.push({label:'NAEP Data Explorer (district results for TUDA districts)',url:URL_NDE});
+    card.follow=['How did '+nm(st)+' do in grade 4 reading?','What is TUDA?','How do state test results compare with NAEP?'];
+    ledger(card,'R1','blocked','District results are not in the snapshot, so no number is shown.');
+    ledger(card,'R11','applied','A TUDA district is a level NAEP reports. The answer says where to get its results.');return card;
+  }
+  finishReading(card,p,['A school, district or student','Asking: results below the state level']);
+  let h='<b>NAEP has no result for that.</b> NAEP is built to describe groups, not individuals. It samples schools to represent a state, and each sampled student takes only part of the assessment. So there is no NAEP score for a student, a classroom or a school, and none for most districts.';
+  h+='</p><p>The one exception is the Trial Urban District Assessment, which gives about two dozen large urban districts their own results.';
+  h+='</p><p>For a school or a district, the state’s own assessment is the right instrument: it tests every student, every year. I can answer for the state as a whole.';
+  card.html='<p>'+h+'</p>';card.say.push('NAEP reports results for the nation, states and some large urban districts.');card.dont.push('Our school’s NAEP score was…');card.dont.push('NAEP shows which districts are failing.');
+  card.sources.push({label:'NAEP Data Explorer (district results for TUDA districts)',url:URL_NDE});
+  card.follow=['How did '+nm(st)+' do in grade 4 reading?','How do state test results compare with NAEP?','What is NAEP?'];
+  ledger(card,'R11','blocked','The question asks for a level NAEP does not report. No number was produced, and none was approximated from the state result.');
+  ledger(card,'R2','applied','The question was routed to what can be answered instead.');return card;
+}
+
+function cardConvert(p){
+  const card=base(p,'convert'),code=needState(p),cells=needCells(p,false),year=LATEST,b=p.years.find(y=>y<year)||2019;
+  finishReading(card,p,[Nm(code),cells.length===1?cellShort(cells[0]):cells.length+' subject-grade combinations',year+' vs. '+b,'Asking: points as time']);
+  const rows=cells.map(cell=>({cell,c:compare(get(cell,year,code),get(cell,b,code))}));
+  card.html='<p><b>I will not turn points into months or years.</b> NCES publishes no conversion from NAEP scale points to time spent learning. Rules of thumb such as “ten points is about a year” are rough, contested, and not the same across subjects and grades. A converted figure looks exact and is not.</p><p>What the data do support is the change in points, with its margin of error:</p>';
+  card.blocks.push('<div class="tw"><table class="tb"><tr><th>Subject and grade</th><th>Change, '+b+' to '+year+'</th></tr>'+rows.map(r=>'<tr><td>'+cellShort(r.cell)+'</td><td>'+verdictCell(r.c)+' <small class="moe">±'+r.c.moe.toFixed(1)+'</small></td></tr>').join('')+'</table></div>');
+  rows.forEach(r=>card.sources.push(src(r.cell,[code],[b,year])));
+  const s=rows.find(r=>r.c.sig)||rows[0];
+  card.say.push(s.c.sig?Poss(code)+' '+cellName(s.cell)+' average was '+pts(s.c.diff)+' '+s.c.dir+' in '+year+' than in '+b+'.':Poss(code)+' '+cellName(s.cell)+' average in '+year+' was not significantly different from '+b+'.');
+  card.dont.push('Students '+(s.c.diff<0?'lost':'gained')+' half a year of learning.');card.dont.push('Students are a grade level behind.');
+  card.follow=['Did '+poss(code)+' scores drop since 2019?','Is '+nm(code)+' above the national average?'];
+  ledger(card,'R12','blocked','A conversion from points to months or years was requested. None is published, so none was produced.');sigNotes(card,rows.map(r=>r.c));
+  ledger(card,'R1','applied','Point changes come from the NAEP Data Service snapshot.');return card;
+}
+
+function cardCross(p){
+  const card=base(p,'cross'),code=needState(p),grade=p.f.crossSubj?true:false,year=LATEST;
+  const cells=p.f.crossSubj?(p.grades.length?p.grades:[4,8]).flatMap(g=>['M'+g,'R'+g]):(p.subjects.length?p.subjects:['M','R']).flatMap(s=>[s+'4',s+'8']);
+  finishReading(card,p,[Nm(code),p.f.crossSubj?'Math against reading':'Grade 4 against grade 8',String(year),'Asking: a comparison across scales']);
+  card.html=p.f.crossSubj?'<p><b>Those two numbers cannot be compared.</b> NAEP mathematics and NAEP reading are each reported on their own 0 to 500 scale, built separately. A higher number in one subject does not mean stronger performance in that subject.</p><p>What can be compared is each subject against the nation and against its own past:</p>'
+    :'<p><b>That difference is not growth.</b> The grade 4 and grade 8 results come from different students taking different content, so grade 8 minus grade 4 is not a measure of what students gained. NAEP does not follow students: the '+year+' eighth-graders were fourth-graders in '+(year-4)+', a year NAEP did not test.</p><p>What can be compared is each grade against the nation and against its own past:</p>';
+  const rows=cells.map(cell=>({cell,e:get(cell,year,code),n:compare(get(cell,year,code),get(cell,year,'NP')),t:compare(get(cell,year,code),get(cell,2019,code))}));
+  card.blocks.push('<div class="tw"><table class="tb"><tr><th>Subject and grade</th><th class="r">'+year+' score</th>'+(code!=='NP'?'<th>vs. nation</th>':'')+'<th>vs. 2019</th></tr>'+rows.map(r=>'<tr><td>'+cellShort(r.cell)+'</td><td class="r num">'+fmt(r.e.v)+'</td>'+(code!=='NP'?'<td>'+verdictCell(r.n)+'</td>':'')+'<td>'+verdictCell(r.t)+'</td></tr>').join('')+'</table></div>');
+  rows.forEach(r=>card.sources.push(src(r.cell,code==='NP'?['NP']:['NP',code],[2019,year])));
+  const hi=rows.filter(r=>r.n.dir==='higher');if(code!=='NP'&&hi.length)card.say.push('In '+year+', '+nm(code)+' scored significantly higher than the nation in '+listAnd(hi.map(r=>cellName(r.cell)))+'.');else card.say.push('Each NAEP subject and grade is compared with the nation and with its own earlier results.');
+  card.dont.push(p.f.crossSubj?Nm(code)+' is better at math than reading.':Nm(code)+' students gained '+Math.round(rows[1].e.v-rows[0].e.v)+' points between grade 4 and grade 8.');
+  card.follow=['How did '+nm(code)+' do in grade 8 math?','Did '+poss(code)+' scores drop since 2019?'];
+  ledger(card,'R10','blocked',p.f.crossSubj?'A comparison across subjects was requested. The scales are separate, so no difference was computed.':'A grade 4 to grade 8 difference was requested as growth. It was not computed.');
+  ledger(card,'R3','applied','The comparisons that are valid were tested before any direction word was used.');return card;
+}
+
+function cardForecast(p){
+  const card=base(p,'forecast');finishReading(card,p,['Asking: a future result']);
+  card.html='<p><b>I do not predict results.</b> NAEP is a measurement, and nothing in past results fixes the next one. The latest state results I carry are from <b>2024</b>, released in January 2025.</p><p>NAEP was given again in early 2026 under updated reading and mathematics frameworks. NCES has said to expect those results in early 2027, and whether they can be compared with earlier years depends on its bridge study. Until that is published, I will not join 2026 to the trend line.</p>';
+  card.say.push('The most recent NAEP state results are from 2024.');card.dont.push('Scores are on track to recover by 2026.');
+  const st=p.states[0]||p.home;card.follow=['How did '+nm(st)+' do in 2024?','Did '+poss(st)+' scores change since 2019?'];
+  ledger(card,'R12','blocked','A forecast or a not-yet-released result was requested. None was produced.');ledger(card,'R10','applied','Results across the 2026 framework change wait for the bridge study.');return card;
+}
+function cardGroup(p){
+  const card=base(p,'group'),st=p.states[0]||p.home;finishReading(card,p,[Nm(st),'Asking: a student group or gap']);
+  card.html='<p class="absent"><b>NAEP reports that, but this snapshot does not carry it.</b> The snapshot holds all-student averages and achievement levels only. The same Data Service call returns results by race and ethnicity, school-lunch eligibility, disability status, English-learner status, gender, school location and score percentile.</p><p>When group results are added, three more rules apply to them:</p><ol class="steps"><li><b>Too few to report.</b> When a group’s sample is too small, NAEP prints ‡ in place of a number. The bot shows the ‡ and does not estimate around it.</li><li><b>A gap change needs its own test.</b> Two gaps that look different are tested as a difference of differences before the bot says a gap “narrowed” or “widened”.</li><li><b>An average can hide its parts.</b> A state average can hold while every group moves, because the mix of students changes. The bot shows the groups beside the average.</li></ol>';
+  card.say.push('NAEP reports results for student groups where the sample is large enough.');card.dont.push('The gap closed.');
+  card.sources.push({label:'NAEP Data Explorer (group results)',url:URL_NDE});card.follow=['How did '+nm(st)+' do in grade 4 reading?','Did '+poss(st)+' scores drop since 2019?'];
+  ledger(card,'R1','blocked','Group results are not in the snapshot, so no number is shown.');ledger(card,'R11','applied','Student groups are a level NAEP does report; the answer says where to get them.');return card;
+}
+function cardOther(p){
+  const card=base(p,'other'),terr=/puerto rico|guam|virgin islands|american samoa|bureau of indian education|bie schools?/.test(p.t);finishReading(card,p,[terr?'Asking: a jurisdiction outside the state tables':'Asking: outside reading and math at grades 4 and 8']);
+  card.html='<p class="absent"><b>That is outside this snapshot.</b> I carry reading and mathematics at grades 4 and 8 for 2019, 2022 and 2024'+(terr?' for the 50 states, the District of Columbia and DoDEA schools.'+(/puerto rico/.test(p.t)?' Puerto Rico takes part in NAEP mathematics only and is reported separately.':''):', which are the assessments every state takes. NAEP also assesses other subjects and grade 12, mostly for the nation as a whole, and runs a separate long-term trend assessment by age.')+'</p><p>I will not answer from memory for those. The NAEP Data Explorer has every released result.</p>';
+  card.sources.push({label:'NAEP Data Explorer',url:URL_NDE});const st=p.states[0]||p.home;card.follow=['How did '+nm(st)+' do in grade 8 math?','What is NAEP?'];
+  ledger(card,'R1','blocked','The requested assessment is not in the snapshot, so no number is shown.');ledger(card,'R2','applied','The question was routed to the source that can answer it.');return card;
+}
+const GLOSS=[
+ [/proficient/,'NAEP Proficient','NAEP Proficient is one of three NAEP achievement levels. The Governing Board defines it as “solid academic performance” and “competency over challenging subject matter”. NCES states that it “does not represent grade level proficiency as determined by other assessment standards”. Cut scores on the 0 to 500 scale: grade 4 reading 238, grade 4 math 249, grade 8 reading 281, grade 8 math 299.','R7'],
+ [/below basic|basic/,'NAEP Basic','NAEP Basic denotes “partial mastery of prerequisite knowledge and skills that are fundamental for performance at the NAEP Proficient level”. Cut scores: grade 4 reading 208, grade 4 math 214, grade 8 reading 243, grade 8 math 262. A student below that cut is reported as below NAEP Basic. NAEP does not describe that group as unable to read or do math.','R7'],
+ [/advanced/,'NAEP Advanced','NAEP Advanced signifies “superior performance beyond NAEP Proficient”. Cut scores: grade 4 reading 268, grade 4 math 282, grade 8 reading 323, grade 8 math 333.','R7'],
+ [/achievement level/,'NAEP achievement levels','NAEP reports three achievement levels set by the National Assessment Governing Board: NAEP Basic, NAEP Proficient and NAEP Advanced. They are NAEP’s own standards. None of them is “grade level”, and they are not the same as any state’s proficiency standard.','R7'],
+ [/standard error|margin of error|confidence/,'Standard error and margin of error','NAEP tests a sample of students, so every result is an estimate. The standard error says how much an estimate would move from one sample to another. The margin of error shown here is 1.96 times the standard error, which gives a 95% confidence interval.','R3'],
+ [/significan/,'Statistically significant','A difference is statistically significant when it is larger than sampling variation would be expected to produce. The rule used here: the difference divided by its standard error must be at least 1.96 in absolute value (the .05 level). Significant does not mean large or important, and not significant does not mean “no difference”.','R3'],
+ [/scale score/,'NAEP scale score','Reading and mathematics results at grades 4 and 8 are reported as average scores on a 0 to 500 scale. Each subject has its own scale, so a math score and a reading score cannot be compared.','R10'],
+ [/tuda/,'TUDA','The Trial Urban District Assessment gives about two dozen large urban districts their own NAEP results. It is the only district-level reporting NAEP does.','R11'],
+ [/national public/,'National public','“National public” is the average for public school students nationwide. State results cover public schools, so it is the fair national comparison for a state.','R1'],
+ [/sampl|who takes|selected|chosen/,'How NAEP samples','NAEP selects a representative sample of schools in each state and a sample of students within them. Each student takes only part of the assessment. That design produces accurate results for groups and no result for an individual student or school.','R11'],
+ [/naep/,'NAEP','NAEP, the National Assessment of Educational Progress, is a federal assessment given to representative samples of students. NCES administers it and the National Assessment Governing Board sets its policy. It reports results for the nation, states and some large urban districts, not for individual students or schools.','R11']
+];
+function cardDefine(p){
+  const card=base(p,'define'),g=GLOSS.find(x=>x[0].test(p.t))||GLOSS[GLOSS.length-1];finishReading(card,p,['Asking: a definition','Term: '+g[1]]);
+  card.html='<p><b>'+g[1]+'.</b> '+g[2]+'</p><p class="fine">Definitions come from a fixed glossary in NCES and Governing Board wording. They are not rewritten per answer.</p>';
+  card.follow=['What percent of Montana 4th graders are proficient in reading?','What does statistically significant mean?','How do state test results compare with NAEP?'];
+  ledger(card,g[3],'applied','The definition is quoted from the locked glossary.');return card;
+}
+function cardMeta(p){
+  const card=base(p,'meta');finishReading(card,p,['Asking: how this bot works']);
+  card.html=p.f.hello&&!p.f.meta?'<p>'+(/thank|thx/.test(p.t)?'You are welcome. ':'Hello. ')+'Ask me about NAEP reading and mathematics results for any state, or paste a sentence and I will check it against the rules.</p>':'<p><b>I am a rule-based system, not a language model.</b> I match your words to a fixed set of question types, look the numbers up in a table drawn from the NCES NAEP Data Service, run a significance test, and assemble the answer from sentences written in advance. Nothing is generated, so nothing can be made up, and the same question always gets the same answer.</p><p>Twelve rules decide what I may say. They are listed beside this chat, and every answer shows which ones fired. When I cannot read a question, I say so.</p>';
+  card.follow=['How did Montana do in grade 4 math?','Did our 2023 reading law raise grade 4 reading scores?','Only 32% of Montana 4th graders can read at grade level'];
+  ledger(card,'R2','applied','No number was requested, so none is shown.');return card;
+}
+function cardFallback(p){
+  const card=base(p,'fallback');finishReading(card,p,['No clean match']);
+  card.html='<p><b>I could not read that as a question I have rules for, and I do not guess.</b> I can answer questions about average scores and achievement levels for any state in grade 4 and grade 8 reading and mathematics (2019, 2022 and 2024), changes over time, comparisons with the nation or another state, and where a state stands. I can also check a sentence you paste in.</p>';
+  card.follow=['How did Montana do in grade 4 math?','Is Montana above the national average?','Where does Montana rank in grade 8 math?','What are your rules?'];
+  ledger(card,'R2','blocked','The question matched no rule. No answer was improvised.');return card;
+}
+
+/* ===================================================================
+   ROUTE: one fixed order of precedence. The first rule that matches wins.
+   =================================================================== */
+function route(p){
+  const f=p.f;
+  if(!p.raw||!String(p.raw).trim())return cardFallback(p);
+  if(f.meta||f.hello)return cardMeta(p);
+  if(f.define)return cardDefine(p);
+  if(f.other)return cardOther(p);
+  if(f.forecast&&!f.causal)return cardForecast(p);
+  if(f.convert)return cardConvert(p);
+  const noState=!p.states.length&&!f.usWe,listQ=noState&&f.whichStates;
+  if(f.granular&&!f.stateTest&&!listQ)return cardGranular(p);
+  if(f.crossSubj||f.crossGrade)return cardCross(p);
+  if(f.stateTest)return cardStateTest(p);
+  if(f.group&&!(f.causal&&f.policy))return cardGroup(p);
+  if(!f.causal){
+    if(listQ&&f.trend)return cardMovers(p);
+    if(noState&&((f.whichStates&&(f.superHi||f.superLo))||p.topN||p.botN))return cardLeaders(p);
+    if(listQ&&f.nationWord&&(f.above||f.below||f.cmpWord))return cardVsNationAll(p);
+  }
+  if(f.rank&&!(f.causal&&listQ))return cardRank(p);
+  if(f.causal)return cardCausal(p);
+  if(f.gradeLevel)return cardGradeLevel(p);
+  if(p.states.length>=2||(f.cmpWord&&f.nationWord)||((f.above||f.below)&&!f.trend&&!p.years.some(y=>y<LATEST)))return cardCompare(p);
+  if(f.trend||p.years.length>=2)return cardTrend(p);
+  if(f.forecast)return cardForecast(p);
+  if(p.states.length||f.nationWord||p.subjects.length||p.grades.length||/\b(scores?|results?|naep|perform\w*|doing|do|did|achievement|proficien\w*|percent\w*)\b/.test(p.t))return cardLevel(p);
+  return cardFallback(p);
+}
+function answer(text,ctx){
+  ctx=ctx||{};let p=parse(text,ctx);p=inherit(p,ctx.last);
+  let card;try{card=route(p);}catch(e){card=cardFallback(p);card.error=String(e&&e.stack||e);}
+  if(card.carried)card.assume.unshift('Carried over from your last question.');
+  if((card.assume.length||card.reading.length)&&!card.rules.some(r=>r.id==='R2'))ledger(card,'R2','applied',card.assume.length?'Defaults were used and are shown at the top of the answer.':'The reading of the question is shown at the top of the answer.');
+  const seen={};card.rules=card.rules.filter(r=>{const k=r.id+r.status+r.note;if(seen[k])return false;seen[k]=1;return true;}).sort((a,b)=>+a.id.slice(1)-+b.id.slice(1));
+  p.intent=card.intent;card.parse=p;return card;
+}
+
+
+/* ---------- page wiring ---------- */
+(function(){
+  const $=s=>document.querySelector(s),log=$('#log'),q=$('#q'),homeSel=$('#home'),rb=$('#rb'),starters=$('#starters');
+  const ctx={home:'MT',last:null};
+  const ICON={pass:'✓',fail:'✕',blocked:'⊘',applied:'•'},STAT={pass:'passed',fail:'did not pass',blocked:'withheld',applied:'applied'};
+  const VICON={supported:'✓',partly:'◐',suggestive:'◐',unsupported:'✕',open:'⊘'};
+  function renderCard(c){
+    let h='<div class="reading"><span class="lbl">How I read this</span>'+c.reading.map(r=>'<span class="chipr">'+esc(r)+'</span>').join('');
+    if(c.assume.length)h+='<span class="assume"><b>Assumed:</b> '+c.assume.map(esc).join(' ')+'</span>';
+    h+='</div>';
+    if(c.verdict)h+='<div class="verdict v-'+c.verdict.k+'"><span class="ico" aria-hidden="true">'+VICON[c.verdict.k]+'</span><span>Claim check: '+esc(c.verdict.label)+'</span><small>'+esc(c.verdict.note)+'</small></div>';
+    h+='<div class="ans">'+c.html+'</div>'+c.blocks.join('');
+    if(c.say.length||c.dont.length){h+='<div class="say">';
+      if(c.say.length)h+='<div class="can"><h4>✓ You can say</h4>'+c.say.map(s=>'<p><span>'+esc(s)+'</span> <button class="copy" type="button">Copy</button></p>').join('')+'</div>';
+      if(c.dont.length)h+='<div class="cant"><h4>✕ You can’t say</h4>'+c.dont.map(s=>'<p>'+esc(s)+'</p>').join('')+'</div>';
+      h+='</div>';}
+    h+='<details class="ledger" open><summary>Rules applied ('+c.rules.length+')</summary><ul>'+c.rules.map(r=>'<li><span class="st '+r.status+'" title="'+STAT[r.status]+'">'+ICON[r.status]+'</span><span><span class="rid">'+r.id+'</span><b>'+esc(RULE[r.id].name)+'.</b> '+esc(r.note)+'</span></li>').join('')+'</ul></details>';
+    if(c.sources.length)h+='<div class="srcs"><span class="lbl">Source</span> '+c.sources.map(s=>'<a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.label)+'</a>').join(' · ')+'</div>';
+    if(c.follow.length)h+='<div class="fu">'+c.follow.map(s=>'<button class="chip" type="button" data-q="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div>';
+    const el=document.createElement('article');el.className='card';el.innerHTML=h;return el;
+  }
+  function markRules(c){
+    rb.querySelectorAll('li').forEach(li=>{li.classList.remove('used');li.querySelector('.mk').textContent='';});
+    c.rules.forEach(r=>{const li=document.getElementById('rb-'+r.id);if(!li)return;li.classList.add('used');const mk=li.querySelector('.mk');if(!mk.textContent||r.status==='fail'||r.status==='blocked'){mk.textContent=ICON[r.status];mk.className='mk st '+r.status;mk.title=STAT[r.status];}});
+  }
+  function ask(text,quiet){
+    text=String(text||'').trim();if(!text)return;
+    const u=document.createElement('div');u.className='u';u.textContent=text;log.appendChild(u);
+    const c=answer(text,ctx);ctx.last=c.parse;log.appendChild(renderCard(c));markRules(c);
+    if(!quiet){try{u.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}}
+  }
+  function welcome(){
+    const el=document.createElement('article');el.className='card';
+    el.innerHTML='<div class="ans"><p><b>Ask about NAEP reading and math results for any state, or paste a sentence to check.</b> I am not a language model. I read your question with keyword rules, look every number up, test every difference, and show you the rules I applied. When I cannot answer, I say so and point you somewhere that can.</p><p class="fine">An example is answered below. Try your own, or pick a starter under the box.</p></div>';
+    log.appendChild(el);
+  }
+  function buildStarters(){
+    const S=nm(ctx.home),P=poss(ctx.home),ap=get('R4',2024,ctx.home,'AP');
+    const Q=['How did '+S+' do in grade 4 math?','Did '+P+' grade 4 math scores drop since 2019?','Is '+S+' above the national average in grade 8 reading?','Where does '+S+' rank in grade 8 math?','Which state has the highest grade 8 math score?','Which states improved in grade 4 math since 2022?','Why is our state test proficiency rate higher than NAEP’s?','How did my school district do?','How many months of learning did students lose?','Is '+S+' better at math than reading?','What will the 2026 scores show?','Are you ChatGPT?'];
+    const C=[ap?'Only '+fmt(ap.v)+'% of '+S+' 4th graders can read at grade level':'Two-thirds of American kids can’t read','Did our 2023 reading law raise grade 4 reading scores?',S+' outperformed the nation in 4th grade math thanks to our new curriculum',P+' 8th grade math scores held steady since 2022',S+' is in the top 10 in grade 8 math','The pandemic caused '+P+' grade 8 math decline'];
+    const chips=a=>a.map(s=>'<button class="chip" type="button" data-q="'+esc(s)+'">'+esc(s)+'</button>').join('');
+    starters.innerHTML='<h3>Ask a question</h3><div>'+chips(Q)+'</div><h3>Check a claim</h3><div>'+chips(C)+'</div>';
+  }
+  RULES.forEach(r=>{const li=document.createElement('li');li.id='rb-'+r.id;li.innerHTML='<button type="button" aria-expanded="false"><span class="rid">'+r.id+'</span><span>'+esc(r.name)+'</span><span class="mk"></span></button><div class="rb-b">'+esc(r.text)+'</div>';rb.appendChild(li);});
+  rb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const li=b.parentNode,open=li.classList.toggle('open');b.setAttribute('aria-expanded',open);});
+  Object.keys(JUR).filter(c=>c!=='NP').sort((a,b)=>JUR[a].localeCompare(JUR[b])).forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=JUR[c];if(c==='MT')o.selected=true;homeSel.appendChild(o);});
+  homeSel.addEventListener('change',()=>{ctx.home=homeSel.value;ctx.last=null;buildStarters();});
+  $('#f').addEventListener('submit',e=>{e.preventDefault();const v=q.value;q.value='';ask(v);});
+  document.addEventListener('click',e=>{
+    const chip=e.target.closest('.chip');if(chip){ask(chip.getAttribute('data-q'));return;}
+    const cp=e.target.closest('.copy');if(cp){const t=cp.parentNode.querySelector('span').textContent;const done=()=>{cp.textContent='Copied';setTimeout(()=>{cp.textContent='Copy';},1400);};
+      try{navigator.clipboard.writeText(t).then(done,()=>{sel(cp);});}catch(err){sel(cp);}}
+  });
+  function sel(cp){try{const r=document.createRange();r.selectNodeContents(cp.parentNode.querySelector('span'));const s=window.getSelection();s.removeAllRanges();s.addRange(r);cp.textContent='Selected';}catch(e){}}
+  $('#clear').addEventListener('click',()=>{log.innerHTML='';ctx.last=null;welcome();rb.querySelectorAll('li').forEach(li=>{li.classList.remove('used');li.querySelector('.mk').textContent='';});});
+  welcome();buildStarters();ask('Did Montana’s grade 4 math scores drop since 2019?',true);
+  window.__ask=ask;
+})();
+
+</script>
+</body>
+</html>

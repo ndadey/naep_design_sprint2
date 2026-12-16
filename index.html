@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Next Gen NAEP — Design Sprint 2 Prototypes</title>
+<meta name="description" content="Working concept prototypes for the Next Gen NAEP reporting design sprint: the output landscape, a question-first front door, a synthesized answer card, a state leader console and a state microsite kit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F5F6F8; --card:#FFFFFF; --ink:#16213A; --slate:#566180;
+    --faint:#5F6982; --line:#E4E8EF; --line-strong:#CFD6E2;
+    --blue:#2E5EAA; --blue-deep:#1B2A4A; --gold:#DBA02B; --gold-ink:#8A5D00;
+    --blue-wash:#F0F5FC;
+    --c-map:#2E5EAA; --c-route:#1F7A52; --c-create:#B4451F; --c-console:#156B77; --c-kit:#5B3FA0; --c-chat:#8A5D00; --c-deck:#3A4660;
+    --serif:"Fraunces",Georgia,serif;
+    --sans:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+    font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:880px;margin:0 auto;padding:0 24px 90px;}
+  :focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:3px;}
+
+  .masthead{padding:56px 0 8px;}
+  .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.13em;
+    text-transform:uppercase;color:var(--faint);margin:0;}
+  .eyebrow .st{color:var(--gold);}
+  .masthead h1{font-family:var(--serif);font-weight:500;
+    font-size:clamp(32px,6vw,52px);line-height:1.03;letter-spacing:-.018em;
+    margin:14px 0 0;max-width:16ch;}
+  .masthead .lede{font-size:17px;color:var(--slate);max-width:62ch;margin:18px 0 0;}
+
+  .tools{margin-top:30px;display:flex;flex-direction:column;gap:14px;}
+  a.tool{display:flex;gap:18px;align-items:flex-start;text-decoration:none;color:inherit;
+    background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);
+    border-radius:9px;padding:22px 24px;transition:transform .15s,box-shadow .15s,border-color .15s;}
+  a.tool:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(22,33,58,.09);}
+  .tool-num{font-family:var(--serif);font-size:34px;font-weight:500;color:var(--accent);
+    line-height:1;flex:none;width:42px;opacity:.9;}
+  .tool-body{flex:1;min-width:0;}
+  .tool-kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--accent);margin:0 0 4px;}
+  .tool-title{font-family:var(--serif);font-weight:500;font-size:22px;letter-spacing:-.01em;
+    margin:0;line-height:1.15;}
+  .tool-desc{font-size:14px;color:var(--slate);margin:9px 0 0;line-height:1.5;}
+  .tool-demo{font-size:13px;color:var(--ink);margin:10px 0 0;line-height:1.5;}
+  .tool-demo b{font-family:var(--mono);font-weight:500;font-size:10.5px;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--faint);}
+  .tool-open{flex:none;align-self:center;font-family:var(--sans);font-weight:600;font-size:13px;
+    color:var(--accent);white-space:nowrap;}
+  .tool-open .ar{transition:transform .15s;display:inline-block;}
+  a.tool:hover .tool-open .ar{transform:translateX(3px);}
+
+  .tool-note{font-size:13px;color:var(--slate);line-height:1.5;margin:-4px 0 0;padding:0 24px 0 28px;}
+  .tool-note a{color:var(--c-kit);font-weight:600;}
+  .group-h{font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin:14px 0 -2px;}
+
+  .fit{margin-top:26px;background:var(--blue-wash);border:1px solid #D5E3F4;border-radius:8px;
+    padding:18px 20px;font-size:14px;color:var(--ink);line-height:1.55;}
+  .fit b{color:var(--blue-deep);}
+
+  .changes{margin-top:26px;background:var(--card);border:1px solid var(--line);
+    border-left:3px solid var(--gold);border-radius:8px;padding:18px 20px;}
+  .changes h2{font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.09em;
+    text-transform:uppercase;color:var(--faint);margin:0 0 10px;}
+  .changes ul{margin:0;padding:0 0 0 18px;}
+  .changes li{font-size:13.5px;color:var(--slate);margin:0 0 7px;line-height:1.5;}
+  .changes li:last-child{margin-bottom:0;}
+  .changes b{color:var(--ink);font-weight:600;}
+
+  footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);
+    font-family:var(--mono);font-size:11px;color:var(--faint);line-height:1.7;letter-spacing:.02em;}
+  footer a{color:var(--slate);}
+
+  @media (max-width:560px){
+    .wrap{padding:0 16px 60px;}
+    a.tool{gap:12px;padding:18px;}
+    .tool-num{font-size:26px;width:30px;}
+    .tool-open{display:none;}
+    .tool-note{padding:0 4px;}
+  }
+  @media (prefers-reduced-motion:reduce){ a.tool,.tool-open .ar{transition:none;} a.tool:hover{transform:none;} }
+</style>
+</head>
+<body>
+<style>
+.sn{position:sticky;top:0;z-index:100;background:#16213A;border-bottom:1px solid rgba(255,255,255,.09);font-family:"Inter",system-ui,sans-serif;}
+.sn-in{max-width:1080px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.sn-brand{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#fff;text-decoration:none;white-space:nowrap;}
+.sn-brand .st{color:#DBA02B;}
+.sn-links{display:flex;gap:3px;flex-wrap:wrap;}
+.sn-links a{font-size:13px;color:#AEB7C7;text-decoration:none;padding:5px 11px;border-radius:6px;transition:background .14s,color .14s;}
+.sn-links a:hover{color:#fff;background:rgba(255,255,255,.08);}
+.sn-links a.active{color:#16213A;background:#DBA02B;font-weight:600;}
+@media(max-width:560px){.sn-in{padding:9px 16px;}.sn-links a{padding:5px 9px;font-size:12.5px;}}
+</style>
+<nav class="sn" aria-label="Prototypes"><div class="sn-in">
+<a class="sn-brand" href="index.html"><span class="st">★</span>&nbsp; Next Gen NAEP · Prototypes</a>
+<div class="sn-links">
+<a href="index.html" class="active" aria-current="page">Overview</a>
+<a href="landscape.html">Landscape</a>
+<a href="front-door.html">Front Door</a>
+<a href="answer-card.html">Answer Card</a>
+<a href="state-console.html">State Console</a>
+</div></div></nav>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow"><span class="st">★</span>&nbsp; Next Gen NAEP · Design Sprint Workshop 2</p>
+    <h1>Working prototypes for a more usable NAEP</h1>
+    <p class="lede">Concept prototypes built for the design sprint, each probing a different layer of how people find, understand and act on NAEP results. The Answer Card and State Console numbers were re-checked against the NAEP Data Service in December 2026, and the pages say what was checked and what was not.</p>
+  </header>
+
+  <main>
+  <section class="tools" aria-label="Prototypes">
+
+    <a class="tool" href="landscape.html" style="--accent:var(--c-map)">
+      <div class="tool-num">01</div>
+      <div class="tool-body">
+        <p class="tool-kicker">The map</p>
+        <h2 class="tool-title">The NAEP Output Landscape</h2>
+        <p class="tool-desc">What NAEP is used for, how far it carries people, and where it stops. Second iteration: two core uses and 24 questions, each marked answered, takes work, or NAEP stops here, with the June inventory of outputs as the evidence underneath.</p>
+        <p class="tool-demo"><b>Demonstrates</b> &nbsp;Where today&rsquo;s outputs run out: four places NAEP stops, in the Governing Board&rsquo;s and NCES&rsquo;s own words, and who has built there.</p>
+      </div>
+      <div class="tool-open">Open <span class="ar">&rarr;</span></div>
+    </a>
+
+    <a class="tool" href="front-door.html" style="--accent:var(--c-route)">
+      <div class="tool-num">02</div>
+      <div class="tool-body">
+        <p class="tool-kicker">Findability</p>
+        <h2 class="tool-title">The Question-First Front Door</h2>
+        <p class="tool-desc">A single entry point where you describe what you want to know in plain language. It shows how it read your question and routes you to the right existing NAEP resource, across three separate websites.</p>
+        <p class="tool-demo"><b>Demonstrates</b> &nbsp;Reorganizing around the user&rsquo;s question instead of NAEP&rsquo;s filing system, and saying so when a question asks for something NAEP cannot tell you. It routes; it does not create anything new.</p>
+      </div>
+      <div class="tool-open">Open <span class="ar">&rarr;</span></div>
+    </a>
+
+    <a class="tool" href="answer-card.html" style="--accent:var(--c-create)">
+      <div class="tool-num">03</div>
+      <div class="tool-body">
+        <p class="tool-kicker">A new resource</p>
+        <h2 class="tool-title">The Synthesized Answer Card</h2>
+        <p class="tool-desc">Pick a state and get a plain-language read on its 8th-grade math results: the score with its margin of error, NCES&rsquo;s own significance call against the nation, and a comparison with states that have similar child poverty, shown with its uncertainty.</p>
+        <p class="tool-demo"><b>Demonstrates</b> &nbsp;Going past routing to a synthesized answer built from real released data &mdash; the rung where NAEP starts producing something new rather than pointing at a chart.</p>
+      </div>
+      <div class="tool-open">Open <span class="ar">&rarr;</span></div>
+    </a>
+
+    <a class="tool" href="state-console.html" style="--accent:var(--c-console)">
+      <div class="tool-num">04</div>
+      <div class="tool-body">
+        <p class="tool-kicker">Two decisions</p>
+        <h2 class="tool-title">The State Leader Console</h2>
+        <p class="tool-desc">A console built around two decisions a state leader faces: where the state&rsquo;s own &ldquo;proficient&rdquo; bar sits on the NAEP scale, and where to aim initiatives and funding &mdash; fusing standing, trajectory and equity into one priority per subject and grade.</p>
+        <p class="tool-demo"><b>Demonstrates</b> &nbsp;Real 2024 national public anchors and NAEP cut scores, paired with the NCES standard-mapping method and a rule-based triage with no black box. The three states are fictional and their values are illustrative.</p>
+      </div>
+      <div class="tool-open">Open <span class="ar">&rarr;</span></div>
+    </a>
+    <h2 class="group-h">New in December</h2>
+
+    <a class="tool" href="state-kit/" style="--accent:var(--c-kit)">
+      <div class="tool-num">05</div>
+      <div class="tool-body">
+        <p class="tool-kicker">State edition</p>
+        <h2 class="tool-title">The State NAEP Microsite Kit</h2>
+        <p class="tool-desc">A model for a NAEP microsite that a state agency could publish itself, worked through for Montana. It answers the two things people ask of a state: how it stands against the nation and how it has moved against its own past. It adds a comparison with the state&rsquo;s own test, suggested language and a methods page.</p>
+        <p class="tool-demo"><b>Demonstrates</b> &nbsp;One page driven by a data file and a state settings file, so another state could swap in its own. Montana&rsquo;s state-test figures are marked unconfirmed on the page until someone checks them against the state&rsquo;s reports.</p>
+      </div>
+      <div class="tool-open">Open <span class="ar">&rarr;</span></div>
+    </a>
+    <p class="tool-note">Companion to the kit: <a href="https://ndadey.github.io/ReportR/">ReportR</a>, an open-source R package for repeatable analyses of a state&rsquo;s own test records. It produces the tables and plain-language summaries a state edition would draw on. The export from ReportR into the kit&rsquo;s state file is not packaged yet.</p>
+
+    <a class="tool" href="chatbot/" style="--accent:var(--c-chat)">
+      <div class="tool-num">06</div>
+      <div class="tool-body">
+        <p class="tool-kicker">Rule-based answers</p>
+        <h2 class="tool-title">Ask NAEP, by the rules</h2>
+        <p class="tool-desc">A chatbot with no language model in it. It reads a question or a pasted claim with keyword rules, looks the numbers up in a table copied from the NAEP Data Service, tests each difference, and shows which of its twelve rules shaped the answer.</p>
+        <p class="tool-demo"><b>Demonstrates</b> &nbsp;Guardrails written as rules that anyone can read. The page reports that its simple significance test gave the same call as the Data Service&rsquo;s own test in 207 of 210 comparisons. Its figures were copied by hand for this demo, so check before citing.</p>
+      </div>
+      <div class="tool-open">Open <span class="ar">&rarr;</span></div>
+    </a>
+
+    <a class="tool" href="deck/" style="--accent:var(--c-deck)">
+      <div class="tool-num">07</div>
+      <div class="tool-body">
+        <p class="tool-kicker">Slide deck</p>
+        <h2 class="tool-title">Reporting ideas</h2>
+        <p class="tool-desc">A 14-slide deck on the two main uses of NAEP, guardrails that do analytical work, a reporting structure, the state edition, the rule-based chatbot and lessons from checking the prototypes.</p>
+        <p class="tool-demo"><b>Demonstrates</b> &nbsp;The argument that ties the prototypes together. Use the arrow keys to move between slides.</p>
+      </div>
+      <div class="tool-open">Open <span class="ar">&rarr;</span></div>
+    </a>
+  </section>
+
+  <div class="fit">
+    <b>How they fit together.</b> The <b>Landscape</b> diagnoses the problem: NAEP is used to say how the nation and each state are doing, and its outputs stop short of the next questions people ask. The <b>Front Door</b> tackles findability by letting people start from their question. The <b>Answer Card</b> turns real data into a synthesized answer for the public, and the <b>State Leader Console</b> reframes NAEP around the decisions a state faces, on a shared, source-tagged footing. Both raise the sharpest question for the sprint: how far past pure description is NAEP willing to go? The December additions take that question further: the <b>State Microsite Kit</b> shows what one state&rsquo;s edition could look like, <b>Ask NAEP, by the rules</b> shows guardrails working as stated rules, and the <b>deck</b> lays out the argument.
+  </div>
+
+  <section class="changes" aria-labelledby="chg-h">
+    <h2 id="chg-h">What changed since the June version</h2>
+    <ul>
+      <li><b>Answer Card.</b> All 51 scores, percentages and significance labels were re-checked against the NAEP Data Service. One label was wrong: Texas now reads &ldquo;significantly below U.S.&rdquo;, as NCES reports it. The rank is gone, replaced by each score&rsquo;s margin of error. The peer comparison carries a margin of error and no longer issues a verdict.</li>
+      <li><b>State Console.</b> The grade 4 reading anchor is now the public-school figure, 214 and 30% (it was the all-schools figure, 215 and 31%). The chart keeps its labels inside the frame and redraws for phone screens.</li>
+      <li><b>Front Door.</b> Routing weighs the place as well as the task and no longer defaults to the home page. It adds a caution when a question asks for a cause, a single school, a district outside TUDA or an untested grade, and it says so when it cannot read a question.</li>
+      <li><b>Landscape.</b> Replaced by the second iteration, which adds the use map and the four stops and fixes contrast and the phone layout.</li>
+      <li><b>New.</b> The State NAEP Microsite Kit, Ask NAEP by the rules, and the reporting ideas deck.</li>
+    </ul>
+  </section>
+
+  <section class="changes" aria-labelledby="lim-h">
+    <h2 id="lim-h">Known limits</h2>
+    <ul>
+      <li><b>Answer Card.</b> The child poverty rates that pick each state&rsquo;s peers were transcribed in June 2026 and have not been re-checked against the Census Bureau.</li>
+      <li><b>Front Door.</b> It is a keyword router. On 60 questions written fresh for testing, it sent 43 to the right place on the first try.</li>
+      <li><b>State Console.</b> The three states are fictional and their values are illustrative.</li>
+      <li><b>State Microsite Kit.</b> Montana&rsquo;s state-test figures are unconfirmed. On a phone, four of its views (Overview, Groups, Explain and Methods) are wider than the screen.</li>
+      <li><b>All pages.</b> The checks on each page were run by its builder. No outside reader has tested them yet.</li>
+    </ul>
+  </section>
+  </main>
+
+  <footer>
+    Concept prototypes for the Next Gen NAEP Design Sprint &mdash; not live NAEP products. The Answer Card uses real data: NAEP 2024 Mathematics, Grade 8 (NCES / The Nation's Report Card) and child poverty from the U.S. Census Bureau, ACS 1-Year, 2023. The State Leader Console pairs real 2024 national public anchors with illustrative state values. The State NAEP Microsite Kit uses NAEP 2019 to 2024 results for Montana from the NAEP Data Service. First built June 2026; corrected, extended and redeployed December 16, 2026. Source: <a href="https://github.com/ndadey/naep_design_sprint2">github.com/ndadey/naep_design_sprint2</a>.
+  </footer>
+
+</div>
+</body>
+</html>

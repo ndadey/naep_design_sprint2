@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NAEP Answer Card — Concept Prototype · Next Gen NAEP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F5F6F8; --card:#FFFFFF; --ink:#16213A; --slate:#566180;
+    --faint:#5F6982; --line:#E4E8EF; --line-strong:#CFD6E2;
+    --blue:#2E5EAA; --blue-deep:#1B2A4A; --gold:#DBA02B; --gold-ink:#8A5D00;
+    --blue-tint:#DCE6F4; --blue-wash:#F0F5FC;
+    --green:#1F7A52; --red:#B4451F;
+    --serif:"Fraunces",Georgia,serif;
+    --sans:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+    font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:780px;margin:0 auto;padding:0 24px 90px;}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.13em;
+    text-transform:uppercase;color:var(--faint);margin:0;}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:18px 0 0;flex-wrap:wrap;}
+  .brand{font-family:var(--mono);font-size:11px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--faint);}
+  .brand .star{color:var(--gold);}
+  .tag-proto{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--gold-ink);border:1px solid var(--gold);
+    border-radius:100px;padding:4px 10px;}
+
+  .hero{padding:46px 0 6px;}
+  .hero h1{font-family:var(--serif);font-weight:500;
+    font-size:clamp(28px,5.2vw,44px);line-height:1.05;letter-spacing:-.015em;
+    margin:0;max-width:18ch;}
+  .hero .sub{font-size:16px;color:var(--slate);max-width:58ch;margin:14px 0 0;}
+
+  .picker{margin-top:24px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+  .picker label{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--faint);}
+  select{font-family:var(--sans);font-size:15px;color:var(--ink);background:var(--card);
+    border:2px solid var(--line-strong);border-radius:6px;padding:11px 14px;cursor:pointer;
+    outline:none;min-width:210px;}
+  select:focus{border-color:var(--blue);box-shadow:0 0 0 4px var(--blue-wash);}
+  .quick{margin-top:12px;display:flex;gap:7px;flex-wrap:wrap;align-items:center;}
+  .quick .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.05em;
+    text-transform:uppercase;color:var(--faint);}
+  .chip{font-family:var(--sans);font-size:12.5px;color:var(--slate);background:var(--card);
+    border:1px solid var(--line-strong);border-radius:100px;padding:6px 12px;cursor:pointer;
+    transition:all .14s;}
+  .chip:hover{border-color:var(--blue);color:var(--blue);}
+
+  .answer{margin-top:26px;background:var(--card);border:1px solid var(--line);
+    border-radius:9px;overflow:hidden;box-shadow:0 1px 3px rgba(22,33,58,.05);}
+  .answer-head{padding:22px 26px 18px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#FCFCFD,#fff);}
+  .answer-state{font-family:var(--mono);font-size:11px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--gold-ink);margin:0 0 8px;}
+  .headline{font-family:var(--serif);font-weight:500;font-size:21px;line-height:1.32;
+    letter-spacing:-.008em;margin:0;}
+  .headline b{font-weight:600;}
+  .pill{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:500;
+    padding:2px 9px;border-radius:100px;letter-spacing:.02em;}
+  .pill.higher{background:rgba(31,122,82,.13);color:#17603F;}
+  .pill.same{background:#EEF0F4;color:var(--slate);}
+  .pill.lower{background:rgba(180,69,31,.12);color:#9A3A19;}
+
+  .block{padding:20px 26px;border-bottom:1px solid var(--line);}
+  .block:last-child{border-bottom:none;}
+  .block h3{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--faint);margin:0 0 12px;}
+  .block p{margin:0;font-size:14.5px;color:var(--ink);line-height:1.55;}
+  .block p.muted{color:var(--slate);}
+
+  .stats{display:flex;gap:10px;flex-wrap:wrap;}
+  .stat{flex:1;min-width:150px;background:#FAFBFC;border:1px solid var(--line);
+    border-radius:7px;padding:13px 15px;}
+  .stat .k{font-family:var(--mono);font-size:10px;letter-spacing:.04em;
+    text-transform:uppercase;color:var(--faint);}
+  .stat .v{font-family:var(--serif);font-size:27px;font-weight:500;margin-top:3px;line-height:1;}
+  .stat .c{font-size:12px;color:var(--slate);margin-top:5px;}
+  .stat .v .pm{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--slate);margin-left:7px;letter-spacing:0;}
+
+  .chart{margin-top:4px;}
+  .axis-note{font-family:var(--mono);font-size:10px;color:var(--faint);
+    letter-spacing:.02em;margin-bottom:12px;}
+  .bar-row{display:grid;grid-template-columns:118px 1fr 38px;align-items:center;
+    gap:10px;margin-bottom:7px;}
+  .bar-lab{font-size:12.5px;color:var(--slate);text-align:right;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;}
+  .bar-lab.self{color:var(--ink);font-weight:600;}
+  .bar-lab.nation{color:var(--blue-deep);font-weight:600;}
+  .bar-track{position:relative;height:22px;background:#F2F4F7;border-radius:4px;}
+  .bar-fill{position:absolute;left:0;top:0;height:100%;border-radius:4px;
+    background:var(--line-strong);transition:width .5s ease;}
+  .bar-fill.self{background:var(--gold);}
+  .bar-fill.nation{background:transparent;border:2px dashed var(--blue);}
+  .bar-fill.peer{background:#B9C4D6;}
+  .bar-val{font-family:var(--mono);font-size:12px;color:var(--ink);font-weight:500;}
+  .bar-val.self{color:var(--gold-ink);}
+
+  .takeaway{background:var(--blue-wash);border:1px solid var(--blue-tint);
+    border-radius:7px;padding:14px 16px;margin-top:14px;font-size:14px;color:var(--ink);
+    line-height:1.5;}
+  .takeaway b{color:var(--blue-deep);}
+  .note-soft{font-size:12.5px;color:var(--slate);margin-top:11px;line-height:1.5;}
+
+  .methods{margin-top:24px;background:var(--card);border:1px solid var(--line);
+    border-left:3px solid var(--gold);border-radius:5px;padding:16px 18px;}
+  .methods h3{font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;
+    text-transform:uppercase;color:var(--faint);margin:0 0 10px;}
+  .methods p{margin:0 0 9px;font-size:12.5px;color:var(--slate);line-height:1.5;}
+  .methods p:last-child{margin-bottom:0;}
+  .methods b{color:var(--ink);font-weight:600;}
+
+  footer{margin-top:30px;padding-top:18px;border-top:1px solid var(--line);
+    font-family:var(--mono);font-size:11px;color:var(--faint);line-height:1.7;letter-spacing:.02em;}
+
+  @media (max-width:560px){
+    .wrap{padding:0 16px 60px;}
+    .bar-row{grid-template-columns:78px 1fr 34px;gap:7px;}
+    .headline{font-size:19px;}
+  }
+  @media (prefers-reduced-motion:reduce){ .bar-fill{transition:none;} }
+</style>
+</head>
+<body>
+<style>
+.sn{position:sticky;top:0;z-index:100;background:#16213A;border-bottom:1px solid rgba(255,255,255,.09);font-family:"Inter",system-ui,sans-serif;}
+.sn-in{max-width:1080px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.sn-brand{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#fff;text-decoration:none;white-space:nowrap;}
+.sn-brand .st{color:#DBA02B;}
+.sn-links{display:flex;gap:3px;flex-wrap:wrap;}
+.sn-links a{font-size:13px;color:#AEB7C7;text-decoration:none;padding:5px 11px;border-radius:6px;transition:background .14s,color .14s;}
+.sn-links a:hover{color:#fff;background:rgba(255,255,255,.08);}
+.sn-links a.active{color:#16213A;background:#DBA02B;font-weight:600;}
+@media(max-width:560px){.sn-in{padding:9px 16px;}.sn-links a{padding:5px 9px;font-size:12.5px;}}
+</style>
+<nav class="sn"><div class="sn-in">
+<a class="sn-brand" href="index.html"><span class="st">★</span>&nbsp; Next Gen NAEP · Prototypes</a>
+<div class="sn-links">
+<a href="index.html">Overview</a>
+<a href="landscape.html">Landscape</a>
+<a href="front-door.html">Front Door</a>
+<a href="answer-card.html" class="active" aria-current="page">Answer Card</a>
+<a href="state-console.html">State Console</a>
+</div></div></nav>
+<div class="wrap">
+
+  <div class="topbar">
+    <span class="brand"><span class="star">★</span> NAEP · The Nation's Report Card</span>
+    <span class="tag-proto">Concept prototype · Next Gen NAEP</span>
+  </div>
+
+  <header class="hero">
+    <h1>How are your state's 8th&#8209;graders doing in math&nbsp;&mdash; really?</h1>
+    <p class="sub">One synthesized answer instead of a chart to decode: where your state stands, whether the gap is larger than sampling error, and &mdash; the part NAEP doesn't offer today &mdash; how it compares with states that have <em>similar child poverty</em>, with the uncertainty shown.</p>
+
+    <div class="picker">
+      <label for="state-select">Pick a state</label>
+      <select id="state-select" aria-label="Select a state"></select>
+    </div>
+    <div class="quick">
+      <span class="lbl">Try</span>
+      <button class="chip" data-st="MS">Mississippi</button>
+      <button class="chip" data-st="MD">Maryland</button>
+      <button class="chip" data-st="IL">Illinois</button>
+      <button class="chip" data-st="MA">Massachusetts</button>
+      <button class="chip" data-st="NM">New Mexico</button>
+    </div>
+  </header>
+
+  <main id="card" aria-live="polite"></main>
+
+  <section class="methods">
+    <h3>How this card is built</h3>
+    <p><b>Where you stand</b> &mdash; 2024 grade-8 mathematics average scores and achievement-level percentages for public schools come from the NAEP Data Service. The higher / not different / lower label is the Data Service&rsquo;s own significance test of each state against the national public average, run one state at a time, which is the comparison NCES prints in each state&rsquo;s snapshot report. All 51 scores, percentages and labels were re-checked on December 16, 2026.</p>
+    <p><b>Margin of error</b> &mdash; 1.96 times the published standard error, a 95% interval. The card shows no rank, because most neighbouring states in a ranking are closer together than their margins of error.</p>
+    <p><b>Similar states</b> &mdash; the six states closest in child-poverty rate (U.S. Census ACS 2023, under age 18). That is one reasonable peer definition among several; a fuller model would also use English-learner share, disability rates and racial and ethnic composition. The margin on the peer difference is built from the published standard errors, treating the state samples as independent. It covers sampling error only, so the card also shows how the difference moves with four to eight peers. Differences are computed from unrounded scores, so they can differ slightly from subtracting the rounded numbers shown. The child-poverty rates were transcribed in June 2026 and have not been re-checked.</p>
+    <p><b>Not in this prototype slice</b> &mdash; each state&rsquo;s own trend over time, other subjects and grades, and a multi-factor peer model. A production version would pull live from the NAEP Data Service API rather than use baked-in data.</p>
+  </section>
+
+  <footer>
+    Concept prototype for the Next Gen NAEP Design Sprint &mdash; not a live NAEP product. Scores, standard errors &amp; significance: NAEP 2024 Mathematics, Grade 8, public schools (NCES / The Nation's Report Card, NAEP Data Service). Child poverty: U.S. Census Bureau, ACS 1-Year, 2023. National public grade-8 math: 272 in 2024 (281 in 2019, 273 in 2022).<br>
+    Corrected December 16, 2026: the Texas label now reads &ldquo;significantly below U.S.&rdquo;, as NCES reports it; the rank is replaced by a margin of error; the peer comparison carries a margin of error and no longer issues a verdict.
+  </footer>
+
+</div>
+
+<script>
+/* ===== data: 50 states + DC, NAEP 2024 grade 8 mathematics, public schools =====
+   Re-checked against the NAEP Data Service on 2026-12-16 (GetAdhocData.aspx):
+   score, % at or above Basic, % at or above Proficient, the unrounded mean and its
+   standard error, and the state-vs-national-public significance test, one state at a time.
+   [abbr, name, score2024, %atAboveBasic, %atAboveProficient, sigVsNation(H/S/L),
+    childPovertyPct, unroundedMean, standardError]
+   Child poverty is ACS 2023 (1-year, under 18), as transcribed in June 2026. */
+const RAW = [
+ ["AL","Alabama",262,50,18,"L",21.1,261.77,1.57],["AK","Alaska",264,54,22,"L",12.1,263.96,1.27],
+ ["AZ","Arizona",270,57,26,"S",15.4,269.66,1.83],["AR","Arkansas",266,54,20,"L",20.9,266.19,1.29],
+ ["CA","California",269,54,25,"L",14.9,268.78,1.57],["CO","Colorado",278,65,32,"H",10.7,278.11,1.66],
+ ["CT","Connecticut",277,63,32,"H",13.3,276.67,1.62],["DE","Delaware",263,51,19,"L",15.2,263.06,1.16],
+ ["DC","District of Columbia",262,46,20,"L",17.1,261.54,0.83],["FL","Florida",267,55,21,"L",15.7,267.24,1.35],
+ ["GA","Georgia",269,56,24,"L",18.4,268.66,1.32],["HI","Hawaii",270,58,23,"L",11.4,270.04,0.96],
+ ["ID","Idaho",278,67,31,"H",11.5,278.10,1.35],["IL","Illinois",277,62,32,"H",14.7,277.42,1.37],
+ ["IN","Indiana",278,67,31,"H",15.4,278.19,1.34],["IA","Iowa",275,65,27,"H",13.6,274.82,1.11],
+ ["KS","Kansas",274,63,26,"S",13.2,274.14,1.40],["KY","Kentucky",271,58,24,"S",21.0,270.81,1.14],
+ ["LA","Louisiana",267,54,21,"L",25.0,266.78,1.58],["ME","Maine",273,61,25,"S",12.6,272.62,1.33],
+ ["MD","Maryland",268,54,25,"L",10.6,268.21,1.50],["MA","Massachusetts",283,68,37,"H",12.6,283.47,1.48],
+ ["MI","Michigan",270,57,24,"S",17.6,269.98,1.26],["MN","Minnesota",282,71,34,"H",10.1,282.09,1.59],
+ ["MS","Mississippi",269,57,22,"L",23.2,269.06,0.99],["MO","Missouri",270,59,23,"S",14.4,270.36,1.24],
+ ["MT","Montana",279,68,32,"H",12.2,279.08,1.28],["NE","Nebraska",280,69,32,"H",11.1,279.88,1.13],
+ ["NV","Nevada",265,52,20,"L",16.1,265.18,1.10],["NH","New Hampshire",280,69,32,"H",8.0,279.75,1.09],
+ ["NJ","New Jersey",282,65,37,"H",12.9,281.69,1.56],["NM","New Mexico",256,42,14,"L",25.3,256.21,1.20],
+ ["NY","New York",271,58,26,"S",18.6,270.85,1.91],["NC","North Carolina",276,62,31,"H",17.6,275.82,1.45],
+ ["ND","North Dakota",280,71,29,"H",8.7,279.76,1.09],["OH","Ohio",279,65,32,"H",17.7,278.81,1.58],
+ ["OK","Oklahoma",264,53,17,"L",20.8,264.45,1.26],["OR","Oregon",268,55,24,"L",13.6,267.94,1.50],
+ ["PA","Pennsylvania",276,63,31,"H",15.7,276.25,1.50],["RI","Rhode Island",270,57,26,"L",13.4,269.83,0.81],
+ ["SC","South Carolina",268,55,24,"L",19.1,268.01,1.37],["SD","South Dakota",281,71,33,"H",14.6,281.10,1.21],
+ ["TN","Tennessee",276,62,31,"S",19.7,275.98,2.13],["TX","Texas",269,56,24,"L",18.4,269.39,1.51],
+ ["UT","Utah",282,70,35,"H",9.5,281.79,1.15],["VT","Vermont",276,64,29,"H",9.0,275.62,0.99],
+ ["VA","Virginia",275,63,29,"S",12.7,274.99,1.55],["WA","Washington",274,59,30,"S",12.2,273.67,1.49],
+ ["WV","West Virginia",261,48,18,"L",20.1,260.77,1.18],["WI","Wisconsin",283,69,37,"H",12.8,282.65,1.33],
+ ["WY","Wyoming",278,68,30,"H",14.8,278.31,0.91]
+];
+const NAT = {score:272, mean:272.23, se:0.38, basic:59, prof:27, y2019:281, y2022:273};
+const K = 6;          // peers shown
+const K_RANGE = [4,5,6,7,8]; // peer-set sizes used for the sensitivity line
+const Z = 1.96;       // 95% margin of error
+
+const STATES = RAW.map(r=>({a:r[0],n:r[1],s:r[2],b:r[3],p:r[4],g:r[5],pov:r[6],m:r[7],se:r[8]}))
+                  .sort((x,y)=>x.n.localeCompare(y.n));
+const BY = {}; STATES.forEach(s=>BY[s.a]=s);
+
+function peersOf(st, k){
+  return STATES.filter(o=>o.a!==st.a)
+    .map(o=>({o,d:Math.abs(o.pov-st.pov)}))
+    .sort((x,y)=> x.d-y.d || x.o.n.localeCompare(y.o.n))
+    .slice(0,k||K).map(x=>x.o);
+}
+function mean(arr){ return arr.reduce((a,b)=>a+b,0)/arr.length; }
+function esc(s){ return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function moeOf(st){ return Z*st.se; }
+function f1(x){ return (Math.round(Math.abs(x)*10)/10).toFixed(1); }
+
+/* State score minus the average of its k nearest peers, with a 95% margin of error.
+   State samples are independent, so the variances add. */
+function peerStats(st, k){
+  const peers = peersOf(st, k);
+  const avg = mean(peers.map(p=>p.m));
+  const seAvg = Math.sqrt(peers.reduce((a,p)=>a+p.se*p.se,0))/peers.length;
+  const diff = st.m - avg;
+  const moe = Z*Math.sqrt(st.se*st.se + seAvg*seAvg);
+  return {peers, avg, diff, moe, clear: Math.abs(diff) > moe};
+}
+
+const SIG = {
+  H:{cls:"higher", word:"above", pill:"significantly above U.S."},
+  S:{cls:"same",   word:null,    pill:"not significantly different from U.S."},
+  L:{cls:"lower",  word:"below", pill:"significantly below U.S."}
+};
+
+function headlineHTML(st){
+  const gap = st.s - NAT.score, gapAbs = Math.abs(gap);
+  const dir = gap>0?"above":gap<0?"below":"even with";
+  const sig = SIG[st.g];
+  const pts = `${gapAbs} point${gapAbs!==1?"s":""}`;
+  let sentence;
+  if(st.g==="S"){
+    sentence = gap===0
+      ? `<b>${esc(st.n)}</b> eighth&#8209;graders scored <b>${st.s}</b> in mathematics in 2024, the same as the U.S. public&#8209;school average of ${NAT.score}.`
+      : `<b>${esc(st.n)}</b> eighth&#8209;graders scored <b>${st.s}</b> in mathematics in 2024 &mdash; ${pts} ${dir} the U.S. public&#8209;school average of ${NAT.score}. Given the margin of error on ${esc(st.n)}&rsquo;s score, that gap is <b>not statistically significant</b>.`;
+  } else {
+    sentence = `<b>${esc(st.n)}</b> eighth&#8209;graders scored <b>${st.s}</b> in mathematics in 2024 &mdash; ${pts} ${sig.word} the U.S. public&#8209;school average of ${NAT.score}, a <b>statistically significant</b> difference.`;
+  }
+  return `<p class="answer-state">${esc(st.n)} &middot; Grade 8 Mathematics &middot; 2024</p>
+    <p class="headline">${sentence} &nbsp;<span class="pill ${sig.cls}">${sig.pill}</span></p>
+    <p class="note-soft"><b>How sure is that number?</b> ${esc(st.n)}&rsquo;s ${st.s} is an estimate from a sample of students, with a 95% margin of error of about <b>&plusmn;${f1(moeOf(st))} points</b>. This card does not print a rank: states next to each other in a ranking usually differ by less than that margin.</p>`;
+}
+
+function statsHTML(st){
+  const d = st.s - NAT.score;
+  const cmp = d===0 ? "same as U.S." : `${Math.abs(d)} pts ${d>0?"above":"below"} U.S. (${NAT.score})`;
+  return `<div class="stats">
+    <div class="stat"><div class="k">Average scale score</div><div class="v">${st.s}<span class="pm">&plusmn;${f1(moeOf(st))}</span></div>
+      <div class="c">${cmp}</div></div>
+    <div class="stat"><div class="k">At or above Proficient</div><div class="v">${st.p}%</div>
+      <div class="c">U.S. ${NAT.prof}%</div></div>
+    <div class="stat"><div class="k">At or above Basic</div><div class="v">${st.b}%</div>
+      <div class="c">U.S. ${NAT.basic}%</div></div>
+  </div>
+  <p class="note-soft">A note on language: NAEP <b>Proficient</b> signals strong command of challenging material &mdash; it is <b>not</b> the same as performing at grade level. Most coverage gets this wrong.</p>`;
+}
+
+function chartHTML(st, peers){
+  let items = [{n:"U.S. public", s:NAT.score, t:"nation"}, {n:st.n, s:st.s, t:"self"}];
+  peers.forEach(p=>items.push({n:p.n, s:p.s, t:"peer"}));
+  items.sort((a,b)=> b.s-a.s);
+  const scores = items.map(i=>i.s);
+  const lo = Math.floor((Math.min(...scores)-4)/2)*2;
+  const hi = Math.ceil((Math.max(...scores)+4)/2)*2;
+  const span = hi-lo;
+  const rows = items.map(i=>{
+    const w = ((i.s-lo)/span*100).toFixed(1);
+    const c = i.t==="self"?"self":i.t==="nation"?"nation":"";
+    return `<div class="bar-row">
+      <div class="bar-lab ${c}">${esc(i.n)}</div>
+      <div class="bar-track"><div class="bar-fill ${i.t}" style="width:${w}%"></div></div>
+      <div class="bar-val ${i.t==="self"?"self":""}">${i.s}</div>
+    </div>`;
+  }).join("");
+  return `<div class="chart">
+    <div class="axis-note">2024 average scale score &middot; scale ${lo}&ndash;${hi} (truncated; NAEP math scale is 0&ndash;500)</div>
+    ${rows}</div>`;
+}
+
+function peerHTML(st){
+  const ps = peerStats(st, K), peers = ps.peers;
+  const avgR = Math.round(ps.avg);
+  const povs = peers.map(p=>p.pov).concat(st.pov);
+  const povLo = Math.min(...povs).toFixed(1), povHi = Math.max(...povs).toFixed(1);
+  const side = ps.diff<0 ? "lower" : "higher";
+
+  const lead = ps.clear
+    ? `${esc(st.n)}&rsquo;s score is <b>${f1(ps.diff)} points ${side}</b> than the peer average of ${avgR}, with a margin of error of &plusmn;${f1(ps.moe)} points. A gap that size is larger than sampling error alone would produce.`
+    : `${esc(st.n)}&rsquo;s score <b>cannot be told apart</b> from the peer average of ${avgR}: the difference is ${f1(ps.diff)} points ${side}, inside the margin of error of &plusmn;${f1(ps.moe)} points.`;
+
+  /* how much the answer depends on the size of the peer set */
+  const alt = K_RANGE.map(k=>peerStats(st,k));
+  const dMin = Math.min(...alt.map(a=>a.diff)), dMax = Math.max(...alt.map(a=>a.diff));
+  const sgn = x => (x<0?"&minus;":"+") + f1(x);
+  const nClear = alt.filter(a=>a.clear).length;
+  const hold = nClear===alt.length ? "and is larger than its margin of error every time"
+             : nClear===0 ? "and is inside its margin of error every time"
+             : `and is larger than its margin of error for ${nClear} of those ${alt.length} choices`;
+  const sens = `With ${K_RANGE[0]} to ${K_RANGE[K_RANGE.length-1]} peers instead of ${K}, the difference runs from ${sgn(dMin)} to ${sgn(dMax)} points, ${hold}.`;
+
+  const peerList = peers.map(p=>`${esc(p.n)} ${p.pov.toFixed(1)}%`).join(", ");
+
+  return `<p class="muted">The <b>${K} states whose child-poverty rate is closest to ${esc(st.n)}&rsquo;s ${st.pov.toFixed(1)}%</b> (peers range ${povLo}%&ndash;${povHi}%) average <b>${avgR}</b>. ${lead}</p>
+  ${chartHTML(st, peers)}
+  <p class="note-soft">Peers and their child-poverty rates: ${peerList}. ${sens}</p>
+  <div class="takeaway"><b>Read this as a description, not a verdict.</b> The peers are matched on one thing, child poverty. States that match on child poverty still differ in other ways that go with NAEP scores, such as the share of English learners and of students with disabilities, so a different peer set could move this comparison. The margin of error covers sampling error only, and nothing here says why the difference exists.</div>`;
+}
+
+function trendHTML(){
+  const d19 = Math.abs(NAT.score - NAT.y2019);
+  return `<p>Zooming out: nationally, eighth&#8209;grade math (<b>${NAT.score}</b>) sits <b>${d19} points below</b> its 2019 pre&#8209;pandemic level of ${NAT.y2019}, and is not significantly different from 2022 (${NAT.y2022}). Between 2022 and 2024, <b>no state scored significantly higher</b> and four scored lower: Alaska, Florida, Idaho and Nevada.</p>`;
+}
+
+function render(abbr){
+  const st = BY[abbr];
+  if(!st) return;
+  document.getElementById("state-select").value = abbr;
+  document.getElementById("card").innerHTML = `<div class="answer">
+    <div class="answer-head">${headlineHTML(st)}</div>
+    <div class="block"><h3>The numbers</h3>${statsHTML(st)}</div>
+    <div class="block"><h3>Compared with states that have similar child poverty</h3>${peerHTML(st)}</div>
+    <div class="block"><h3>The national backdrop</h3>${trendHTML()}</div>
+  </div>`;
+}
+
+// init
+(function(){
+  const sel = document.getElementById("state-select");
+  STATES.forEach(s=>{
+    const o = document.createElement("option");
+    o.value = s.a; o.textContent = s.n; sel.appendChild(o);
+  });
+  sel.addEventListener("change", e=>render(e.target.value));
+  document.querySelectorAll(".chip").forEach(c=>
+    c.addEventListener("click", ()=>render(c.dataset.st)));
+  const want = (location.hash||"").replace(/^#/,"").toUpperCase();
+  render(BY[want] ? want : "MS");
+})();
+</script>
+</body>
+</html>

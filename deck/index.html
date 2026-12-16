@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next Gen NAEP reporting ideas</title>
+<meta name="claude:search" content="A fourteen-slide deck of ideas for Next Gen NAEP reporting. It covers the two main uses of NAEP, guardrails that do analytical work, a four-part reporting structure, a state edition kit, a rule-based chatbot and lessons from checking prototypes. Navy and gold slides that move sideways with the arrow keys or the Previous and Next buttons. Also a presentation or slideshow about the Nation's Report Card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Design system of the Next Gen NAEP prototypes: navy ink on cool paper, gold as the one accent
+     (on navy or as a fill, never as text on paper), brick and purple for contrast roles.
+     Layout: a sideways scroll-snap deck, one slide per screen. Type is sized from the viewport so each
+     slide keeps its composition, and slides stack into a scrolling column on narrow screens. */
+  --paper:#F5F6F8; --card:#FFFFFF; --ink:#16213A; --slate:#566180;
+  --line:#E4E8EF; --line-strong:#CFD6E2;
+  --navy-2:#1B2A4A; --blue-tint:#DCE6F4;
+  --gold:#DBA02B; --gold-wash:#FBF2DC;
+  --brick:#B4451F; --purple:#5B3FA0;
+  --on-navy:#FFFFFF; --on-navy-soft:#C5CCDA; --navy-line:rgba(255,255,255,.2);
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{height:100%;font-size:clamp(14px,min(1.45vw,2.6vh),44px);-webkit-text-size-adjust:100%}
+body{height:100%;margin:0;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;
+  background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:.9rem;line-height:1.5;
+  -webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ol,ul,figure,table{margin:0}
+ol,ul{padding:0;list-style:none}
+
+/* ---------- deck and slide frame ---------- */
+.deck{display:flex;min-width:0;min-height:0;overflow-x:auto;overflow-y:hidden;
+  scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.deck:focus{outline:none}
+.slide{flex:0 0 100%;min-width:0;height:100%;scroll-snap-align:start;scroll-snap-stop:always;
+  overflow-x:hidden;overflow-y:auto;display:flex;background:var(--paper);padding:2.1rem 3.6rem .9rem}
+.frame{width:100%;max-width:63rem;margin-inline:auto;display:flex;flex-direction:column}
+.frame>header{flex:none}
+.frame>.body{flex:1 1 auto;display:flex;flex-direction:column;padding:1.15rem 0 .3rem}
+.frame>.body::before{content:"";flex:1 1 0}
+.frame>.body::after{content:"";flex:1.7 1 0}
+.frame>.body>.in{flex:none}
+.navy#s1 .frame>.body::after{flex:1 1 0}
+.frame>footer{flex:none;display:flex;justify-content:space-between;gap:1rem;padding-top:.6rem;
+  font-family:var(--mono);font-size:max(.55rem,10px);letter-spacing:.08em;text-transform:uppercase;color:var(--slate)}
+
+.eyebrow{font-family:var(--mono);font-size:max(.62rem,10.5px);letter-spacing:.13em;text-transform:uppercase;
+  color:var(--slate);margin-bottom:.6rem}
+.eyebrow b{font-weight:500;color:var(--ink)}
+h2{font-family:var(--serif);font-weight:500;font-size:2.15rem;line-height:1.08;letter-spacing:-.016em;text-wrap:balance}
+h3{font-family:var(--serif);font-weight:500;font-size:1.12rem;line-height:1.22;letter-spacing:-.006em}
+.lede{font-size:1.02rem;line-height:1.45;color:var(--slate);max-width:48rem;margin-top:.65rem}
+.fine{font-size:max(.7rem,11px);line-height:1.45;color:var(--slate);margin-top:.8rem;max-width:56rem}
+.label{font-family:var(--mono);font-weight:500;font-size:max(.6rem,10.5px);letter-spacing:.11em;
+  text-transform:uppercase;color:var(--slate)}
+
+.slide.navy{background:var(--ink);color:var(--on-navy)}
+.navy .eyebrow,.navy .frame>footer{color:var(--on-navy-soft)}
+.navy .eyebrow b{color:var(--on-navy)}
+.star{color:var(--gold)}
+
+/* ---------- 1 title ---------- */
+h1{font-family:var(--serif);font-weight:500;font-size:3.7rem;line-height:1.03;letter-spacing:-.02em;
+  max-width:16ch;text-wrap:balance;margin-top:1rem}
+.sub{font-size:1.15rem;line-height:1.45;color:var(--on-navy-soft);max-width:36rem;margin-top:1.1rem}
+.by{font-family:var(--mono);font-size:max(.68rem,11px);letter-spacing:.05em;color:var(--on-navy-soft);margin-top:1.2rem}
+.by b{color:var(--on-navy);font-weight:500}
+.ideas{display:grid;grid-template-columns:repeat(3,1fr);gap:0 1.8rem;margin-top:2.3rem}
+.ideas li{display:flex;gap:.75rem;border-top:1px solid var(--navy-line);padding:.7rem 0 .95rem;font-size:.92rem;line-height:1.35}
+.ideas .n{font-family:var(--mono);color:var(--gold);font-size:.8rem;line-height:1.55}
+
+/* ---------- 2 the two uses ---------- */
+.uses{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+.use{background:var(--card);border:1px solid var(--line-strong);border-top:.26rem solid var(--ink);
+  border-radius:.45rem;padding:1.5rem 1.7rem 1.8rem}
+.use .q{font-family:var(--serif);font-weight:500;font-size:2.35rem;line-height:1.08;letter-spacing:-.014em;margin-top:.6rem}
+.use .d{color:var(--slate);margin-top:.9rem;font-size:1.05rem}
+.vs{margin-top:.9rem;display:grid;gap:.35rem}
+.vs li{display:flex;flex-wrap:wrap;gap:0 .6rem;align-items:baseline;font-size:1.05rem;color:var(--slate)}
+.vs b{color:var(--ink);font-weight:600}
+.band{margin-top:1.2rem;background:var(--ink);color:var(--on-navy);border-left:.32rem solid var(--gold);
+  border-radius:.45rem;padding:1.1rem 1.7rem 1.2rem;font-family:var(--serif);font-size:1.42rem;line-height:1.3}
+
+/* ---------- tables ---------- */
+.tw{min-width:0}
+.t{width:100%;border-collapse:collapse}
+.t th{font-family:var(--mono);font-weight:500;font-size:max(.6rem,10.5px);letter-spacing:.11em;text-transform:uppercase;
+  color:var(--slate);text-align:left;vertical-align:bottom;padding:0 1.1rem .5rem 0;border-bottom:.1rem solid var(--ink)}
+.t td{padding:.62rem 1.1rem .62rem 0;border-bottom:1px solid var(--line-strong);vertical-align:top;
+  font-size:.92rem;line-height:1.42;color:var(--slate)}
+.t tr:last-child td{border-bottom:0}
+.t th:last-child,.t td:last-child{padding-right:0}
+.t .k{font-family:var(--serif);font-weight:500;font-size:1.1rem;line-height:1.25;color:var(--ink);letter-spacing:-.006em}
+.t .i{color:var(--ink)}
+.t.roomy td{padding-top:.95rem;padding-bottom:.95rem;font-size:1rem}
+.t.roomy .k{font-size:1.24rem}
+
+/* ---------- 4 design moves ---------- */
+.moves{display:grid;grid-template-columns:repeat(3,1fr);gap:1.8rem 1.8rem;counter-reset:m}
+.moves li{counter-increment:m;border-top:.12rem solid var(--ink);padding-top:.6rem}
+.moves li::before{content:counter(m);display:block;font-family:var(--mono);font-size:.74rem;color:var(--slate);margin-bottom:.3rem}
+.moves h3{font-size:1.38rem;line-height:1.16}
+.moves p{color:var(--slate);font-size:.95rem;line-height:1.45;margin-top:.45rem}
+
+/* ---------- 6 Montana table ---------- */
+.mt td{vertical-align:middle;padding-top:.5rem;padding-bottom:.5rem}
+.est{font-family:var(--mono);font-size:1.12rem;font-weight:500;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.est small{font-size:.72rem;font-weight:400;color:var(--slate);margin-left:.35em}
+.chip{display:inline-flex;align-items:center;gap:.4em;border-radius:99rem;padding:.14rem .65rem;
+  font-size:.76rem;font-weight:600;line-height:1.35;white-space:nowrap;border:1px solid transparent}
+.chip i{font-style:normal;font-size:.62em}
+.chip.up{background:var(--ink);color:#fff}
+.chip.down{background:var(--brick);color:#fff}
+.chip.ns{background:var(--card);color:var(--ink);border:1px dashed var(--slate);font-weight:500}
+.dv{display:block;font-family:var(--mono);font-size:.72rem;color:var(--slate);margin-top:.22rem;font-variant-numeric:tabular-nums}
+.call{margin-top:.85rem;background:var(--gold-wash);border-left:.28rem solid var(--gold);border-radius:0 .4rem .4rem 0;
+  padding:.65rem 1rem .7rem;font-size:.9rem;line-height:1.45;color:var(--ink)}
+.call b{font-weight:600}
+
+/* ---------- 7 exposure ---------- */
+.cohorts{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem}
+.co{background:var(--card);border:1px solid var(--line-strong);border-radius:.45rem;padding:.75rem .9rem .85rem}
+.co .cy{font-family:var(--mono);font-size:1.1rem;font-weight:500;color:var(--ink)}
+.co .cs{font-size:.74rem;color:var(--slate)}
+.yrs{display:grid;grid-template-columns:repeat(4,1fr);gap:.3rem;margin-top:.55rem}
+.yrs span{border:1px solid var(--slate);border-radius:.22rem;text-align:center;font-family:var(--mono);
+  font-size:.74rem;line-height:1;padding:.42rem 0;color:var(--slate);background:var(--card)}
+.yrs span.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.co .cv{margin-top:.55rem;font-size:.84rem;color:var(--slate)}
+.co .cv b{font-family:var(--mono);font-weight:500;color:var(--ink)}
+.co.full{border:.14rem solid var(--ink);padding:calc(.75rem - .14rem + 1px) calc(.9rem - .14rem + 1px) calc(.85rem - .14rem + 1px)}
+.flag{display:inline-block;margin-top:.45rem;background:var(--gold);color:var(--ink);border-radius:.2rem;
+  font-family:var(--mono);font-weight:500;font-size:max(.6rem,10.5px);letter-spacing:.08em;text-transform:uppercase;padding:.12rem .45rem}
+figcaption{font-size:max(.72rem,11px);color:var(--slate);margin-top:.55rem}
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-top:.95rem}
+.steps3 li{border-top:.12rem solid var(--ink);padding-top:.45rem;font-size:.86rem;line-height:1.4;color:var(--slate)}
+.steps3 b{display:block;font-family:var(--mono);font-weight:500;font-size:.8rem;letter-spacing:.03em;color:var(--ink)}
+.notes2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:.95rem}
+.note{background:var(--card);border:1px solid var(--line-strong);border-left:.26rem solid var(--ink);
+  border-radius:0 .4rem .4rem 0;padding:.6rem .9rem .65rem;font-size:.84rem;line-height:1.42;color:var(--slate)}
+.note b{color:var(--ink);font-weight:600}
+.note.g{border-left-color:var(--gold)}
+
+/* ---------- 8 structure ---------- */
+.stackwrap{display:grid;grid-template-columns:minmax(0,1fr) 15.5rem;gap:1.6rem;align-items:stretch}
+.stack{display:grid;gap:.45rem}
+.layer{display:grid;grid-template-columns:2rem minmax(0,1fr) 12.5rem;gap:1rem;align-items:center;
+  background:var(--card);border:1px solid var(--line-strong);border-radius:.45rem;padding:.7rem 1.1rem .75rem}
+.layer .ln{font-family:var(--serif);font-weight:500;font-size:1.7rem;line-height:1;color:var(--slate)}
+.layer h3{font-size:1.22rem}
+.layer p{font-size:.82rem;line-height:1.4;color:var(--slate);margin-top:.15rem}
+.layer .own{font-size:.76rem;line-height:1.4;color:var(--slate);border-left:1px solid var(--line-strong);padding-left:1rem}
+.layer .own b{display:block;font-family:var(--mono);font-weight:500;font-size:max(.58rem,10px);letter-spacing:.11em;
+  text-transform:uppercase;color:var(--ink);margin-bottom:.1rem}
+.layer.lr{background:var(--blue-tint);border-color:var(--blue-tint)}
+.layer.lr .ln,.layer.lr p,.layer.lr .own{color:#3D4763}
+.layer.lr .own{border-left-color:#B5C4DC}
+.layer.lc{background:var(--ink);border-color:var(--ink);color:var(--on-navy)}
+.layer.lc .ln{color:var(--gold)}
+.layer.lc p,.layer.lc .own{color:var(--on-navy-soft)}
+.layer.lc .own{border-left-color:var(--navy-line)}
+.layer.lc .own b{color:var(--on-navy)}
+.eds{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.45rem}
+.eds li{font-size:.74rem;line-height:1.3;border:1px solid var(--line-strong);border-radius:99rem;padding:.1rem .65rem;
+  background:var(--paper);color:var(--ink)}
+.eds li.hot{background:var(--gold);border-color:var(--gold);font-weight:600}
+.side{display:flex;flex-direction:column;justify-content:space-between;gap:.9rem;border-left:.12rem solid var(--ink);padding:.2rem 0 .2rem 1.2rem}
+.side .up{font-family:var(--serif);font-weight:500;font-size:1.3rem;line-height:1.2;color:var(--ink)}
+.side .up span{display:block;font-size:1.5rem;line-height:1;margin-bottom:.3rem}
+.side p{font-size:.86rem;line-height:1.45;color:var(--slate)}
+.side p b{color:var(--ink);font-weight:600}
+
+/* ---------- 9 reports ---------- */
+.reports{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.rep{display:grid;grid-template-columns:1.9rem minmax(0,1fr);column-gap:.6rem;align-content:start;
+  background:var(--card);border:1px solid var(--line-strong);border-radius:.45rem;padding:.85rem 1rem .95rem}
+.rep .rn{grid-row:1 / span 3;font-family:var(--serif);font-weight:500;font-size:1.6rem;line-height:1.05;color:var(--slate)}
+.rep h3{font-size:1.2rem}
+.rep p{font-size:.84rem;line-height:1.38;color:var(--slate);margin-top:.25rem}
+.rep .add{font-family:var(--mono);font-size:max(.58rem,10px);letter-spacing:.06em;text-transform:uppercase;color:var(--purple);margin-top:.3rem}
+.rep.head{background:var(--ink);border-color:var(--ink);color:var(--on-navy)}
+.rep.head .rn{color:var(--gold)}
+.rep.head p{color:var(--on-navy-soft)}
+.rep.head .add{color:var(--gold)}
+
+/* ---------- 10 rules ---------- */
+.rules{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,auto);grid-auto-flow:column;gap:.6rem 1.8rem}
+.rule{display:grid;grid-template-columns:1.8rem minmax(0,1fr);column-gap:.8rem;border-top:1px solid var(--line-strong);padding-top:.6rem}
+.rule .rn{grid-row:1 / span 2;width:1.75rem;height:1.75rem;border-radius:50%;display:grid;place-items:center;
+  font-family:var(--mono);font-weight:500;font-size:.8rem;border:1px solid var(--ink);color:var(--ink);background:var(--card)}
+.rule.g .rn{background:var(--gold);border-color:var(--gold)}
+.rule h3{font-size:1.2rem}
+.rule p{font-size:.88rem;line-height:1.4;color:var(--slate);margin-top:.12rem}
+.key{display:flex;align-items:center;gap:.5rem;margin-top:1rem}
+.key i{width:.8rem;height:.8rem;border-radius:50%;background:var(--gold);flex:none}
+.fine.tight{margin-top:.3rem}
+
+/* ---------- 11 state edition ---------- */
+.two{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:1.8rem}
+.colh{padding-bottom:.45rem;border-bottom:.1rem solid var(--ink)}
+.terms li{display:grid;grid-template-columns:.9rem minmax(0,1fr);gap:.55rem;padding:.5rem 0;border-bottom:1px solid var(--line-strong);
+  font-size:.88rem;line-height:1.4;color:var(--ink)}
+.terms li:last-child{border-bottom:0}
+.terms li::before{content:"";width:.5rem;height:.5rem;margin-top:.42rem;background:var(--ink);border-radius:.08rem}
+.helps{display:grid;gap:.5rem;margin-top:.6rem}
+.help{background:var(--card);border:1px solid var(--line-strong);border-left:.28rem solid var(--gold);border-radius:0 .45rem .45rem 0;padding:.6rem 1rem .68rem}
+.help p{font-size:.84rem;line-height:1.42;color:var(--slate);margin-top:.15rem}
+.help a{color:var(--ink);font-weight:500;text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.17em}
+.help a:focus-visible{outline:.14rem solid var(--ink);outline-offset:.1rem;border-radius:.15rem}
+
+/* ---------- 12 chatbot ---------- */
+.pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;counter-reset:p}
+.pipe li{counter-increment:p;position:relative;background:var(--card);border:1px solid var(--line-strong);
+  border-radius:.45rem;padding:.6rem .8rem .7rem}
+.pipe h3::before{content:counter(p);font-family:var(--mono);font-size:.7rem;font-weight:400;color:var(--slate);margin-right:.5rem;vertical-align:.12em}
+.pipe p{font-size:.77rem;line-height:1.4;color:var(--slate);margin-top:.22rem}
+.pipe li:not(:last-child)::after{content:"\2192";position:absolute;right:-.86rem;top:50%;transform:translateY(-50%);
+  font-size:.8rem;line-height:1;color:var(--ink)}
+.bot{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1.6rem;margin-top:1rem}
+.rchips{display:flex;flex-wrap:wrap;gap:.32rem;margin-top:.55rem}
+.rchips li{display:inline-flex;align-items:center;gap:.42rem;font-size:.77rem;line-height:1.3;color:var(--ink);
+  background:var(--card);border:1px solid var(--line-strong);border-radius:99rem;padding:.14rem .7rem .14rem .18rem}
+.rchips b{font-family:var(--mono);font-weight:500;font-size:.62rem;background:var(--ink);color:#fff;border-radius:99rem;padding:.14rem .42rem;min-width:1.5rem;text-align:center}
+.bot .note+.note{margin-top:.5rem}
+
+/* ---------- 13 lessons ---------- */
+.lhead{display:grid;grid-template-columns:2rem minmax(0,1.3fr) minmax(0,1fr);gap:1.1rem;padding-bottom:.4rem}
+.lessons{display:grid;gap:.5rem;counter-reset:l}
+.lesson{counter-increment:l;display:grid;grid-template-columns:2rem minmax(0,1.3fr) minmax(0,1fr);gap:1.1rem;
+  border-top:1px solid var(--line-strong);padding-top:.5rem}
+.lesson::before{content:counter(l);font-family:var(--serif);font-weight:500;font-size:1.6rem;line-height:1.05;color:var(--slate)}
+.lesson p{font-size:.82rem;line-height:1.4;color:var(--slate);margin-top:.12rem}
+.lesson .so{display:flex;align-items:center;background:var(--card);border:1px solid var(--line-strong);
+  border-left:.28rem solid var(--gold);border-radius:0 .4rem .4rem 0;padding:.45rem .9rem;font-size:.84rem;line-height:1.4;color:var(--ink);margin:0}
+
+/* ---------- 14 questions ---------- */
+.asks{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.ask{border:1px solid var(--navy-line);border-radius:.45rem;padding:1.25rem 1.5rem 1.5rem}
+.ask .label{color:var(--gold)}
+.ask .q{font-family:var(--serif);font-size:1.62rem;line-height:1.22;letter-spacing:-.008em;margin-top:.5rem}
+
+/* ---------- bottom bar ---------- */
+.bar{position:relative;display:flex;align-items:center;gap:.9rem;height:2.5rem;padding:0 1.1rem;
+  background:var(--ink);color:var(--on-navy);border-top:1px solid var(--navy-line)}
+.prog{position:absolute;left:0;top:-1px;height:.16rem;width:0;background:var(--gold);transition:width .25s ease}
+.brand{font-family:var(--mono);font-size:max(.58rem,10px);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.bar a{color:var(--on-navy-soft);font-size:max(.68rem,11px);text-decoration:underline;text-underline-offset:.18em;white-space:nowrap}
+.bar a:hover{color:var(--on-navy)}
+.grow{flex:1}
+.hint{font-family:var(--mono);font-size:max(.58rem,10px);letter-spacing:.06em;color:var(--on-navy-soft);white-space:nowrap}
+.bar button{font:inherit;font-size:max(.7rem,11.5px);font-weight:500;line-height:1.4;color:var(--on-navy);background:transparent;
+  border:1px solid rgba(255,255,255,.4);border-radius:.35rem;padding:.18rem .75rem;cursor:pointer;white-space:nowrap}
+.bar button:hover:not(:disabled){background:rgba(255,255,255,.12)}
+.bar button:disabled{opacity:.4;cursor:default}
+.bar button:focus-visible,.bar a:focus-visible{outline:.14rem solid var(--gold);outline-offset:.12rem}
+.count{font-family:var(--mono);font-size:max(.68rem,11px);min-width:4.4em;text-align:center;font-variant-numeric:tabular-nums}
+[hidden]{display:none !important}
+
+/* ---------- narrow screens: stack and scroll inside the slide ---------- */
+@media (max-width:900px){
+  html{font-size:15px}
+  .slide{padding:1.3rem 1.15rem .8rem}
+  h1{font-size:2.25rem}
+  h2{font-size:1.6rem}
+  .sub{font-size:1.02rem}
+  .band{font-size:1.1rem}
+  .ideas,.uses,.moves,.stackwrap,.reports,.rules,.two,.pipe,.bot,.asks,.notes2,.steps3{grid-template-columns:1fr}
+  .cohorts{grid-template-columns:1fr 1fr}
+  .moves{gap:1rem}
+  .rules{grid-template-rows:none;grid-auto-flow:row}
+  .use .q{font-size:1.5rem}
+  .ask .q{font-size:1.25rem}
+  .t.roomy td{font-size:.92rem}
+  .layer{grid-template-columns:1.8rem minmax(0,1fr)}
+  .layer .own{grid-column:2;border-left:0;padding-left:0}
+  .side{border-left:0;border-top:.12rem solid var(--ink);padding:.8rem 0 0}
+  .lhead{display:none}
+  .lesson{grid-template-columns:1.8rem minmax(0,1fr)}
+  .lesson .so{grid-column:2}
+  .pipe li:not(:last-child)::after{display:none}
+  .tw{overflow-x:auto}
+  .tw .t{min-width:34rem}
+  .tw .mt{min-width:46rem}
+  .brand,.hint{display:none}
+  .frame>footer span:first-child{display:none}
+  .frame>footer{justify-content:flex-end}
+}
+
+/* ---------- in between: two columns where they fit ---------- */
+@media (min-width:600px) and (max-width:900px){
+  .uses,.moves,.reports,.asks,.notes2,.pipe{grid-template-columns:1fr 1fr}
+  .steps3{grid-template-columns:repeat(3,1fr)}
+  .cohorts{grid-template-columns:repeat(4,1fr)}
+}
+
+/* ---------- print: one slide per landscape page ---------- */
+@page{size:13.333in 7.5in;margin:0}
+@media print{
+  html{font-size:18.5px;height:auto}
+  body{display:block;height:auto;overflow:visible}
+  .deck{display:block;overflow:visible}
+  .slide{width:13.333in;height:7.5in;overflow:hidden;break-after:page;page-break-after:always}
+  .bar{display:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media (prefers-reduced-motion:reduce){.prog{transition:none}}
+</style>
+</head>
+<body>
+
+<main class="deck" id="deck" tabindex="0" aria-label="Slide deck, 14 slides. Use the left and right arrow keys to move.">
+
+<!-- 1 -->
+<section class="slide navy" id="s1" aria-roledescription="slide" aria-label="Slide 1 of 14, title">
+  <div class="frame">
+    <div class="body"><div class="in">
+      <p class="eyebrow"><span class="star" aria-hidden="true">★</span>&nbsp; <b>Next Gen NAEP</b> · Design Sprint Workshop 2</p>
+      <h1>Build NAEP reporting around its two main uses</h1>
+      <p class="sub">Six ideas on how the Nation’s Report Card could report its results, offered for discussion.</p>
+      <p class="by"><b>Nathan Dadey</b> · December 16, 2026 · Draft for discussion</p>
+      <ol class="ideas">
+        <li><span class="n">1</span>The two uses of NAEP</li>
+        <li><span class="n">2</span>Guardrails that do analytical work</li>
+        <li><span class="n">3</span>A reporting structure in four parts</li>
+        <li><span class="n">4</span>A state edition an agency can deploy</li>
+        <li><span class="n">5</span>A rule-based chatbot</li>
+        <li><span class="n">6</span>Lessons from checking my own prototypes</li>
+      </ol>
+    </div></div>
+    <footer><span>Concept work for the Next Gen NAEP Design Sprint</span><span>Not an NCES or Governing Board product</span></footer>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide" id="s2" aria-roledescription="slide" aria-label="Slide 2 of 14">
+  <div class="frame">
+    <header>
+      <p class="eyebrow"><b>1</b> · The two uses</p>
+      <h2>People use NAEP to say two things</h2>
+    </header>
+    <div class="body"><div class="in">
+      <div class="uses">
+        <article class="use">
+          <p class="label">The nation</p>
+          <p class="q">How is the nation doing?</p>
+          <p class="d">Whether national scores rose or fell.</p>
+        </article>
+        <article class="use">
+          <p class="label">A state</p>
+          <p class="q">How is my state doing?</p>
+          <ul class="vs">
+            <li><b>Against the nation:</b> above it or below it</li>
+            <li><b>Against its own trend:</b> up or down from earlier years</li>
+          </ul>
+        </article>
+      </div>
+      <p class="band">NAEP’s reporting should be organized so that those statements are right the first time, wherever they appear.</p>
+    </div></div>
+    <footer><span>Next Gen NAEP reporting ideas · Draft for discussion</span><span>2 / 14</span></footer>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" id="s3" aria-roledescription="slide" aria-label="Slide 3 of 14">
+  <div class="frame">
+    <header>
+      <p class="eyebrow"><b>1</b> · The two uses</p>
+      <h2>Each statement has a test behind it</h2>
+    </header>
+    <div class="body"><div class="in">
+      <div class="tw">
+        <table class="t roomy">
+          <thead><tr><th scope="col" style="width:25%">Use</th><th scope="col" style="width:32%">What people want to say</th><th scope="col">What must be tested</th></tr></thead>
+          <tbody>
+            <tr><td class="k">The nation overall</td><td class="i">Whether national scores rose or fell</td><td>This assessment against the last one, against 2019 and against the first year, for the average and the spread</td></tr>
+            <tr><td class="k">A state against the nation</td><td class="i">Whether the state is above or below the nation</td><td>The state against the nation’s public schools in the same year</td></tr>
+            <tr><td class="k">A state against its own trend</td><td class="i">Whether the state is up or down from earlier years</td><td>The state now against the state in earlier years</td></tr>
+            <tr><td class="k">Where the two meet</td><td class="i">Whether the state’s change beat or trailed the nation’s</td><td>The state’s change against the nation’s change over the same years</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fine">The fourth statement is easy to make without a test. The NAEP Data Service already computes it.</p>
+    </div></div>
+    <footer><span>Next Gen NAEP reporting ideas · Draft for discussion</span><span>3 / 14</span></footer>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" id="s4" aria-roledescription="slide" aria-label="Slide 4 of 14">
+  <div class="frame">
+    <header>
+      <p class="eyebrow"><b>1</b> · The two uses</p>
+      <h2>What the two uses change in the design</h2>
+    </header>
+    <div class="body"><div class="in">
+      <ol class="moves">
+        <li><h3>Two headline reports lead</h3><p>“Where do we stand?” and “Is it changing?” open every edition and every role’s view.</p></li>
+        <li><h3>Headline statements are locked</h3><p>Each is a sentence with an earned verb, generated and tested once. It reads the same in the national release, on a state’s site and in a press brief.</p></li>
+        <li><h3>The frame is fixed and named</h3><p>A state is compared with the nation’s public schools and with its own earlier results. Peers and other frames come second.</p></li>
+        <li><h3>The statements are the topline</h3><p>They are the part of a release that must never wait. Everything else can follow as depth.</p></li>
+        <li><h3>By place is the main entrance</h3><p>A reader picks the nation or a state first. Questions and roles come after.</p></li>
+        <li><h3>Their guardrails come first</h3><p>The rules on significance, NAEP Proficient, breaks in trend and comparison frames decide whether the two statements are sound.</p></li>
+      </ol>
+    </div></div>
+    <footer><span>Next Gen NAEP reporting ideas · Draft for discussion</span><span>4 / 14</span></footer>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" id="s5" aria-roledescription="slide" aria-label="Slide 5 of 14">
+  <div class="frame">
+    <header>
+      <p class="eyebrow"><b>2</b> · Guardrails</p>
+      <h2>Guardrails should do analytical work</h2>
+      <p class="lede">A guardrail earns its place when it changes what a reader can conclude. A caution printed beside the chart leaves the misreading in place.</p>
+    </header>
+    <div class="body"><div class="in">
+      <div class="tw">
+        <table class="t">
+          <thead><tr><th scope="col" style="width:31%">The misreading</th><th scope="col" style="width:20%">The guardrail</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><td class="i">Noise read as movement</td><td class="k">Earned verbs</td><td>“Rose”, “fell”, “higher” and “lower” appear only for a statistically significant difference.</td></tr>
+            <tr><td class="i">NAEP Proficient read as grade level</td><td class="k">Scale ruler</td><td>The state’s own standard is placed on the NAEP scale, using the NCES mapping study.</td></tr>
+            <tr><td class="i">One line drawn across a changed test</td><td class="k">Drawn breaks</td><td>Two series with a gap. No line crosses it unless a bridge study supports it.</td></tr>
+            <tr><td class="i">Credit claimed for a policy</td><td class="k">Exposure timeline</td><td>It shows the first assessment whose students had full exposure to the policy.</td></tr>
+            <tr><td class="i">A missing value drawn as zero, or guessed</td><td class="k">Stated absence</td><td>The value is shown as absent, with the reason.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div></div>
+    <footer><span>Next Gen NAEP reporting ideas · Draft for discussion</span><span>5 / 14</span></footer>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide" id="s6" aria-roledescription="slide" aria-label="Slide 6 of 14">
+  <div class="frame">
+    <header>
+      <p class="eyebrow"><b>2</b> · Guardrails</p>
+      <h2>Earned verbs, applied to Montana’s 2024 results</h2>
+    </header>
+    <div class="body"><div class="in">
+      <div class="tw">
+        <table class="t mt">
+          <thead><tr>
+            <th scope="col" style="width:15%">Grade and subject</th>
+            <th scope="col" style="width:12%">Montana</th>
+            <th scope="col" style="width:13%">Nation (public)</th>
+            <th scope="col" style="width:22%">Against the nation</th>
+            <th scope="col" style="width:19%">Since 2022</th>
+            <th scope="col">Since 2019</th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td class="k">Grade 4 math</td>
+              <td><span class="est">238<small>±2.4</small></span></td>
+              <td><span class="est">237<small>±0.6</small></span></td>
+              <td><span class="chip ns">Not significantly different</span><span class="dv">+1 point</span></td>
+              <td><span class="chip ns">No significant change</span><span class="dv">0 points</span></td>
+              <td><span class="chip ns">No significant change</span><span class="dv">−3 points</span></td>
+            </tr>
+            <tr>
+              <td class="k">Grade 4 reading</td>
+              <td><span class="est">217<small>±2.5</small></span></td>
+              <td><span class="est">214<small>±0.7</small></span></td>
+              <td><span class="chip up"><i aria-hidden="true">▲</i>Higher</span><span class="dv">+3 points</span></td>
+              <td><span class="chip ns">No significant change</span><span class="dv">−2 points</span></td>
+              <td><span class="chip down"><i aria-hidden="true">▼</i>Lower</span><span class="dv">−4 points</span></td>
+            </tr>
+            <tr>
+              <td class="k">Grade 8 math</td>
+              <td><span class="est">279<small>±2.5</small></span></td>
+              <td><span class="est">272<small>±0.7</small></span></td>
+              <td><span class="chip up"><i aria-hidden="true">▲</i>Higher</span><span class="dv">+7 points</span></td>
+              <td><span class="chip ns">No significant change</span><span class="dv">+2 points</span></td>
+              <td><span class="chip down"><i aria-hidden="true">▼</i>Lower</span><span class="dv">−5 points</span></td>
+            </tr>
+            <tr>
+              <td class="k">Grade 8 reading</td>
+              <td><span class="est">261<small>±2.3</small></span></td>
+              <td><span class="est">257<small>±0.7</small></span></td>
+              <td><span class="chip up"><i aria-hidden="true">▲</i>Higher</span><span class="dv">+4 points</span></td>
+              <td><span class="chip ns">No significant change</span><span class="dv">−1 point</span></td>
+              <td><span class="chip down"><i aria-hidden="true">▼</i>Lower</span><span class="dv">−4 points</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="call"><b>Where the two meet.</b> Since 2019, Montana’s grade 8 math score fell 5 points and the nation’s fell 9. The NAEP Data Service tests that difference as significant, so “Montana’s decline was smaller than the nation’s” is an earned statement.</p>
+      <p class="fine">Source: NAEP Data Service, pulled December 16, 2026. “Nation” means public schools. ± is 1.96 standard errors. Every verdict is the service’s own test, and differences use unrounded scores.</p>
+    </div></div>
+    <footer><span>Next Gen NAEP reporting ideas · Draft for discussion</span><span>6 / 14</span></footer>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" id="s7" aria-roledescription="slide" aria-label="Slide 7 of 14">
+  <div class="frame">
+    <header>
+      <p class="eyebrow"><b>2</b> · Guardrails</p>
+      <h2>Has the policy reached the students who were tested?</h2>
+      <p class="lede">Exposure before attribution, shown for an illustrative K to 3 reading law that takes effect in fall 2021.</p>
+    </header>
+    <div class="body"><div class="in">
+      <figure>
+        <div class="cohorts" role="img" aria-label="Grade 4 classes tested by NAEP and their years under the law. 2022: 0 of 4 years. 2024: 2 of 4 years. 2026: 4 of 4 years, the first full exposure. 2028: 4 of 4 years.">
+          <div class="co">
+            <p class="cy">NAEP 2022</p><p class="cs">Grade 4 class</p>
+            <div class="yrs"><span>K</span><span>1</span><span>2</span><span>3</span></div>
+            <p class="cv"><b>0 of 4</b> years under the law</p>
+          </div>
+          <div class="co">
+            <p class="cy">NAEP 2024</p><p class="cs">Grade 4 class</p>
+            <div class="yrs"><span>K</span><span>1</span><span class="on">2</span><span class="on">3</span></div>
+            <p class="cv"><b>2 of 4</b> years under the law</p>
+          </div>
+          <div class="co full">
+            <p class="cy">NAEP 2026</p><p class="cs">Grade 4 class</p>
+            <div class="yrs"><span class="on">K</span><span class="on">1</span><span class="on">2</span><span class="on">3</span></div>
+            <p class="cv"><b>4 of 4</b> years under the law</p>
+            <span class="flag">First full exposure</span>
+          </div>
+          <div class="co">
+            <p class="cy">NAEP 2028</p><p class="cs">Grade 4 class</p>
+            <div class="yrs"><span class="on">K</span><span class="on">1</span><span class="on">2</span><span class="on">3</span></div>
+            <p class="cv"><b>4 of 4</b> years under the law</p>
+          </div>
+        </div>
+        <figcaption>Each box is the grade 4 class that NAEP tested that year. Filled squares are the K to 3 years that class spent under the law.</figcaption>
+      </figure>
+      <ol class="steps3">
+        <li><b>Fall 2021</b>The law takes effect.</li>
+        <li><b>Early 2026</b>NAEP first tests a grade 4 class that had the law since kindergarten.</li>
+        <li><b>February 25, 2027</b>Those results are released.</li>
+      </ol>
+      <div class="notes2">
+        <p class="note"><b>The rule.</b> Never credit a result to a policy. Show the first assessment with full exposure, and rate NAEP-only evidence no higher than “suggestive”.</p>
+        <p class="note g"><b>The limit.</b> This is a heuristic. It treats exposure as all or nothing, and it does not model phase-in or uneven implementation.</p>
+      </div>
+    </div></div>
+    <footer><span>Next Gen NAEP reporting ideas · Draft for discussion</span><span>7 / 14</span></footer>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" id="s8" aria-roledescription="slide" aria-label="Slide 8 of 14">
+  <div class="frame">
+    <header>
+      <p class="eyebrow"><b>3</b> · Reporting structure</p>
+      <h2>One structure in four parts</h2>
+    </header>
+    <div class="body"><div class="in">
+      <div class="stackwrap">
+        <figure class="stack" aria-label="Four stacked parts. From the bottom: the evidence core, eight reporting rules, nine standard reports, and editions.">
+          <div class="layer">
+            <span class="ln">4</span>
+            <div><h3>Editions</h3><p>Published sets of the reports. Local evidence joins only at the state and district editions.</p>
+              <ul class="eds"><li>National</li><li class="hot">State</li><li>District</li><li>Briefs</li><li>Open builds</li></ul></div>
+            <p class="own"><b>Published by</b>The Board, states, districts, press and researchers</p>
+          </div>
+          <div class="layer">
+            <span class="ln">3</span>
+            <div><h3>Nine standard reports</h3><p>Two headline and seven supporting, for the nation, every state and every TUDA district.</p></div>
+            <p class="own"><b>Generated</b>At each release, from templates approved in advance</p>
+          </div>
+          <div class="layer lr">
+            <span class="ln">2</span>
+            <div><h3>Eight reporting rules</h3><p>What any report may claim. Each has a check a machine can run before a page is published.</p></div>
+            <p class="own"><b>Owner</b>The Governing Board</p>
+          </div>
+          <div class="layer lc">
+            <span class="ln">1</span>
+            <div><h3>Evidence core</h3><p>One frozen, versioned record of everything a report may state about an assessment.</p></div>
+            <p class="own"><b>Owner</b>NCES, which freezes it at each release</p>
+          </div>
+        </figure>
+        <div class="side">
+          <p class="up"><span aria-hidden="true">↑</span>Read it from the bottom up</p>
+          <p>Every edition reads from the same core, so a number cannot differ between the national site, a state site and a press brief.</p>
+          <p><b>The state edition is the part that changes most.</b> A state’s first reading of its results follows the same rules as the national one.</p>
+        </div>
+      </div>
+    </div></div>
+    <footer><span>Next Gen NAEP reporting ideas · Draft for discussion</span><span>8 / 14</span></footer>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide" id="s9" aria-roledescription="slide" aria-label="Slide 9 of 14">
+  <div class="frame">
+    <header>
+      <p class="eyebrow"><b>3</b> · Reporting structure</p>
+      <h2>Nine standard reports, two of them headline</h2>
+    </header>
+    <div class="body"><div class="in">
+      <ol class="reports">
+        <li class="rep head"><span class="rn">1</span><h3>Where do we stand?</h3><p>Ends as a finding.</p><p class="add">Headline report</p></li>
+        <li class="rep head"><span class="rn">2</span><h3>Is it changing?</h3><p>Ends as a finding.</p><p class="add">Headline report</p></li>
+        <li class="rep"><span class="rn">3</span><h3>What does the score mean?</h3><p>Ends as an explanation.</p></li>
+        <li class="rep"><span class="rn">4</span><h3>How does our own test compare?</h3><p>Ends as a decision for the state, or an uncertainty.</p><p class="add">State adds its test results</p></li>
+        <li class="rep"><span class="rn">5</span><h3>Which students are furthest behind?</h3><p>Ends as a question for local data.</p></li>
+        <li class="rep"><span class="rn">6</span><h3>Where is attention most needed?</h3><p>Ends as a question for local data.</p></li>
+        <li class="rep"><span class="rn">7</span><h3>Compared to whom?</h3><p>Ends as a value to weigh.</p></li>
+        <li class="rep"><span class="rn">8</span><h3>Did what we did work?</h3><p>Ends as an uncertainty to investigate.</p><p class="add">State adds its policy timeline</p></li>
+        <li class="rep"><span class="rn">9</span><h3>What can we say?</h3><p>Ends as a decision about communication.</p></li>
+      </ol>
+      <p class="fine">Every report states the type of answer it ends in, because NAEP often returns a sharper question where a reader hoped for a decision. Reports 4 and 8 are complete only when a state adds its own evidence.</p>
+    </div></div>
+    <footer><span>Next Gen NAEP reporting ideas · Draft for discussion</span><span>9 / 14</span></footer>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" id="s10" aria-roledescription="slide" aria-label="Slide 10 of 14">
+  <div class="frame">
+    <header>
+      <p class="eyebrow"><b>3</b> · Reporting structure</p>
+      <h2>Eight reporting rules, each with a check a machine can run</h2>
+    </header>
+    <div class="body"><div class="in">
+      <ol class="rules">
+        <li class="rule g"><span class="rn">1</span><h3>Earned verbs</h3><p>Check: verbs are generated from the significance flag in the core.</p></li>
+        <li class="rule g"><span class="rn">2</span><h3>NAEP Proficient is not grade level</h3><p>Check: every use of “grade level” sits in a corrective sentence.</p></li>
+        <li class="rule g"><span class="rn">3</span><h3>Breaks are drawn</h3><p>Check: no chart series spans a comparability flag.</p></li>
+        <li class="rule"><span class="rn">4</span><h3>Exposure before attribution</h3><p>Check: the exposure year is computed from start year, entry grade and tested grade.</p></li>
+        <li class="rule"><span class="rn">5</span><h3>Absence is stated</h3><p>Check: no empty value renders as a number.</p></li>
+        <li class="rule g"><span class="rn">6</span><h3>Comparisons name their frame</h3><p>Check: each comparison carries its definition and an alternative.</p></li>
+        <li class="rule"><span class="rn">7</span><h3>NAEP stops at the sample</h3><p>Check: no page presents a school or student result.</p></li>
+        <li class="rule"><span class="rn">8</span><h3>Every number shows its source</h3><p>Check: every figure links to its record in the core.</p></li>
+      </ol>
+      <p class="fine key"><i aria-hidden="true"></i>Gold numbers mark the four rules that guard the two headline statements.</p>
+      <p class="fine tight">Most of the eight restate what Governing Board policy already says. The change is that they become testable and travel with the data into every edition.</p>
+    </div></div>
+    <footer><span>Next Gen NAEP reporting ideas · Draft for discussion</span><span>10 / 14</span></footer>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide" id="s11" aria-roledescription="slide" aria-label="Slide 11 of 14">
+  <div class="frame">
+    <header>
+      <p class="eyebrow"><b>4</b> · State edition</p>
+      <h2>A state edition that an agency can deploy</h2>
+      <p class="lede">Each state agency receives its reports already filled in, then adds its own test results and policy timeline.</p>
+    </header>
+    <div class="body"><div class="in">
+      <div class="two">
+        <div>
+          <p class="label colh">What arrives</p>
+          <ul class="terms">
+            <li>Pre-filled under embargo, with the state’s nine reports and its briefs</li>
+            <li>Static files with no build step, hosted on the state’s own site</li>
+            <li>State-added values kept in one labeled file</li>
+            <li>Headline statements, NAEP figures and rule checks locked</li>
+            <li>A conformance check before publishing, with a public result</li>
+          </ul>
+        </div>
+        <div>
+          <p class="label colh">What it helps a state do</p>
+          <div class="helps">
+            <div class="help"><h3>Compare trends across programs</h3><p>NAEP beside the state’s own assessments, on separate axes, with a break drawn wherever a test changed.</p></div>
+            <div class="help"><h3>Use suggested language</h3><p>Tested sentences for the state’s own release, and a checker for its drafts.</p></div>
+            <div class="help"><h3>Run explain-the-results procedures</h3><p>With the right aggregate scripts, a state runs analyses on its own data that help it explain its results. <a href="https://ndadey.github.io/ReportR/" target="_blank" rel="noopener">ReportR</a>, my open-source R package for state test data, is a working basis for those scripts.</p></div>
+          </div>
+        </div>
+      </div>
+      <p class="fine">First instance: Montana, built on 496 calls to the NAEP Data Service with none failed.</p>
+    </div></div>
+    <footer><span>Next Gen NAEP reporting ideas · Draft for discussion</span><span>11 / 14</span></footer>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide" id="s12" aria-roledescription="slide" aria-label="Slide 12 of 14">
+  <div class="frame">
+    <header>
+      <p class="eyebrow"><b>5</b> · Rule-based chatbot</p>
+      <h2>A chatbot with no language model in it</h2>
+      <p class="lede">Every number is looked up, every difference is tested, and every answer shows the rules that shaped it.</p>
+    </header>
+    <div class="body"><div class="in">
+      <ol class="pipe">
+        <li><h3>Parse</h3><p>Patterns turn the words into a state, subject, grade, years and question type. The reading is shown.</p></li>
+        <li><h3>Retrieve</h3><p>Scores and standard errors come from a table copied from the NAEP Data Service.</p></li>
+        <li><h3>Test</h3><p>A difference must pass a significance test before a direction word is used.</p></li>
+        <li><h3>Grade</h3><p>Twelve stated rules assign a verdict, from supported to unsupported.</p></li>
+        <li><h3>Compose</h3><p>The answer is built from sentences written in advance and filled with the tested numbers.</p></li>
+      </ol>
+      <div class="bot">
+        <div>
+          <p class="label">The twelve rules</p>
+          <ol class="rchips">
+            <li><b>1</b>Source or silence</li>
+            <li><b>2</b>Show the reading</li>
+            <li><b>3</b>A difference must earn its verb</li>
+            <li><b>4</b>Not significant is not “no change”</li>
+            <li><b>5</b>No cause from a snapshot</li>
+            <li><b>6</b>Exposure before credit</li>
+            <li><b>7</b>NAEP Proficient is not grade level</li>
+            <li><b>8</b>Two tests, two yardsticks</li>
+            <li><b>9</b>Sort, don’t rank</li>
+            <li><b>10</b>One scale at a time</li>
+            <li><b>11</b>Only the levels NAEP reports</li>
+            <li><b>12</b>No conversions, no forecasts</li>
+          </ol>
+        </div>
+        <div>
+          <p class="note g"><b>Why rules.</b> Nothing is generated, so each answer traces to a source and a rule. The same rule set is the policy layer any AI assistant over NAEP would need.</p>
+          <p class="note"><b>Prototype limits.</b> A keyword parser, hand-copied figures and a simple significance test. That test agreed with the NAEP Data Service’s own test in 207 of 210 comparisons checked.</p>
+        </div>
+      </div>
+    </div></div>
+    <footer><span>Next Gen NAEP reporting ideas · Draft for discussion</span><span>12 / 14</span></footer>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide" id="s13" aria-roledescription="slide" aria-label="Slide 13 of 14">
+  <div class="frame">
+    <header>
+      <p class="eyebrow"><b>6</b> · Lessons</p>
+      <h2>What checking my own prototypes taught me</h2>
+    </header>
+    <div class="body"><div class="in">
+      <div class="lhead" aria-hidden="true"><span></span><span class="label">What happened</span><span class="label">What it means for NAEP reporting</span></div>
+      <ol class="lessons">
+        <li class="lesson"><div><h3>Passing your own checks is not accuracy</h3><p>A Montana build passed 376 automated checks and still showed the state’s grade 4 math score as missing. NCES publishes it: 238.</p></div><p class="so">Check every displayed number against the source of record.</p></li>
+        <li class="lesson"><div><h3>Hand-carried numbers drift</h3><p>All 156 figures on my answer card matched NCES. One hand-entered significance label did not.</p></div><p class="so">Build from one data file pulled from the NAEP Data Service, and take the verdicts from it.</p></li>
+        <li class="lesson"><div><h3>Claim less precision</h3><p>A rank from rounded scores, a scored inference meter and “flat” for a change that is not significant all say more than the data hold.</p></div><p class="so">Sort instead of rank, use ordered categories, and show estimates with their margins.</p></li>
+        <li class="lesson"><div><h3>Build less and test sooner</h3><p>Six audiences and 34 views were built before one user had tried a page.</p></div><p class="so">One audience, three or four views, and five to eight users across roles.</p></li>
+        <li class="lesson"><div><h3>Say who would run it</h3><p>A federal statistical agency is unlikely to publish a tool that grades claims about a named state law. A state or a third party could.</p></div><p class="so">Separate what NAEP should supply from what others build on it.</p></li>
+      </ol>
+    </div></div>
+    <footer><span>Next Gen NAEP reporting ideas · Draft for discussion</span><span>13 / 14</span></footer>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide navy" id="s14" aria-roledescription="slide" aria-label="Slide 14 of 14">
+  <div class="frame">
+    <header>
+      <p class="eyebrow"><span class="star" aria-hidden="true">★</span>&nbsp; <b>For discussion</b></p>
+      <h2>Four questions for this room</h2>
+    </header>
+    <div class="body"><div class="in">
+      <ol class="asks">
+        <li class="ask"><p class="label">Pilot</p><p class="q">Would three to five states pilot a state edition on the 2026 results, due February 25, 2027?</p></li>
+        <li class="ask"><p class="label">Peers</p><p class="q">May official reports show named peer comparison sets, with scores left unadjusted?</p></li>
+        <li class="ask"><p class="label">Timing</p><p class="q">Should the topline come out ahead of the depth, on a published calendar?</p></li>
+        <li class="ask"><p class="label">Testing</p><p class="q">Who will try a prototype in January and tell me where it fails?</p></li>
+      </ol>
+    </div></div>
+    <footer><span>Concept work for the Next Gen NAEP Design Sprint · Draft for discussion</span><span>14 / 14</span></footer>
+  </div>
+</section>
+
+</main>
+
+<nav class="bar" aria-label="Slide controls">
+  <span class="prog" id="prog" aria-hidden="true"></span>
+  <span class="brand"><span class="star" aria-hidden="true">★</span>&nbsp; Next Gen NAEP · Reporting ideas</span>
+  <a id="home" href="../" hidden>All prototypes</a>
+  <span class="grow"></span>
+  <span class="hint" aria-hidden="true">← → keys</span>
+  <button type="button" id="prev">Previous</button>
+  <span class="count" id="count" aria-live="polite">1 / 14</span>
+  <button type="button" id="next">Next</button>
+  <button type="button" id="fs" hidden>Full screen</button>
+</nav>
+
+<script>
+(function () {
+  var deck = document.getElementById('deck');
+  var slides = Array.prototype.slice.call(deck.querySelectorAll('.slide'));
+  var n = slides.length, cur = -1, timer = null;
+  var count = document.getElementById('count');
+  var prog = document.getElementById('prog');
+  var prev = document.getElementById('prev');
+  var next = document.getElementById('next');
+  var fs = document.getElementById('fs');
+  var home = document.getElementById('home');
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function clamp(i) { return Math.max(0, Math.min(n - 1, i)); }
+
+  function show(i, keepHash) {
+    i = clamp(i);
+    if (i === cur) return;
+    cur = i;
+    count.textContent = (i + 1) + ' / ' + n;
+    prog.style.width = ((i + 1) / n * 100) + '%';
+    prev.disabled = i === 0;
+    next.disabled = i === n - 1;
+    for (var k = 0; k < n; k++) {
+      if (k === i) slides[k].setAttribute('aria-current', 'true');
+      else slides[k].removeAttribute('aria-current');
+    }
+    if (!keepHash) {
+      try { history.replaceState(null, '', '#s' + (i + 1)); } catch (e) {}
+    }
+  }
+
+  function go(i, instant) {
+    i = clamp(i);
+    var left = slides[i].offsetLeft - deck.offsetLeft;
+    try { deck.scrollTo({ left: left, behavior: (instant || calm) ? 'auto' : 'smooth' }); }
+    catch (e) { deck.scrollLeft = left; }
+    show(i);
+  }
+
+  function fromScroll() {
+    var w = deck.clientWidth || 1;
+    show(Math.round(deck.scrollLeft / w));
+  }
+
+  function fromHash() {
+    var m = /^#s(\d+)$/.exec(location.hash || '');
+    return m ? clamp(parseInt(m[1], 10) - 1) : 0;
+  }
+
+  deck.addEventListener('scroll', function () {
+    clearTimeout(timer);
+    timer = setTimeout(fromScroll, 80);
+  }, { passive: true });
+
+  prev.addEventListener('click', function () { go(cur - 1); });
+  next.addEventListener('click', function () { go(cur + 1); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    var t = e.target, tag = t && t.tagName;
+    var onControl = tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA';
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    else if (k === 'Home') { e.preventDefault(); go(0); }
+    else if (k === 'End') { e.preventDefault(); go(n - 1); }
+    else if ((k === ' ' || k === 'Spacebar') && !onControl) { e.preventDefault(); go(cur + (e.shiftKey ? -1 : 1)); }
+  });
+
+  window.addEventListener('hashchange', function () { go(fromHash(), true); });
+  window.addEventListener('resize', function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () { var i = cur; cur = -1; go(i, true); }, 120);
+  });
+
+  if (document.documentElement.requestFullscreen && document.fullscreenEnabled) {
+    fs.hidden = false;
+    fs.addEventListener('click', function () {
+      try {
+        var p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+        if (p && p.catch) p.catch(function () {});
+      } catch (e) {}
+    });
+    document.addEventListener('fullscreenchange', function () {
+      fs.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
+    });
+  }
+
+  /* The link back to the prototype hub only makes sense where the deck sits beside it. */
+  if (/\.github\.io$/i.test(location.hostname)) home.hidden = false;
+
+  var start = fromHash();
+  if (start > 0) go(start, true); else show(0, true);
+})();
+</script>
+</body>
+</html>

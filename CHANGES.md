@@ -1,0 +1,72 @@
+# Changes and checks
+
+Last updated December 16, 2026.
+
+## What changed since the June 2026 set
+
+**Answer Card** (`answer-card.html`)
+
+- All 51 average scores, percentages at or above NAEP Basic and NAEP Proficient,
+  and state-versus-nation significance labels for grade 8 mathematics, 2024, were
+  re-checked against the NAEP Data Service on December 16, 2026. They matched
+  for 50 of 51 jurisdictions. Texas was labelled "not significantly different"
+  and now reads "significantly below U.S." (Texas 269, national public 272).
+- The rank is gone. Each score now shows its margin of error (1.96 standard errors).
+- The comparison with similar-poverty states now reports the difference with a
+  margin of error, says when the two cannot be told apart, shows how the result
+  moves when four to eight peers are used, and no longer issues a verdict.
+- The national backdrop names the four states that scored lower than in 2022
+  (Alaska, Florida, Idaho and Nevada). No state scored higher.
+
+**State Leader Console** (`state-console.html`)
+
+- The grade 4 reading national anchor is now the public-school figure, 214 and
+  30% at or above NAEP Proficient. The June page used the all-schools figure,
+  215 and 31%.
+- The scale chart is drawn at the width of the screen, keeps every label inside
+  the frame, and has a key. The Decision 2 table stacks on a phone.
+
+**Front Door** (`front-door.html`)
+
+- The router weighs the place (nation, state, district) as well as the task and
+  no longer falls back to the general home page.
+- It adds a caution when a question asks for a cause, a single school, a
+  district outside the urban district assessment, or a grade or subject NAEP
+  does not report at that level. It says so when it cannot read a question.
+- All 25 destination links were checked on December 16, 2026.
+
+**Landscape** (`landscape.html`)
+
+- Replaced by the second iteration, with the shared navigation added.
+
+**New pages**
+
+- `state-kit/`, `chatbot/` and `deck/`.
+
+## Known limits
+
+- Answer Card: the child poverty rates (American Community Survey, 2023) that
+  pick each state's peers were transcribed in June 2026 and have not been
+  re-checked against the Census Bureau.
+- Front Door: a keyword router. On 60 questions written fresh for testing, it
+  sent 43 to the right place on the first try. The questions were written by
+  the builder, not by outside readers.
+- State Leader Console: the three states are fictional and their values are
+  illustrative. Only the national anchors and NAEP cut scores are real.
+- State NAEP Microsite Kit: Montana's state-test figures were read by machine
+  from state reports and are marked unconfirmed. At phone width, four views
+  (Overview, Groups, Explain and Methods) are wider than the screen.
+- Ask NAEP, by the rules: its figures were copied by hand from the NAEP Data
+  Service for the demo. The page says to check before citing.
+- The checks on each page were run by its builder. No outside reader has
+  tested the pages yet.
+
+## How the pages were tested
+
+A headless Chrome run at laptop width (1280) and phone width (390) loads every
+page and checks for script errors, failed requests, sideways scroll and broken
+hub links, then page-specific checks: every Answer Card state renders, Texas
+and Maryland read as described above, the console chart labels stay inside the
+frame in every state and subject view, and the Front Door answers a set of
+questions as expected. On December 16, 2026, 115 of 116 checks passed. The one
+failure is the State NAEP Microsite Kit's sideways scroll at phone width.

@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NAEP Front Door — Concept Prototype · Next Gen NAEP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F5F6F8; --card:#FFFFFF; --ink:#16213A; --slate:#566180;
+    --faint:#5F6982; --line:#E4E8EF; --line-strong:#CFD6E2;
+    --blue:#2E5EAA; --blue-deep:#1B2A4A; --gold:#DBA02B; --gold-ink:#8A5D00;
+    --blue-tint:#DCE6F4; --blue-wash:#F0F5FC;
+    --c-policy:#B4451F; --c-leader:#2E5EAA; --c-research:#5B3FA0;
+    --c-educator:#1F7A52; --c-journalist:#8A5D00; --c-parent:#156B77;
+    --serif:"Fraunces",Georgia,serif;
+    --sans:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+    font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px 90px;}
+  a{color:var(--blue);text-decoration:none;}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.13em;
+    text-transform:uppercase;color:var(--faint);margin:0;}
+
+  /* ---- top strip ---- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:18px 0 0;flex-wrap:wrap;}
+  .brand{font-family:var(--mono);font-size:11px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--faint);}
+  .brand .star{color:var(--gold);}
+  .tag-proto{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--gold-ink);border:1px solid var(--gold);
+    border-radius:100px;padding:4px 10px;}
+
+  /* ---- hero ---- */
+  .hero{padding:54px 0 8px;}
+  .hero h1{font-family:var(--serif);font-weight:500;
+    font-size:clamp(32px,6vw,54px);line-height:1.03;letter-spacing:-.018em;
+    margin:0;max-width:16ch;}
+  .hero h1 em{font-style:italic;color:var(--blue);}
+  .hero .sub{font-size:16.5px;color:var(--slate);max-width:54ch;margin:16px 0 0;}
+
+  /* ---- search ---- */
+  .searchbox{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap;}
+  .field{flex:1;min-width:260px;position:relative;display:flex;}
+  .field input{flex:1;width:100%;font-family:var(--sans);font-size:17px;color:var(--ink);
+    background:var(--card);border:2px solid var(--line-strong);border-radius:6px;
+    padding:16px 18px;outline:none;transition:border-color .15s,box-shadow .15s;}
+  .field input::placeholder{color:var(--faint);}
+  .field input:focus{border-color:var(--blue);box-shadow:0 0 0 4px var(--blue-wash);}
+  .btn-go{font-family:var(--sans);font-weight:600;font-size:15px;color:#fff;
+    background:var(--blue-deep);border:none;border-radius:6px;padding:0 24px;
+    cursor:pointer;transition:background .15s;white-space:nowrap;}
+  .btn-go:hover{background:#11203c;}
+
+  /* role chips */
+  .roles{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px;}
+  .roles .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--faint);margin-right:2px;}
+  .chip-role{font-family:var(--sans);font-size:12.5px;color:var(--slate);
+    background:var(--card);border:1px solid var(--line-strong);border-radius:100px;
+    padding:6px 13px;cursor:pointer;transition:all .14s;}
+  .chip-role:hover{border-color:var(--accent,var(--blue));color:var(--accent,var(--blue));}
+  .chip-role.on{background:var(--accent,var(--blue));border-color:var(--accent,var(--blue));
+    color:#fff;}
+
+  /* example chips */
+  .examples{margin-top:22px;}
+  .examples .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--faint);display:block;margin-bottom:9px;}
+  .ex-grid{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip-ex{font-family:var(--sans);font-size:13px;color:var(--ink);text-align:left;
+    background:var(--card);border:1px solid var(--line);border-radius:6px;
+    padding:9px 13px;cursor:pointer;line-height:1.35;transition:all .14s;
+    border-left:3px solid var(--line-strong);}
+  .chip-ex:hover{border-color:var(--blue);border-left-color:var(--blue);
+    background:var(--blue-wash);}
+
+  /* seam note */
+  .seam{display:flex;gap:11px;align-items:flex-start;margin-top:26px;
+    background:var(--card);border:1px solid var(--line);border-left:3px solid var(--gold);
+    border-radius:5px;padding:13px 16px;font-size:13px;color:var(--slate);}
+  .seam b{color:var(--ink);font-weight:600;}
+  .seam .ic{color:var(--gold-ink);font-weight:700;flex:none;}
+
+  /* ---- results ---- */
+  #fd-results{margin-top:14px;}
+  .res-head{margin-top:40px;padding-top:22px;border-top:1px solid var(--line);}
+  .res-q{font-family:var(--serif);font-weight:500;font-size:21px;line-height:1.25;
+    margin:0 0 14px;letter-spacing:-.01em;}
+  .res-q .qmark{color:var(--blue);}
+  .intent-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:6px;}
+  .intent-row .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--faint);margin-right:4px;}
+  .chip-intent{font-family:var(--mono);font-size:11.5px;color:var(--blue-deep);
+    background:var(--blue-tint);border-radius:100px;padding:4px 11px;letter-spacing:.02em;}
+  .chip-intent.muted{background:#EEF0F4;color:var(--slate);}
+
+  .res-section-lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--faint);margin:26px 0 11px;}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:7px;
+    padding:18px 20px;margin-bottom:11px;display:flex;gap:16px;align-items:flex-start;
+    transition:border-color .15s,transform .15s;}
+  .card.primary{border-left:4px solid var(--blue);box-shadow:0 1px 3px rgba(22,33,58,.05);}
+  .card.secondary{border-left:4px solid var(--line-strong);}
+  .card-body{flex:1;min-width:0;}
+  .card .cname{font-family:var(--sans);font-weight:600;font-size:16px;color:var(--ink);
+    margin:0;letter-spacing:-.005em;}
+  .card .cblurb{font-size:13.5px;color:var(--slate);margin:5px 0 0;line-height:1.45;}
+  .card .cmeta{display:flex;gap:10px;align-items:center;margin-top:9px;flex-wrap:wrap;}
+  .site-tag{font-family:var(--mono);font-size:10px;letter-spacing:.03em;color:var(--faint);
+    background:#F2F4F7;border-radius:4px;padding:3px 7px;}
+  .card-cta{flex:none;align-self:center;}
+  .card-cta a{font-family:var(--sans);font-weight:600;font-size:13px;color:var(--blue);
+    border:1.5px solid var(--blue);border-radius:5px;padding:8px 14px;white-space:nowrap;
+    transition:all .14s;display:inline-block;}
+  .card-cta a:hover{background:var(--blue);color:#fff;}
+
+  .caution{margin-top:18px;background:#FDF8EC;border:1px solid #EBD9AE;border-left:4px solid var(--gold);
+    border-radius:7px;padding:14px 18px;}
+  .caution-h{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--gold-ink);margin:0 0 8px;}
+  .caution p{margin:0 0 8px;font-size:14px;color:var(--ink);line-height:1.5;}
+  .caution p:last-child{margin-bottom:0;}
+  .nomatch{margin-top:18px;background:var(--card);border:1px dashed var(--line-strong);border-radius:7px;
+    padding:14px 18px;font-size:14px;color:var(--slate);line-height:1.5;}
+  .nomatch b{color:var(--ink);}
+  button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px;}
+
+  .fade-in{animation:fade .4s ease both;}
+  @keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+  /* ---- browse fallback ---- */
+  .browse{margin-top:48px;padding-top:26px;border-top:1px solid var(--line);}
+  .browse h2{font-family:var(--serif);font-weight:500;font-size:19px;margin:0 0 4px;}
+  .browse p{font-size:13.5px;color:var(--slate);margin:0 0 16px;max-width:56ch;}
+  .subj-grid{display:flex;flex-wrap:wrap;gap:8px;}
+  .subj{font-family:var(--sans);font-size:13px;color:var(--ink);background:var(--card);
+    border:1px solid var(--line);border-radius:5px;padding:9px 14px;transition:all .14s;}
+  .subj:hover{border-color:var(--blue);background:var(--blue-wash);color:var(--blue);}
+
+  footer{margin-top:54px;padding-top:20px;border-top:1px solid var(--line);
+    font-family:var(--mono);font-size:11px;color:var(--faint);line-height:1.7;
+    letter-spacing:.02em;}
+  footer a{color:var(--slate);}
+
+  @media (max-width:560px){
+    .wrap{padding:0 16px 60px;}
+    .card{flex-direction:column;gap:12px;}
+    .card-cta{align-self:flex-start;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .fade-in{animation:none;}
+  }
+</style>
+</head>
+<body>
+<style>
+.sn{position:sticky;top:0;z-index:100;background:#16213A;border-bottom:1px solid rgba(255,255,255,.09);font-family:"Inter",system-ui,sans-serif;}
+.sn-in{max-width:1080px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.sn-brand{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#fff;text-decoration:none;white-space:nowrap;}
+.sn-brand .st{color:#DBA02B;}
+.sn-links{display:flex;gap:3px;flex-wrap:wrap;}
+.sn-links a{font-size:13px;color:#AEB7C7;text-decoration:none;padding:5px 11px;border-radius:6px;transition:background .14s,color .14s;}
+.sn-links a:hover{color:#fff;background:rgba(255,255,255,.08);}
+.sn-links a.active{color:#16213A;background:#DBA02B;font-weight:600;}
+@media(max-width:560px){.sn-in{padding:9px 16px;}.sn-links a{padding:5px 9px;font-size:12.5px;}}
+</style>
+<nav class="sn"><div class="sn-in">
+<a class="sn-brand" href="index.html"><span class="st">★</span>&nbsp; Next Gen NAEP · Prototypes</a>
+<div class="sn-links">
+<a href="index.html">Overview</a>
+<a href="landscape.html">Landscape</a>
+<a href="front-door.html" class="active" aria-current="page">Front Door</a>
+<a href="answer-card.html">Answer Card</a>
+<a href="state-console.html">State Console</a>
+</div></div></nav>
+<div class="wrap">
+
+  <div class="topbar">
+    <span class="brand"><span class="star">★</span> NAEP · The Nation's Report Card</span>
+    <span class="tag-proto">Concept prototype · Next Gen NAEP</span>
+  </div>
+
+  <header class="hero">
+    <h1>Start with your <em>question.</em></h1>
+    <p class="sub">Tell us what you're trying to find out. We'll show you how we read it and send you straight to the right place &mdash; no need to know which NAEP tool or which website it lives on. When a question asks for something NAEP can't tell you, we'll say so.</p>
+
+    <div class="searchbox">
+      <label class="field">
+        <span class="sr-only" style="position:absolute;left:-9999px;">Your question about NAEP</span>
+        <input id="fd-input" type="text" autocomplete="off"
+          placeholder="Ask anything about NAEP results…" />
+      </label>
+      <button class="btn-go" id="fd-go">Show me</button>
+    </div>
+
+    <div class="roles" id="fd-roles">
+      <span class="lbl">I'm a</span>
+      <button class="chip-role" data-role="policymaker"  style="--accent:var(--c-policy)">Policymaker</button>
+      <button class="chip-role" data-role="leader"      style="--accent:var(--c-leader)">State / district leader</button>
+      <button class="chip-role" data-role="researcher"  style="--accent:var(--c-research)">Researcher</button>
+      <button class="chip-role" data-role="educator"    style="--accent:var(--c-educator)">Educator</button>
+      <button class="chip-role" data-role="journalist"  style="--accent:var(--c-journalist)">Journalist</button>
+      <button class="chip-role" data-role="parent"      style="--accent:var(--c-parent)">Parent</button>
+    </div>
+
+    <div class="examples">
+      <span class="lbl">Or try one of these</span>
+      <div class="ex-grid" id="fd-examples"></div>
+    </div>
+
+    <div class="seam">
+      <span class="ic">!</span>
+      <span><b>Why this matters:</b> the answers below come from <b>separate NAEP websites</b> with different menu systems: nationsreportcard.gov, nces.ed.gov and the Governing Board's nagb.gov. Today you have to know which one to visit. The front door hides that seam on purpose &mdash; you ask once, it figures out where to send you.</span>
+    </div>
+  </header>
+
+  <div id="fd-results" aria-live="polite"></div>
+
+  <section class="browse">
+    <h2>Prefer to browse the old way?</h2>
+    <p>The familiar subject-by-subject index is still here underneath &mdash; the front door is layered on top of it, not a replacement.</p>
+    <div class="subj-grid">
+      <a class="subj" target="_blank" rel="noopener" href="https://nces.ed.gov/nationsreportcard/mathematics/">Mathematics</a>
+      <a class="subj" target="_blank" rel="noopener" href="https://nces.ed.gov/nationsreportcard/reading/">Reading</a>
+      <a class="subj" target="_blank" rel="noopener" href="https://nces.ed.gov/nationsreportcard/science/">Science</a>
+      <a class="subj" target="_blank" rel="noopener" href="https://nces.ed.gov/nationsreportcard/writing/">Writing</a>
+      <a class="subj" target="_blank" rel="noopener" href="https://nces.ed.gov/nationsreportcard/civics/">Civics</a>
+      <a class="subj" target="_blank" rel="noopener" href="https://nces.ed.gov/nationsreportcard/ushistory/">U.S. History</a>
+      <a class="subj" target="_blank" rel="noopener" href="https://nces.ed.gov/nationsreportcard/geography/">Geography</a>
+      <a class="subj" target="_blank" rel="noopener" href="https://nces.ed.gov/nationsreportcard/economics/">Economics</a>
+      <a class="subj" target="_blank" rel="noopener" href="https://nces.ed.gov/nationsreportcard/arts/">Arts</a>
+      <a class="subj" target="_blank" rel="noopener" href="https://nces.ed.gov/nationsreportcard/tel/">Technology &amp; Engineering</a>
+    </div>
+  </section>
+
+  <footer>
+    Concept prototype for the Next Gen NAEP Design Sprint &mdash; not a live NAEP product. Routing is transparent client-side keyword matching (no server, no AI call), so it runs anywhere as a single static file. It will miss phrasings it has not seen: on three sets of questions written fresh for testing, it sent 43 of 60 to the right place on first try, and when it cannot read a question it says so. A production version would use real natural-language understanding. All 25 destinations link to live NAEP, NCES and Governing Board pages, checked December 16, 2026.<br>
+    Revised December 16, 2026: routing now weighs the place as well as the task, no longer defaults to the home page, and adds a caution for questions NAEP cannot answer (a cause, a single school, a district outside TUDA, an untested grade).<br>
+    Spans <a href="https://nces.ed.gov/nationsreportcard/">nces.ed.gov/nationsreportcard</a>, <a href="https://www.nationsreportcard.gov/">nationsreportcard.gov</a> and <a href="https://www.nagb.gov/">nagb.gov</a>.
+  </footer>
+
+</div>
+
+<script>
+/* =============================================================================
+   NAEP Front Door: transparent, client-side intent matching. No server, no AI call.
+   Revised December 2026. The June version led with the general home page for most
+   free-text questions. This version (1) scores destinations by task AND place,
+   (2) has no default bias toward the home page, (3) says so when it cannot read a
+   question, and (4) adds a caution when a question asks for something NAEP cannot
+   tell you: a cause, a single school, a district outside TUDA, or an untested grade.
+============================================================================= */
+
+/* ---------------- destination catalog ---------------- */
+const SITE = { nrc:"nationsreportcard.gov", nces:"nces.ed.gov", nagb:"nagb.gov" };
+const DEST = {
+  report_card:{n:"The Nation's Report Card", s:"nrc", u:"https://www.nationsreportcard.gov/",
+    b:"The headline national results for every subject and grade, with achievement levels and trend lines already drawn."},
+  report_math:{n:"2024 Mathematics Report Card", s:"nrc", u:"https://www.nationsreportcard.gov/reports/mathematics/2024/g4_8/",
+    b:"The full 2024 mathematics report for grades 4 and 8: national, state and district results, student groups, and trends."},
+  report_reading:{n:"2024 Reading Report Card", s:"nrc", u:"https://www.nationsreportcard.gov/reports/reading/2024/g4_8/",
+    b:"The full 2024 reading report for grades 4 and 8: national, state and district results, student groups, and trends."},
+  state_profiles:{n:"State Profiles", s:"nrc", u:"https://www.nationsreportcard.gov/profiles/stateprofile/",
+    b:"One state's scores in math, reading, writing and science, side by side with the nation and other states."},
+  district_profiles:{n:"District (TUDA) Profiles", s:"nrc", u:"https://www.nationsreportcard.gov/profiles/districtprofile/",
+    b:"Results for the 26 large urban districts that took part in NAEP in 2024, in charts and maps you can compare."},
+  snapshots:{n:"State / District Snapshots", s:"nces", u:"https://nces.ed.gov/nationsreportcard/snapshots/",
+    b:"A one-page summary of a state or district's results, with NCES's own wording on what is and is not a significant difference."},
+  data_explorer:{n:"NAEP Data Explorer", s:"nrc", u:"https://www.nationsreportcard.gov/ndecore/",
+    b:"Build your own table or chart across states, years and student groups, with significance testing so you can tell a change from noise."},
+  ltt:{n:"Long-Term Trend", s:"nces", u:"https://nces.ed.gov/nationsreportcard/ltt/",
+    b:"The fifty-year national trajectory in reading and math for ages 9, 13 and 17."},
+  nqt:{n:"NAEP Questions Tool", s:"nrc", u:"https://www.nationsreportcard.gov/nqt/",
+    b:"Thousands of released questions, with real student answers and the share of students who got each one right."},
+  item_maps:{n:"Item Maps", s:"nrc", u:"https://www.nationsreportcard.gov/itemmaps/",
+    b:"Ties scores to specific questions, so a number turns into “students at this level can do this.”"},
+  achievement_levels:{n:"Understanding Results: Achievement Levels", s:"nces", u:"https://nces.ed.gov/nationsreportcard/guides/scores_achv.aspx#achieve",
+    b:"What NAEP Basic, Proficient and Advanced mean, and why NAEP Proficient is not the same as grade level."},
+  frameworks:{n:"Assessment Frameworks", s:"nces", u:"https://nces.ed.gov/nationsreportcard/frameworkhow.aspx",
+    b:"What each subject test is designed to measure, useful for lining NAEP up against your own standards."},
+  restricted_use:{n:"Restricted-Use Datasets", s:"nces", u:"https://nces.ed.gov/nationsreportcard/researchcenter/variablesrudata.aspx",
+    b:"Student-level microdata for original analysis, available under a federal data license."},
+  software:{n:"Statistical Software for NAEP Data", s:"nces", u:"https://nces.ed.gov/nationsreportcard/researchcenter/software.aspx",
+    b:"Software built for NAEP's plausible values and complex sample, so your standard errors come out right."},
+  api:{n:"NAEP Data Service API", s:"nrc", u:"https://www.nationsreportcard.gov/api_documentation.aspx",
+    b:"Pull published results, standard errors and significance tests straight into your own application or data pipeline."},
+  gaps:{n:"Achievement Gaps", s:"nces", u:"https://nces.ed.gov/nationsreportcard/studies/gaps/",
+    b:"NCES studies of how score gaps between student groups have moved over time."},
+  newsroom:{n:"Newsroom", s:"nces", u:"https://nces.ed.gov/nationsreportcard/pubs_newsroom/",
+    b:"Official release materials and fact sheets, written to be quoted accurately."},
+  tech_doc:{n:"Technical Documentation", s:"nces", u:"https://nces.ed.gov/nationsreportcard/tdw/",
+    b:"How the assessment is sampled, scaled and weighted: the methods behind every number."},
+  take_naep:{n:"Take NAEP Now", s:"nrc", u:"https://www.nationsreportcard.gov/takenaepnow/home",
+    b:"Try released questions yourself and see how your answers compare."},
+  about:{n:"About The Nation's Report Card", s:"nrc", u:"https://www.nationsreportcard.gov/about.aspx",
+    b:"A plain-language starting point: what NAEP is, who takes it, and what it does and does not tell you."},
+  faq:{n:"NAEP Frequently Asked Questions", s:"nces", u:"https://nces.ed.gov/nationsreportcard/about/faqs.aspx",
+    b:"Short answers on who is tested, how students are selected, and how results can be used."},
+  state_mapping:{n:"State Mapping Tool", s:"nces", u:"https://nces.ed.gov/nationsreportcard/studies/statemappingtool/",
+    b:"Places your state's own proficiency bar on the NAEP scale, so you can see how demanding your standard is."},
+  schedule:{n:"NAEP Assessment Schedule", s:"nagb", u:"https://www.nagb.gov/naep/assessment-schedule.html",
+    b:"Which subjects and grades are tested in which years, and when results are expected, from the Governing Board."},
+  surveys:{n:"Survey Questionnaires", s:"nces", u:"https://nces.ed.gov/nationsreportcard/experience/survey_questionnaires.aspx",
+    b:"What NAEP asks students, teachers and schools about learning conditions, from attendance to coursework."},
+  international:{n:"NCES International Activities Program", s:"nces", u:"https://nces.ed.gov/use-work/international/iap-international-activities-program",
+    b:"PISA, TIMSS and PIRLS: the studies that compare U.S. students with students in other countries."}
+};
+
+/* ---------------- matching helper ----------------
+   "word|"  = whole word only;  "stem" = any word that starts with it. */
+function esc(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"); }
+function rx(kw){
+  const exact = kw.slice(-1)==="|"; const k = exact ? kw.slice(0,-1) : kw;
+  return new RegExp("(^|[^a-z0-9])" + esc(k).replace(/\s+/g,"\\s+") + (exact ? "(?![a-z0-9])" : ""));
+}
+function hasAny(t, kws){ return kws.some(k=>rx(k).test(t)); }
+
+/* ---------------- detection vocab ---------------- */
+const SUBJECTS = {
+  Mathematics:["math","algebra","geometry","numeracy","arithmetic"],
+  Reading:["reading","read|","literacy","ela|","english language arts"],
+  Science:["science","biology","physics","chemistry"],
+  Writing:["writing","essay"],
+  Civics:["civic","citizenship"],
+  "U.S. History":["u.s. history","us history","american history","history|"],
+  Geography:["geograph"],
+  Economics:["economics|"],
+  Arts:["arts|","music","visual art"],
+  "Technology & Engineering":["technology and engineering","engineering","tel|"]
+};
+const STATE_SUBJECTS = ["Mathematics","Reading","Science","Writing"];   // subjects with state-level results
+const STATES = ["alabama","alaska","arizona","arkansas","california","colorado","connecticut","delaware","florida","georgia","hawaii","idaho","illinois","indiana","iowa","kansas","kentucky","louisiana","maine","maryland","massachusetts","michigan","minnesota","mississippi","missouri","montana","nebraska","nevada","new hampshire","new jersey","new mexico","new york","north carolina","north dakota","ohio","oklahoma","oregon","pennsylvania","rhode island","south carolina","south dakota","tennessee","texas","utah","vermont","virginia","washington","west virginia","wisconsin","wyoming","district of columbia","puerto rico"]
+  .slice().sort((a,b)=>b.length-a.length);                              // longest first: "west virginia" before "virginia"
+const DISTRICT_WORDS = ["district","tuda|","my city","our city","school system","county|","city schools","unified|"];
+const DISTRICT_CITIES = ["albuquerque","atlanta","austin","baltimore","boston","charlotte","chicago","clark county","cleveland","dallas","denver","detroit","duval","fort worth","guilford","hillsborough","houston","jefferson county","los angeles","miami","milwaukee","new york city","philadelphia","san diego","shelby county"];
+const NATIONAL_WORDS = ["national","nationwide","the nation","whole country","across the country","usa|","u.s.|","the country","america|","american students","the us|","u.s. students"];
+const SCHOOL_WORDS = ["my school","our school","this school","one school","a single school","single school","specific school","individual school","a particular school","which school","school level","school-level","by school","each school","child's school","kid's school","son's school","daughter's school","children's school","kids' school","my classroom","my class|","my students","my child's score","my kid's score","my child's result","my kid's result","my child score","individual student","each student","student's score","my son","my daughter","my child|","my kid|","my kids|","my children|","my principal","our principal","the principal","my teacher","our teacher","child's teacher","a school|"];
+const OTHER_GRADES = [/\b(3|5|6|7|9|10|11)\s*(?:st|nd|rd|th)[\s-]*grade/, /\bgrade\s*(3|5|6|7|9|10|11)\b/, /\b(third|fifth|sixth|seventh|ninth|tenth|eleventh)[\s-]*grade/, /\bkindergarten\b/, /\b(first|second)[\s-]*grade/, /\b(1st|2nd)[\s-]*grade/];
+
+/* Each task: keywords, and points per destination. "geo" adds points that depend on
+   the place the question is about (state / district / national / none). */
+const TASKS = {
+  RIGOR:{kw:["state test","state tests","state assessment","state exam","state's test","state's own test","states' test","state's assessment","state's exam","difference between naep","proficiency bar","our bar","state's bar","too low","too easy","too hard","low bar","high bar","raise the bar","lower the bar","lowered the","our test","our own test","own test","state standard","our standard","easier than","harder than","tougher than","honesty gap","proficiency standard","cut score","rigor","state's proficient","state proficiency","state proficient","our proficient","our proficiency","state report card says","state says","match naep","line up with naep","compare to naep","compared to naep","versus naep","vs naep","vs. naep","mapping"],
+    add:{state_mapping:7, achievement_levels:2, state_profiles:1}},
+  ITEMS:{kw:["question|","questions|","item|","items|","sample question","sample item","sample test","released item","released question","on the test","what's on","what is on","whats on","quiz","what do they ask","what are students asked","passage","prompts|","test look like","questions look like","practice test","practice question","try the test","try naep","can i take","take a sample","take naep now"],
+    add:{nqt:5, item_maps:2, take_naep:2, frameworks:1}},
+  FRAMEWORK:{kw:["framework","what is tested","what's tested","what does naep measure","what does it measure","measure|","measures|","aligned","alignment","common core","our standards","content covered","what content","topics","skills are tested","blueprint","what does the test cover","cover|","covers|"],
+    add:{frameworks:6, nqt:1, item_maps:1}},
+  MEANING:{kw:["mean|","means|","meaning","meant|","interpret","what counts as","how good is","achievement level","grade level","grade-level","on grade","scale score","out of 500","good score","how big is","how much is a","how should i read","how do i read","how to read","understand","same as","equivalent","equal to","defin","what is proficient","what's proficient","what is naep proficient","what is basic","what is naep basic","what is advanced","what is below basic","stand for","what can","able to","basic level","proficient level","advanced level","level do","reader look like","student look like","readers look like","students look like","work look like","naep advanced","naep proficient","naep basic","skills|","what does proficient","what does basic","what does advanced","what does below basic","big deal","meaningful","matter|","matters|","is that a lot","point drop","point gain","point change","point difference","point decline","point increase","points lower","points higher"],
+    add:{achievement_levels:5, item_maps:3, faq:1}},
+  MICRODATA:{kw:["download","microdata","micro-data","raw data","student-level","student level","my own analysis","run my own","regression","secondary analysis","dataset","data set","data file","restricted","license","licence","plausible value","replicate weight","codebook","variables","r package","stata","sas|","spss","statistical software","edsurvey","public-use","public use"],
+    add:{restricted_use:6, software:3, tech_doc:2, data_explorer:1}},
+  TABLES:{kw:["table","chart","graph","crosstab","cross-tab","cross tab","custom","build my own","look up","lookup","export","csv|","excel","spreadsheet","data explorer","data tool","numbers for","break down","breakdown","broken down","by variable","query"],
+    add:{data_explorer:6, snapshots:1}},
+  API:{kw:["api|","pipeline","programmatic","json","automate","automated","automatically","script|","pull the data","pull data","feed|","dashboard","developer","integrate","web service","endpoint"],
+    add:{api:7, data_explorer:1}},
+  METHODS:{kw:["how is naep scored","how are scores calculated","sampling","sampled","sample size","weights","weighting","scaling","methodolog","methods|","standard error","margin of error","technical","accommodation","exclusion","excluded","participation rate","how many students take","how many students are tested","how many schools","students take naep","validity","valid|","reliab","accurate|","accuracy","how do we know","can we trust","trustworthy","statistically significant","statistical significance","significance test","how are students selected","how are schools selected"],
+    add:{tech_doc:6, faq:2, achievement_levels:1}},
+  GAPS:{kw:["gap|","gaps|","equity","inequit","subgroup","sub-group","student group","by race","racial","ethnic","black|","hispanic","latino","latina","white|","asian","native american","american indian","gender","boys|","girls|","male|","female|","by income","low-income","low income","poverty","poor|","wealth","disadvantaged","rich|","affluent","disabilit","special education","iep|","english learner","english language learner","el students","ell|","multilingual","rural","suburban","charter","private school","catholic","demographic","lowest performing","lowest-performing","lowest achieving","struggling","bottom|","percentile","high achiever","top performer","lower-performing","lower performing","higher-performing","higher performing","low-performing","low performing","high-performing","high performing"],
+    add:{data_explorer:4, gaps:3},
+    geo:{state:{state_profiles:2, snapshots:2}, district:{district_profiles:2, snapshots:1}, national:{report_card:1}, none:{report_card:1}}},
+  TREND:{kw:["improv","trend","over time","over the years","chang","declin","progress|","progressing","getting better","getting worse","gone up","gone down","going up","going down","up or down","since 19","since 20","since the pandemic","rising","rise|","rose|","falling","fall|","fell|","fallen","drop","recover","rebound","bounce back","bounced back","pandemic","covid","learning loss","lost ground","gain","slid","slip","past decade","last decade","long-term","long term","history of scores","pre-pandemic","prepandemic","back to","better or worse","worse than before","than in 20","compared to 20","compared with 20","years ago"],
+    add:{data_explorer:2},
+    geo:{state:{state_profiles:4, snapshots:2, data_explorer:1}, district:{district_profiles:4, snapshots:1, data_explorer:1}, national:{report_card:3, ltt:3}, none:{report_card:3, ltt:2}}},
+  COMPARE:{kw:["compar","versus","vs|","vs.","stack up","similar","peer","rank","better than","worse than","relative to","against other","against the","top performing","top states","best state","worst state","best-performing","best performing","worst-performing","worst performing","do the best","did the best","does the best","do the worst","did the worst","number one","top 10","top ten","top five","top 5","bottom 10","bottom ten","bottom five","first in","last in","dead last","highest","lowest","leading","ahead of","behind|","neighbor","neighbour","other states","like us","where do we stand","stand|","stands|","standing|","outperform","beat|","beats|","above average","below average","above the national","below the national","better or worse than"],
+    add:{data_explorer:3},
+    geo:{state:{state_profiles:5, snapshots:1}, district:{district_profiles:5, snapshots:1}, national:{state_profiles:3, report_card:1}, none:{state_profiles:4}}},
+  COMMUNICATE:{kw:["explain","readers","story","headline","press|","press release","cover this","report on","reporting on","quote","article","overstat","communicat","public understand","for the news","talk about","talking point","message","newsletter","school board","board meeting","legislat","testimony","brief|","briefing","presentation","present to","slide","tell parents","tell families","tell my","say to","say about","what should i say","what should i tell","tell them","to parents","to families","with parents","with families","misread","misinterpret","spin","fair to say","can i say","accurate to say","cite|","citation","fact sheet","one-pager","one pager","summary for","summarize"],
+    add:{newsroom:5, achievement_levels:3, snapshots:2},
+    geo:{state:{snapshots:2}, district:{snapshots:1}, national:{report_card:1}, none:{report_card:1}}},
+  SCHEDULE:{kw:["when do","when will","when are","when is","when does","when was","when were","last assessed","last tested","last time","which years","what years","which grades and subjects","out yet","schedule","release date","come out","comes out","coming out","be released","get released","upcoming","calendar","how often","every two years","2026","2027","2028","2030","next year","this year's","tested next","next assessment","next naep","next test","next results","next release"],
+    add:{schedule:7, newsroom:2}},
+  SURVEY:{kw:["survey","questionnaire","absen","miss school","missed school","miss a lot","missing school","days of school","chronic","attendance","screen time","cell phone","cellphone","smartphone","homework","confidence","class size","teacher shortage","teacher experience","computer at home","internet at home","reading for fun","read for fun","learning conditions","background question","contextual","opportunity to learn","school climate","coursework","course-taking","course taking","hours of"],
+    add:{surveys:6, data_explorer:3}},
+  INTERNATIONAL:{kw:["international","other countries","another country","pisa|","timss","pirls","world|","global","globally","finland","singapore","china|","japan|","korea","canada","europe","countries"],
+    add:{international:8}},
+  INTRO:{kw:["what is naep","what's naep","whats naep","what is the naep","what is the nation's report card","new to naep","never heard","naep basics","about naep","how does naep work","who takes","who is tested","who gets tested","is naep required","does my child take","does my kid take","do all students","does every student","why was my","selected for naep","opt out","what is this test","how long","how many questions","how much time","who runs","who administers","who makes","who pays","who decides","my child|","my kid|","my children"],
+    add:{about:5, faq:4, take_naep:1}},
+  RESULTS:{kw:["how are","how is","how's","how did","how do|","how does","how well","how bad","how many","what percent","what percentage","percentage of","share of","what share","doing","result","score","performance","perform","latest","most recent","newest","current","2024","achiev","where are we","report card"],
+    add:{},
+    geo:{state:{state_profiles:5, snapshots:3, data_explorer:1}, district:{district_profiles:5, snapshots:2, data_explorer:1}, national:{report_card:4, data_explorer:1}, none:{report_card:4, state_profiles:1, data_explorer:1}}}
+};
+const TASK_LABEL = {RIGOR:"State test vs. NAEP", ITEMS:"Test questions", FRAMEWORK:"What the test covers",
+  MEANING:"What scores mean", MICRODATA:"Microdata for analysis", TABLES:"Custom tables & charts", API:"Data by API",
+  METHODS:"Methods", GAPS:"Student groups & gaps", TREND:"Trend over time", COMPARE:"Comparison",
+  COMMUNICATE:"For communicating", SCHEDULE:"Schedule & releases", SURVEY:"Survey questions",
+  INTERNATIONAL:"International comparison", INTRO:"Getting oriented", RESULTS:"Current results"};
+
+/* Roles nudge, they never decide: one point at most. */
+const ROLE_BOOST = {
+  policymaker:{state_profiles:1, snapshots:1, gaps:1},
+  leader:{state_profiles:1, district_profiles:1, data_explorer:1, state_mapping:1},
+  researcher:{restricted_use:1, software:1, api:1, data_explorer:1, tech_doc:1},
+  educator:{nqt:1, frameworks:1, item_maps:1, take_naep:1},
+  journalist:{newsroom:1, snapshots:1, achievement_levels:1},
+  parent:{about:1, faq:1, take_naep:1}
+};
+/* Where each role starts when the question itself gave us nothing to go on. */
+const ROLE_START = {
+  policymaker:["state_profiles","report_card","gaps"],
+  leader:["state_profiles","state_mapping","data_explorer"],
+  researcher:["data_explorer","restricted_use","tech_doc"],
+  educator:["nqt","frameworks","item_maps"],
+  journalist:["newsroom","snapshots","achievement_levels"],
+  parent:["about","faq","take_naep"]
+};
+const GENERAL_START = ["report_card","data_explorer","about"];
+
+const CAUTION = {
+  cause:"<b>NAEP can show what changed, not why.</b> It can tell you that scores moved, for which students, and whether the change is larger than sampling error. It tests a new sample of students each time and was not designed to isolate the effect of a law, a program or an event, so a causal claim needs other evidence alongside it.",
+  school:"<b>NAEP has no results for a single school, classroom or student.</b> It tests a sample of students and reports for the nation, the states and 26 large urban districts. For one school, your state’s own school report card is the place to look. The links below are the closest NAEP can get.",
+  district:"<b>NAEP reports district results only for the large urban districts in its Trends in Urban Districts Assessment (TUDA): 26 of them in 2024.</b> If your district is not one of them, NAEP has no number for it, and your state’s own test is the source. The district profiles list which districts take part.",
+  grade:"<b>NAEP tests grades 4, 8 and 12 only</b> (and ages 9, 13 and 17 in the long-term trend). For another grade, the nearest tested grade is the closest NAEP can get.",
+  subject_state:"<b>State and district results exist only for mathematics, reading, science and writing.</b> The other subjects are reported for the nation as a whole.",
+  grade12_state:"<b>Grade 12 results are national.</b> States had grade 12 results only in a small pilot in 2009 and 2013.",
+  rigor:"<b>A state test and NAEP are two different rulers.</b> Subtracting one percent-proficient from the other does not tell you which test is easier. The mapping study does the fair version: it places your state’s proficiency cut on the NAEP scale.",
+  international:"<b>NAEP tests U.S. students only.</b> Comparisons with other countries come from separate studies that NCES also runs: PISA, TIMSS and PIRLS.",
+  proficient:"<b>NAEP Proficient is not grade level.</b> It marks solid command of challenging material; NAEP Basic is closer to what many state tests call proficient."
+};
+
+/* ---------------- parsing ---------------- */
+function norm(s){
+  return (" "+s+" ").toLowerCase().replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g," ")
+    .replace(/national assessment of educational progress/g,"naep")
+    .replace(/\bnyc\b/g,"new york city")
+    .replace(/\bwashington,? d\.?c\.?(?![a-z])|\bd\.c\.|\bdc\b/g,"district of columbia")
+    .replace(/\bunited states\b/g,"usa").replace(/\bu\.s\.a\.?/g,"usa");
+}
+function title(s){ return s.replace(/\b\w/g,c=>c.toUpperCase()).replace(/\bOf\b/g,"of"); }
+
+function parse(raw){
+  const t = norm(raw);
+  const cautions = [];
+
+  // subjects ("science of reading" is about reading, not science)
+  const tSubj = t.replace(/science of reading/g,"reading");
+  const subjects=[];
+  for(const name in SUBJECTS){ if(hasAny(tSubj, SUBJECTS[name])) subjects.push(name); }
+
+  // grade / age
+  let grade=null;
+  let m = t.match(/\bgrade\s*(4|8|12)\b/) || t.match(/\b(4|8|12)\s*th\b/) || t.match(/\bg(4|8|12)\b/);
+  if(m) grade="Grade "+m[1];
+  else if(/\bfourth\b/.test(t)) grade="Grade 4";
+  else if(/\beighth\b/.test(t)) grade="Grade 8";
+  else if(/\b(twelfth|seniors?|high school)\b/.test(t)) grade="Grade 12";
+  else if(/\bmiddle school/.test(t)) grade="Grade 8";
+  else if(/\belementary\b/.test(t)) grade="Grade 4";
+  const am = t.match(/\bage\s*(9|13|17)\b/) || t.match(/\b(9|13|17)[\s-]*year[\s-]*olds?\b/);
+  if(am) grade="Age "+am[1];
+  const otherGrade = !m && OTHER_GRADES.some(r=>r.test(t));
+  if(otherGrade) cautions.push("grade");
+
+  // place: a single school, then district, then state, then nation
+  let geo={level:null,name:null};
+  const tSchool = t.replace(/school[\s-](boards?|districts?|systems?|years?|choice|leaders?|funding|finance|level results)/g,"$1");
+  const schoolHit = hasAny(tSchool, SCHOOL_WORDS);
+  const cityHit = DISTRICT_CITIES.find(c=>rx(c).test(t));
+  const stHit = STATES.find(s=>rx(s+"|").test(t));
+  if(schoolHit){
+    geo={level:"school", name:null}; cautions.push("school");
+  } else if(hasAny(t.replace(/district of columbia/g,"dc-state"), DISTRICT_WORDS) || cityHit){
+    geo={level:"district", name: cityHit ? title(cityHit) : null};
+    if(!cityHit) cautions.push("district");
+  } else if(stHit || /\b(my|our|the|each|across|every|a|which|what|all|other|by|per)\s+states?\b/.test(t) || /\bstatewide\b/.test(t) || /\bstates?\b/.test(t)){
+    geo={level:"state", name: stHit ? title(stHit) : null};
+  } else if(hasAny(t, NATIONAL_WORDS)){
+    geo={level:"national", name:null};
+  }
+
+  // tasks
+  let tasks=[];
+  for(const name in TASKS){ if(hasAny(t, TASKS[name].kw)) tasks.push(name); }
+
+  // "why" and "did it work" questions: NAEP cannot answer them, so say so
+  const policyNoun = hasAny(t, ["law|","laws|","policy","policies","reform","program|","programs|","initiative","legislation","mandate","retention","funding","investment","curriculum","science of reading","tutoring","voucher","school choice","intervention"]);
+  const effectWord = hasAny(t, ["work|","worked","working","works|","help","impact","effect","differen","improv","rais","boost","succe","fail","hurt","pay|","paid|","paying"]);
+  const causal = /\bwhy\b/.test(t)
+    || hasAny(t, ["because","cause","due to","reason|","reasons|","what explains","explains the","what is behind","what's behind","behind the","blame","responsible for","impact of","effect of","effects of","affect","result of","thanks to","pay off","paying off","paid off","make a difference","made a difference","making a difference","led to","lead to","driving","drove|"])
+    || (policyNoun && effectWord);
+  if(causal){ cautions.push("cause"); if(tasks.indexOf("TREND")<0) tasks.push("TREND"); }
+
+  if(tasks.indexOf("RIGOR")>=0) cautions.push("rigor");
+  if(tasks.indexOf("INTERNATIONAL")>=0) cautions.push("international");
+  if(/grade[\s-]level|on grade\b|at grade\b/.test(t) && cautions.indexOf("grade")<0) cautions.push("proficient");
+
+  // subjects and grades without state results
+  const placeIsSub = geo.level==="state" || geo.level==="district";
+  const noStateSubj = subjects.filter(s=>STATE_SUBJECTS.indexOf(s)<0);
+  if(placeIsSub && noStateSubj.length && noStateSubj.length===subjects.length) cautions.push("subject_state");
+  if(placeIsSub && grade==="Grade 12") cautions.push("grade12_state");
+
+  // a subject, grade or place with no task named means "show me the results"
+  const hasTopic = subjects.length>0 || !!grade || !!geo.level;
+  if(tasks.length===0 && hasTopic) tasks.push("RESULTS");
+  // RESULTS is the weakest reading: it stays only when nothing more specific was asked,
+  // or alongside the tasks that are themselves about results (trend, comparison, groups)
+  const RESULTLIKE = ["RESULTS","TREND","COMPARE","GAPS"];
+  if(tasks.some(x=>RESULTLIKE.indexOf(x)<0)) tasks = tasks.filter(x=>x!=="RESULTS");
+
+  return {subjects, grade, geo, tasks, cautions, understood: tasks.length>0 || hasTopic};
+}
+
+/* ---------------- scoring ---------------- */
+function score(intent, role){
+  const sc={}; for(const id in DEST) sc[id]=0;
+  const add=(o,w)=>{ if(!o) return; for(const id in o) sc[id]+=o[id]*(w||1); };
+  const g = intent.geo.level;
+  const geoKey = g==="school" ? "state" : (g || "none");
+  const subj = intent.subjects, gradeKnown = intent.grade;
+  const stateOK = !(intent.cautions.indexOf("subject_state")>=0 || intent.cautions.indexOf("grade12_state")>=0);
+
+  if(!intent.understood){
+    const ids = (role && ROLE_START[role]) || GENERAL_START;
+    return {primary: ids.slice(0,2).map(id=>({id,v:1})), secondary: ids.slice(2).map(id=>({id,v:1})), fallback:true};
+  }
+
+  intent.tasks.forEach(tk=>{
+    const def = TASKS[tk];
+    add(def.add);
+    if(def.geo) add(def.geo[stateOK ? geoKey : "national"]);
+  });
+
+  // a single school: NAEP has nothing for it, so orient first, then the closest real results
+  if(g==="school"){
+    const mx = Math.max.apply(null, Object.keys(sc).map(k=>sc[k]));
+    sc.about = mx + 2; sc.faq = mx + 1;
+  }
+
+  // national results in reading or math: send to the subject's own report, not the home page
+  const natl = (geoKey==="national" || geoKey==="none" || !stateOK);
+  const wantsNatl = natl && (intent.tasks.indexOf("RESULTS")>=0 || intent.tasks.indexOf("TREND")>=0);
+  const g12 = gradeKnown==="Grade 12", ageBased = /^Age/.test(gradeKnown||"");
+  if(wantsNatl && !g12 && !ageBased){
+    const base = sc.report_card;
+    if(subj.indexOf("Mathematics")>=0){ sc.report_math += base + 1; }
+    if(subj.indexOf("Reading")>=0){ sc.report_reading += base + 1; }
+    if(sc.report_math>0 || sc.report_reading>0) sc.report_card = Math.max(0, base - 3);   // the subject's own report leads, the home page steps back
+  }
+  // long-term trend is national, and only reading and math
+  if(g==="state" || g==="district" || g==="school") sc.ltt=0;
+  if(subj.length && subj.indexOf("Mathematics")<0 && subj.indexOf("Reading")<0) sc.ltt=0;
+  if(ageBased){ sc.ltt = Math.max.apply(null, Object.keys(sc).map(k=>sc[k])) + 2; }   // ages 9, 13, 17 exist only in the long-term trend
+  // district profiles only make sense with a district in the question
+  if(g!=="district") sc.district_profiles=0;
+  // state mapping only covers reading and math
+  if(subj.length && subj.indexOf("Mathematics")<0 && subj.indexOf("Reading")<0) sc.state_mapping=0;
+
+  // role: a nudge among things that already scored, never a new leader
+  if(role && ROLE_BOOST[role]){
+    const b=ROLE_BOOST[role];
+    for(const id in b){ if(sc[id]>0) sc[id]+=b[id]; }
+  }
+
+  let ranked = Object.keys(sc).map(id=>({id,v:sc[id]})).filter(x=>x.v>0)
+    .sort((a,b)=> b.v-a.v || a.id.localeCompare(b.id));
+  if(ranked.length===0){
+    const ids = (role && ROLE_START[role]) || GENERAL_START;
+    return {primary: ids.slice(0,2).map(id=>({id,v:1})), secondary: ids.slice(2).map(id=>({id,v:1})), fallback:true};
+  }
+  const top = ranked[0].v;
+  const primary = ranked.filter(x=>x.v >= top-1).slice(0,2);
+  const usedIds = new Set(primary.map(x=>x.id));
+  const secondary = ranked.filter(x=>!usedIds.has(x.id)).slice(0,3);
+  return {primary, secondary, fallback:false};
+}
+
+const EXAMPLES = [
+  "Is my 8th-grade math improving, and how do we compare to similar states?",
+  "Is our state test easier than NAEP?",
+  "Why did reading scores fall?",
+  "What kinds of questions are on the 4th-grade science test?",
+  "How should I explain NAEP results to readers without overstating them?",
+  "What does 'Proficient' actually mean on NAEP?",
+  "How is my district doing in math compared to the nation?",
+  "Can I download student-level reading data to run my own analysis?"
+];
+
+if (typeof module !== "undefined" && module.exports) { module.exports = { parse, score, DEST, TASKS, EXAMPLES, CAUTION }; }
+
+/* ---------------- rendering (browser only) ---------------- */
+if (typeof document !== "undefined") (function(){
+const $ = s=>document.querySelector(s);
+let activeRole=null;
+
+function escapeHTML(s){ return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function cardHTML(id, kind){
+  const d=DEST[id];
+  return `<div class="card ${kind} fade-in">
+    <div class="card-body">
+      <p class="cname">${d.n}</p>
+      <p class="cblurb">${d.b}</p>
+      <div class="cmeta"><span class="site-tag">${SITE[d.s]}</span></div>
+    </div>
+    <div class="card-cta"><a href="${d.u}" target="_blank" rel="noopener" aria-label="Open ${escapeHTML(d.n)} in a new tab">Open&nbsp;&rarr;</a></div>
+  </div>`;
+}
+
+function intentChips(intent){
+  let chips=[];
+  intent.subjects.forEach(s=>chips.push(`<span class="chip-intent">${s}</span>`));
+  if(intent.grade) chips.push(`<span class="chip-intent">${intent.grade}</span>`);
+  if(intent.geo.level){
+    const lab = {state:"State level", district:"District level", national:"National", school:"A single school"}[intent.geo.level];
+    chips.push(`<span class="chip-intent">${intent.geo.name ? intent.geo.name : lab}</span>`);
+  }
+  intent.tasks.forEach(tk=>chips.push(`<span class="chip-intent muted">${TASK_LABEL[tk]}</span>`));
+  if(chips.length===0) chips.push(`<span class="chip-intent muted">Nothing specific</span>`);
+  return chips.join("");
+}
+
+function run(q){
+  q=(q||"").trim();
+  if(!q) return;
+  const intent=parse(q);
+  const {primary, secondary, fallback}=score(intent, activeRole);
+  const res=$("#fd-results");
+
+  let html = `<div class="res-head">
+    <p class="res-q"><span class="qmark">&ldquo;</span>${escapeHTML(q)}<span class="qmark">&rdquo;</span></p>
+    <div class="intent-row"><span class="lbl">We read this as</span>${intentChips(intent)}</div>
+  </div>`;
+
+  if(intent.cautions.length){
+    html += `<div class="caution fade-in" role="note"><p class="caution-h">Worth knowing before you click</p>`
+      + intent.cautions.map(c=>`<p>${CAUTION[c]}</p>`).join("") + `</div>`;
+  }
+
+  if(fallback){
+    html += `<div class="nomatch fade-in"><b>We could not match this to a specific NAEP resource.</b> This prototype reads for a subject, a grade, a place and a task. Try adding one, such as &ldquo;grade 8 math in Ohio&rdquo; or &ldquo;sample reading questions&rdquo;, or pick a role above. These are general starting points${activeRole ? " for your role" : ""}, not an answer to your question.</div>`;
+    html += `<div class="res-section-lbl">General starting points</div>`;
+    html += primary.concat(secondary).map(p=>cardHTML(p.id,"secondary")).join("");
+  } else {
+    html += `<div class="res-section-lbl">Go straight here</div>`;
+    html += primary.map(p=>cardHTML(p.id,"primary")).join("");
+    if(secondary.length){
+      html += `<div class="res-section-lbl">Also useful / next steps</div>`;
+      html += secondary.map(s=>cardHTML(s.id,"secondary")).join("");
+    }
+  }
+
+  res.innerHTML=html;
+  const reduce = window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+  res.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'});
+}
+
+/* ---------------- wire up ---------------- */
+const input=$("#fd-input");
+$("#fd-go").addEventListener("click",()=>run(input.value));
+input.addEventListener("keydown",e=>{ if(e.key==="Enter") run(input.value); });
+
+// example chips
+const exWrap=$("#fd-examples");
+EXAMPLES.forEach(q=>{
+  const b=document.createElement("button");
+  b.className="chip-ex"; b.type="button"; b.textContent=q;
+  b.addEventListener("click",()=>{ input.value=q; stopTW(); run(q); });
+  exWrap.appendChild(b);
+});
+
+// role chips
+$("#fd-roles").querySelectorAll(".chip-role").forEach(c=>{
+  c.setAttribute("aria-pressed","false");
+  c.addEventListener("click",()=>{
+    const r=c.dataset.role;
+    $("#fd-roles").querySelectorAll(".chip-role").forEach(x=>{ x.classList.remove("on"); x.setAttribute("aria-pressed","false"); });
+    if(activeRole===r){ activeRole=null; }
+    else{ activeRole=r; c.classList.add("on"); c.setAttribute("aria-pressed","true"); }
+    if(input.value.trim()) run(input.value);
+  });
+});
+
+/* ---------------- typewriter placeholder ---------------- */
+let twTimer=null, twActive=true, twI=0;
+const reduceMotion = window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+function stopTW(){ twActive=false; clearTimeout(twTimer); input.placeholder="Ask anything about NAEP results…"; }
+input.addEventListener("focus", stopTW);
+input.addEventListener("input", stopTW);
+function typeOne(){
+  if(!twActive) return;
+  const phrase = EXAMPLES[twI % EXAMPLES.length];
+  let ci=0;
+  input.placeholder="";
+  (function step(){
+    if(!twActive) return;
+    if(ci<=phrase.length){ input.placeholder=phrase.slice(0,ci); ci++; twTimer=setTimeout(step,32); }
+    else { twTimer=setTimeout(()=>{ twI++; typeOne(); }, 2200); }
+  })();
+}
+if(!reduceMotion){ twTimer=setTimeout(typeOne, 900); }
+
+// a question can arrive in the address, e.g. front-door.html?q=...
+const preset = new URLSearchParams(location.search).get("q");
+if(preset){ input.value=preset; stopTW(); run(preset); }
+})();
+</script>
+</body>
+</html>
