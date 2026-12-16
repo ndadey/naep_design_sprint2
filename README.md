@@ -34,6 +34,8 @@ says what changed, what each number was checked against, and what is still unche
 ## Rules for this repo
 
 - Only working pages go on `main`. GitHub Pages serves `main` from the root.
+- The empty `.nojekyll` file at the root tells GitHub Pages to serve the files
+  exactly as they are, with no Jekyll build in between. Keep it.
 - Every page opens with a mock-up notice: the label "Mock-up", then a sentence
   saying it is a concept prototype for discussion and not an official NCES or
   NAGB product. A page that names a state agency also says it is not that
