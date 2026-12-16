@@ -233,7 +233,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 56px;font-size:12.5px;col
     <li><b>One figure.</b> The plain average of the four percentages at or above NAEP Proficient: grade 4 math, grade 8 math, grade 4 reading and grade 8 reading. Working name: the four-test average.</li>
     <li><b>Two ends.</b> It always travels with the four-test average below NAEP Basic, on one bar.</li>
     <li><b>Four parts.</b> It never appears without the four tests behind it.</li>
-    <li><b>Earned twice.</b> The average says higher or lower only when the difference clears its own margin of error and no single test points significantly the other way. When tests point both ways, the word is Mixed.</li>
+    <li><b>Earned twice.</b> The average says higher or lower only when the difference clears its own margin of error and no single test points significantly the other way. When tests point both ways, or one test points against an average that clears its margin, the word is Mixed.</li>
     <li><b>NAEP’s words.</b> “At or above NAEP Proficient”, never “proficient”, “passing” or “on grade level”, and never beside a state test result.</li>
     <li><b>Sizes elsewhere.</b> The figure opens the report. How much something changed is still said in average scores, which use every student.</li>
   </ol>
@@ -857,8 +857,8 @@ document.querySelectorAll("[data-f]").forEach(function (el) { var k = el.getAttr
   $("x-method").innerHTML =
     '<details><summary>How the figure is worked out</summary><dl class="kv">'
     + "<dt>The figure</dt><dd>The four published percentages at or above NAEP Proficient (grade 4 math, grade 8 math, grade 4 reading, grade 8 reading), added and divided by four. The same for below NAEP Basic. All four tests or no figure.</dd>"
-    + "<dt>The margin of error</dt><dd>1.96 times the standard error of the average. The standard error is worked out twice from NCES’s four standard errors: once treating all four as unlinked, and once treating reading and math within a grade as fully linked. The wider one is used.</dd>"
-    + "<dt>The verdict</dt><dd>Higher or lower when the difference between two averages is at least 1.96 times its standard error and no single test is significantly different in the other direction by NCES’s own test. Mixed when at least one test is significantly higher and another significantly lower. Otherwise no measurable difference.</dd>"
+    + "<dt>The margin of error</dt><dd>1.96 times the standard error of the average. The standard error is worked out twice from NCES’s four standard errors: once treating all four as unlinked, and once treating reading and math within a grade as fully linked. The two grades are separate samples, so they stay unlinked both times. The wider one is used.</dd>"
+    + "<dt>The verdict</dt><dd>Higher or lower when the difference between two averages is at least 1.96 times its standard error and no single test is significantly different in the other direction by NCES’s own test. The standard error of a difference treats the two averages as separate samples. Mixed when at least one test is significantly higher and another significantly lower, or when the difference clears its margin while a single test is significantly different in the other direction. Otherwise no measurable difference.</dd>"
     + "<dt>The comparisons</dt><dd>" + esc(STN) + " against " + NP + " in " + L + ", and against its own " + PRIOR + ", " + PRE + " and " + ST.first + " results. State results are for public schools. The nation’s own card uses all schools.</dd>"
     + "<dt>What is NCES’s</dt><dd>Every percentage, average score and standard error, and every higher or lower on a single test.</dd>"
     + "<dt>What is calculated here</dt><dd>The four-test averages, their margins, the verdicts on them, and the averages in standard deviation units.</dd>"
