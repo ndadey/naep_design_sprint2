@@ -114,3 +114,15 @@ cannot read. A second check looks inside it at 320, 390 and 1280 pixels wide: th
 strip draws, carries its mock-up label, fits its column and links to
 `four-test/`. All 24 of its checks passed on the same day, and the same check passed on the
 kit's Overview and the Montana home page, which carry the summary too.
+
+Two pages behave differently on the live address: the deck and the chatbot show
+a link back to the hub only when their host name ends in `github.io`. So both
+runs were repeated in a test browser that answers
+`https://ndadey.github.io/naep_design_sprint2/` from the files in this
+repository, without fetching anything from the real site. That rehearsal found
+that the deck was too wide for a phone once its link showed, which a local
+server could not reveal. The deck was fixed, and all 439 checks now pass there
+too. A link check in the same rehearsal read 2,672 links across the 25 pages at
+both widths: every link that points inside the site leads to a page or a place
+on a page that exists. Links to other sites were counted, not followed. The
+real live address has not been checked yet.
