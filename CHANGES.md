@@ -59,7 +59,10 @@ Last updated December 16, 2026.
 
 **New pages**
 
-- `state-kit/`, `montana/`, `maine/`, `maine/brief/`, `chatbot/`, `reporting-structure.html` and `deck/`.
+- `state-kit/`, `montana/`, `maine/`, `maine/brief/`, `chatbot/`, `reporting-structure.html`, `deck/` and `four-test/`.
+- The hub opens with the nation's one-line four-test summary. The block sits
+  between the `four-test-strip` comments in `index.html` and is written by the
+  four-test build: replace the whole block, and do not edit a figure by hand.
 - The public `maine/` page and the brief in `maine/brief/` each leave out one
   note from their private drafts: an open question about a Maine Department of
   Education release that has not been put to the Department yet.
@@ -78,6 +81,9 @@ Last updated December 16, 2026.
   state reports and are marked unconfirmed.
 - Ask NAEP, by the rules: its figures were copied by hand from the NAEP Data
   Service for the demo. The page says to check before citing.
+- Four-test summary: the average, its margin of error and its higher or lower
+  are calculated for the mock-up. NCES publishes no combined figure, and the
+  margin rests on a cautious assumption in place of NCES's replicate weights.
 - The checks on each page were run by its builder. No outside reader has
   tested the pages yet.
 
@@ -90,5 +96,10 @@ and Maryland read as described above, the console chart labels stay inside the
 frame in every state and subject view, and the Front Door answers a set of
 questions as expected. The run also checks that each page shows its mock-up
 notice in the first screen, says it is not official, has one notice strip and not
-two, and keeps the notice in print view. On December 16, 2026, all 345 checks
-passed across the 19 pages.
+two, and keeps the notice in print view. On December 16, 2026, all 362 checks
+passed across the 20 pages.
+
+The hub's four-test strip keeps its styles inside a shadow root, which that run
+cannot read. A second check looks inside it at 320, 390 and 1280 pixels wide: the
+strip draws, carries its mock-up label, fits its column and links to
+`four-test/`. All 24 of its checks passed on the same day.

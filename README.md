@@ -12,7 +12,7 @@ They are static pages: no build step, no server.
 
 | Page | What it is |
 | --- | --- |
-| `index.html` | Hub that links every prototype and lists the known limits |
+| `index.html` | Hub that links every prototype and lists the known limits. It opens with the nation's one-line four-test summary |
 | `landscape.html` | The NAEP Output Landscape, second iteration (use map, four stops, June inventory) |
 | `front-door.html` | Question-first front door: routes a plain-language question to the right NAEP resource |
 | `answer-card.html` | Synthesized answer card for grade 8 mathematics, 2024, all states and DC |
@@ -24,6 +24,7 @@ They are static pages: no build step, no server.
 | `chatbot/` | Ask NAEP, by the rules: a rule-based chatbot with no language model |
 | `reporting-structure.html` | A recommended reporting structure for NAEP, draft for discussion |
 | `deck/` | Reporting ideas, a 12-slide deck with five examples from NAEP results and screenshots of the mock-ups |
+| `four-test/` | The four-test summary: one figure across the four NAEP tests, with the rules that keep it honest, worked for Montana and the nation |
 
 The first five pages started as the June 2026 set in `ndadey/neap_design_sprint1`.
 The known errors in that set were corrected here in December 2026. `CHANGES.md`
