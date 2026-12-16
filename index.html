@@ -55,8 +55,6 @@
   .tool-open .ar{transition:transform .15s;display:inline-block;}
   a.tool:hover .tool-open .ar{transform:translateX(3px);}
 
-  .tool-note{font-size:13px;color:var(--slate);line-height:1.5;margin:-4px 0 0;padding:0 24px 0 28px;}
-  .tool-note a{color:var(--c-kit);font-weight:600;}
   .group-h{font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin:14px 0 -2px;}
 
   .fit{margin-top:26px;background:var(--blue-wash);border:1px solid #D5E3F4;border-radius:8px;
@@ -81,7 +79,6 @@
     a.tool{gap:12px;padding:18px;}
     .tool-num{font-size:26px;width:30px;}
     .tool-open{display:none;}
-    .tool-note{padding:0 4px;}
   }
   @media (prefers-reduced-motion:reduce){ a.tool,.tool-open .ar{transition:none;} a.tool:hover{transform:none;} }
 </style>
@@ -174,7 +171,6 @@
       </div>
       <div class="tool-open">Open <span class="ar">&rarr;</span></div>
     </a>
-    <p class="tool-note">Companion to the kit: <a href="https://ndadey.github.io/ReportR/">ReportR</a>, an open-source R package for repeatable analyses of a state&rsquo;s own test records. It produces the tables and plain-language summaries a state edition would draw on. The export from ReportR into the kit&rsquo;s state file is not packaged yet.</p>
 
     <a class="tool" href="chatbot/" style="--accent:var(--c-chat)">
       <div class="tool-num">06</div>
