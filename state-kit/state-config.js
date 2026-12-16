@@ -6,6 +6,8 @@ window.STATE_CONFIG = {
   site: {
     title: "Montana and the Nation's Report Card",
     publisher: "Prototype for the Next Gen NAEP design sprint",
+    /* Optional link back to the page that hosts this site. A state would point it at its own assessment page. */
+    home: { href: "../", label: "Next Gen NAEP prototypes" },
     banner: "Prototype. Built for the Next Gen NAEP design sprint to show what a state agency could deploy. Montana is the worked example. This is not a publication of the Montana Office of Public Instruction or of NCES."
   },
   nextRelease: {
@@ -23,10 +25,11 @@ window.STATE_CONFIG = {
     statusNote: "Transcribed for this prototype from OPI's published assessment overviews. Year alignment assumes no spring 2020 administration. Not confirmed by the state.",
     metric: "Percent of students at or above Proficient",
     subjectMap: { M: "Mathematics", R: "English language arts" },
-    baseYear: 2019,
+    /* One current test. An earlier test is kept only as closed history behind a break. Each test has its own base year. */
+    current: "mast",
     programs: {
-      sbac: { name: "Smarter Balanced", short: "Smarter Balanced" },
-      mast: { name: "MAST", short: "MAST" }
+      mast: { name: "MAST", short: "MAST", baseYear: 2025 },
+      sbac: { name: "Smarter Balanced", short: "Smarter Balanced", baseYear: 2019, closed: true }
     },
     flags: {
       partial: "In 2023-24 about 54% of grade 3 to 8 students took Smarter Balanced: those in schools outside the MAST pilot. That is not the same population as earlier years."

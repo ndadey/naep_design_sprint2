@@ -106,6 +106,12 @@ pre code{background:none;padding:0}
 .steps div:before{counter-increment:s;content:counter(s);display:block;font-family:var(--display);font-size:24px;font-weight:600;color:var(--gold-deep);line-height:1;margin-bottom:6px}
 .steps b{display:block;margin-bottom:3px}
 .tier{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fff}
+.brk{display:flex;align-items:center;gap:12px;margin:26px 0 14px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#7A3418}
+.brk:before,.brk:after{content:"";flex:1;border-top:2px dashed var(--brick)}
+.mast .home{display:inline-block;margin-bottom:12px;color:#C9D3E6;font-size:12.5px;text-decoration:none;border-bottom:1px solid rgba(201,211,230,.45)}
+.mast .home:hover{color:#fff;border-bottom-color:#fff}
+.tile,.grid2>*,.grid3>*,.kv dt,.kv dd,.proc>div{min-width:0}
+.kv dd,.mono{overflow-wrap:anywhere}
 .answer{border-top:4px solid var(--gold);padding-top:18px}
 .answer h2.q{font-size:31px;line-height:1.16;margin:6px 0 12px;letter-spacing:-.012em}
 .answer .ans{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
@@ -123,6 +129,7 @@ details.built h3{margin-top:12px}
 .jl span{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 7px;background:#fff}
 #tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;line-height:1.4;padding:7px 10px;border-radius:7px;max-width:270px;display:none;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 footer{border-top:1px solid var(--line);padding:18px 0 36px;font-size:12.5px;color:var(--slate)}
+@media (max-width:560px){.tiles{grid-template-columns:1fr}.seg{flex-wrap:wrap;max-width:100%}.seg button{flex:1 0 auto;border-bottom:1px solid var(--line-strong);margin-bottom:-1px}.chip{white-space:normal}.card{padding:18px 16px}.proc{grid-template-columns:28px 1fr;gap:0 10px}.proc .n{font-size:24px}.steps{grid-template-columns:1fr}.answer h2.q{font-size:23px}.brk{letter-spacing:.04em}.bar .wrap{gap:8px 12px}}
 [data-tip]{cursor:default}
 @media (max-width:900px){.answer h2.q{font-size:25px}.answer .ans{flex-direction:column;gap:4px}.answer .ans .lede{font-size:18px}.tiles{grid-template-columns:1fr 1fr}.grid2,.grid3,.qlist{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.mast h1{font-size:27px}.kv{grid-template-columns:1fr}.avoid{grid-template-columns:1fr}.avoid .why{grid-column:1}}
 </style>
@@ -257,6 +264,26 @@ function peerSentence(k, p){ /* one tested sentence for a comparison set the sta
     ev:"Comparison set named by the state in its configuration file. Tests from the NAEP Data Service, with its adjustment for comparing many states at once."};
 }
 
+function contract(){ /* checks the state file must pass before any state-test figure is drawn. A failed check marked blocks stops the cross-program panel. */
+  const T = C.stateTest || {}, P = T.programs || {}, out = [], add = (id, label, ok, why, blocks) => out.push({id:id, label:label, ok:!!ok, why:why, blocks:!!blocks});
+  const cells = Object.keys(T.series || {}), sorted = k => (T.series[k] || []).slice().sort((a, b) => a.y - b.y), rows = [].concat.apply([], cells.map(sorted));
+  const noProg = rows.filter(d => !P[d.prog]).length;
+  add("program", "Every state-test figure names its test", rows.length && !noProg, noProg ? noProg + " state-test figures name a test that the file does not declare." : rows.length + " figures, each tied to one of " + Object.keys(P).length + " declared tests.", true);
+  const curBad = cells.filter(k => { const a = sorted(k); return !a.length || a[a.length - 1].prog !== T.current; });
+  add("current", "One current test", !!P[T.current] && !curBad.length, !P[T.current] ? "The file does not name a current test." : curBad.length ? "The latest figure is not on the current test for " + curBad.join(", ") + "." : P[T.current].name + " is the current test, and the latest figure in every grade and subject is on it.", true);
+  const regs = (T.regimes || []).map(r => r.year); let sw = 0, swBad = 0;
+  cells.forEach(k => { const a = sorted(k); for(let i = 1; i < a.length; i++) if(a[i].prog !== a[i - 1].prog){ sw++; if(regs.indexOf(a[i].y) < 0) swBad++; } });
+  add("break", "Every change of test is declared as a break", !swBad, swBad ? swBad + " changes of test are not declared as a break, so a trend could cross them." : sw + " changes of test across the series, each declared as a break. No change is computed across one.", true);
+  let baseBad = 0; cells.forEach(k => { const a = sorted(k); Object.keys(P).forEach(p => { const r = a.filter(d => d.prog === p); if(r.length && P[p].baseYear != null && r.filter(d => d.y === P[p].baseYear).length !== 1) baseBad++; }); });
+  add("base", "Each test has its own base year", !baseBad, baseBad ? baseBad + " series lack a figure for their test’s base year." : "Change is measured from each test’s own base year, and only on that test.", true);
+  const flagBad = rows.filter(d => d.flag && !(T.flags || {})[d.flag]).length, nFlag = rows.filter(d => d.flag).length;
+  add("flag", "Every flagged year says why", !flagBad, flagBad ? flagBad + " flagged figures carry no explanation." : nFlag + " flagged figures, each explained and drawn unconnected.", true);
+  const peersBad = [].concat.apply([], (C.peers || []).map(p => (p.members || []).filter(j => !JN[j] || j === "NP")));
+  add("peers", "Comparisons between states use NAEP only", !peersBad.length, peersBad.length ? "A comparison set names something that is not a NAEP jurisdiction: " + peersBad.join(", ") + "." : "Comparison sets hold NAEP jurisdictions only. The state file has no place for another state’s test results.", false);
+  add("status", "State-test figures carry a source and a status", !!(T.status && (T.sources || []).length), T.status ? "Status: " + T.status + ". " + (T.sources || []).length + " sources named." : "No status declared.", false);
+  return out;
+}
+
 /* ---------- chart primitives ---------- */
 const BLUE = "#2E5EAA", GOLD = "#B9780F", INK = "#16213A", SLATE = "#566180", BRICK = "#C0562F";
 const ticks = (a, b, step) => { const o = []; for(let t = Math.ceil(a/step - 1e-9)*step; t <= b + 1e-9; t += step) o.push(+t.toFixed(6)); return o; };
@@ -296,9 +323,8 @@ const sigChip = (x, y) => chip(chgWord(x, y), x[0] === "E" ? "" : "sig");
 const copyBtn = txt => '<button type="button" class="btn" data-copy="' + esc(txt) + '">Copy</button>';
 const stmt = s => '<div class="stmt"><div class="row"><div><div class="eyebrow">' + esc(s.use) + '</div><div class="t">' + esc(s.t) + '</div></div>' + copyBtn(s.t) + '</div><div class="ev">' + esc(s.ev) + '</div></div>';
 
-const REPORTR = '<a href="https://ndadey.github.io/ReportR/" target="_blank" rel="noopener">ReportR</a>';
 const V = {};
-window.__kit = {D:D, C:C, S:S, V:V, REPORTR:REPORTR, facts:facts, sentences:sentences, groupSentences:groupSentences, bullet:bullet, peerSentence:peerSentence, series:series, at:at, cell:cell, chart:chart, ticks:ticks, pathOf:pathOf, dot:dot, yy:yy, endLabels:endLabels, seg:seg, chip:chip, sigChip:sigChip, copyBtn:copyBtn, stmt:stmt, chgWord:chgWord,
+window.__kit = {D:D, C:C, S:S, V:V, facts:facts, sentences:sentences, groupSentences:groupSentences, bullet:bullet, peerSentence:peerSentence, contract:contract, series:series, at:at, cell:cell, chart:chart, ticks:ticks, pathOf:pathOf, dot:dot, yy:yy, endLabels:endLabels, seg:seg, chip:chip, sigChip:sigChip, copyBtn:copyBtn, stmt:stmt, chgWord:chgWord,
   esc:esc, isP:isP, r0:r0, r1:r1, r2:r2, sg0:sg0, sg1:sg1, sg2:sg2, pts:pts, absPts:absPts, Cap:Cap, subjOf:subjOf, cellName:cellName, graders:graders, REL:REL, RELS:RELS, STATN:STATN, GV:GV, GS:GS, glab:glab, JN:JN, ST:ST, CELLS:CELLS, VIEWS:VIEWS, MINUS:MINUS, BLUE:BLUE, GOLD:GOLD, INK:INK, SLATE:SLATE, BRICK:BRICK, $:$};
 })();
 
@@ -337,7 +363,7 @@ function answerCard(k){ /* one worded answer per grade and subject: the Answer C
     + '<div><h3>Where ' + ST + ' stands</h3><p class="small">The ' + f.L + ' average and the call against public schools nationwide: higher, lower, or not significantly different. It is a single test, and its result matches the NCES State Snapshot Report.</p></div>'
     + '<div><h3>Against its own past</h3><p class="small">Tests against ' + f.P + ' and ' + f.Q + ' from the NAEP Data Service, and a test of ' + ST + '’s change against the nation’s change over the same years.</p></div>'
     + '<div><h3>Among the states</h3><p class="small">The counts and the comparison set use the service’s adjustment for comparing many states at once. The state names its own comparison sets. No ranks are reported.</p></div></div>'
-    + '<p class="small muted">People come to state NAEP results with two questions: how the state compares with the nation, and how it compares with its own past. This card answers both in words, and the rest of the site is built on the same two comparisons. It carries forward the Answer Card concept from the June prototypes, one synthesized answer in place of a chart to decode, with two changes. Trend is part of the answer, and every comparison with other states is a significance test. A set of economically similar states can be added to the configuration file, where it gets the same tests. <a href="#language">See all suggested language</a>.</p></details></div>';
+    + '<p class="small muted">This card starts from two questions a reader might bring to state NAEP results: how the state compares with the nation, and how it compares with its own past. That starting point is a working view, and other questions may matter as much. The card answers both in words. It carries forward the Answer Card concept from the June prototypes, one synthesized answer in place of a chart to decode, with two changes. Trend is part of the answer, and every comparison with other states is a significance test. A set of economically similar states can be added to the configuration file, where it gets the same tests. <a href="#language">See all suggested language</a>.</p></details></div>';
 }
 
 V.overview = function(){
@@ -464,7 +490,7 @@ V.states = function(){
 (function(){
 "use strict";
 const K = window.__kit; if(!K) return;
-const {D, C, S, V, at, cell, chart, ticks, pathOf, dot, endLabels, seg, chip, esc, isP, r0, r1, r2, sg0, sg1, sg2, Cap, subjOf, cellName, GV, glab, ST, CELLS, BLUE, GOLD, INK, SLATE, BRICK, MINUS, REPORTR} = K;
+const {D, C, S, V, at, cell, chart, ticks, pathOf, dot, endLabels, seg, chip, esc, isP, r0, r1, r2, sg0, sg1, sg2, Cap, subjOf, cellName, GV, glab, ST, CELLS, BLUE, GOLD, INK, SLATE, BRICK, MINUS, contract} = K;
 
 function probit(p){ /* inverse normal CDF (Acklam's rational approximation) */
   const a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00],
@@ -480,53 +506,86 @@ K.probit = probit;
 const card = (n, q, needs, body) => `<div class="card"><div class="proc"><div class="n">${n}</div><div style="min-width:0"><h2>${q}</h2><div class="needs">${needs}</div>${body}</div></div></div>`;
 const NAEPONLY = chip("Needs only the NAEP data pack", "ok"), LIVE = chip("Computed in this page"), KITTEST = chip("Margin test computed by the kit, not by NCES");
 
-/* 1. cross-program trend comparison */
-function xprog(){
-  const k = S.cell, c = cell(k), T = C.stateTest || {}, ser = (T.series && T.series[k]) || [], nm = cellName(k), nr = C.nextRelease;
-  const tmpl = `<h3>What the state supplies</h3><pre><code>state_test_aggregates.csv
-year, program, grade, subject, n_tested, pct_tested, pct_proficient, mean_scale, sd_scale, flag</code></pre><p class="small muted">Aggregates only: no student records leave the agency. Mean and standard deviation are optional. When they are missing, the comparison works from percent proficient. A flag marks any year whose tested population or test changed.</p><p class="small muted"><b>Where the file comes from.</b> ${REPORTR}, an open-source R package for repeatable analyses of state assessment data, already computes the number tested, the mean, the standard deviation and the percent at or above the state’s proficient level, by year, grade and subject, from the agency’s own student file. The export from ReportR into this layout is not packaged yet. Percent tested and the flag are entered by the state.</p>`;
-  const Q1 = "Does the state test tell the same story as NAEP?";
-  if(!ser.length) return card(1, Q1, chip("Needs the state's aggregate file", "warn"), `<div class="note">Awaiting the state's aggregate file. Nothing is drawn until the state supplies it.</div>${tmpl}`);
-  const B = T.baseYear, m0 = at(c, "ST", "mn", B), sd0 = at(c, "ST", "sd", B), P = +c.prior, L = +c.latest;
-  const np = [B, P, L].filter((y, i, a) => a.indexOf(y) === i).map(y => { const m = at(c, "ST", "mn", y); return m ? {x:y, z:(m[0] - m0[0])/sd0[0], ci:y === B ? 0 : 1.96*Math.sqrt(m[1]*m[1] + m0[1]*m0[1])/sd0[0]} : null; }).filter(Boolean);
-  const b0 = ser.filter(d => d.y === B)[0], z0 = probit(b0.p/100), prog = T.programs[b0.prog];
-  const sp = ser.filter(d => d.prog === b0.prog).map(d => ({x:d.y, z:probit(d.p/100) - z0, p:d.p, flag:d.flag}));
-  const other = ser.filter(d => d.prog !== b0.prog), reg = (T.regimes || [])[0];
-  const zs = np.map(d => d.z - d.ci).concat(np.map(d => d.z + d.ci), sp.map(d => d.z));
-  const y0 = Math.floor((Math.min.apply(null, zs) - 0.03)*10)/10, y1 = Math.ceil((Math.max.apply(null, zs) + 0.03)*10)/10, xEnd = (reg ? reg.year : L) + 0.6;
+/* 1. cross-program trend comparison. One test at a time: the current test first, an earlier test only as closed history behind a hard break. */
+const zAt = (arr, y) => arr.filter(d => d.x === y)[0];
+function changeSeries(c, rows, B){ /* change since B in standard deviation units, each test against its own base year */
+  const m0 = at(c, "ST", "mn", B), sd0 = at(c, "ST", "sd", B), b0 = rows.filter(d => d.y === B)[0];
+  if(!m0 || !sd0 || !b0) return null;
+  const last = rows[rows.length - 1].y, z0 = probit(b0.p/100);
+  const np = c.years.filter(l => /^\d{4}$/.test(l)).map(Number).filter(y => y >= B && y <= last).map(y => { const m = at(c, "ST", "mn", y); return m ? {x:y, m:m, z:(m[0] - m0[0])/sd0[0], ci:y === B ? 0 : 1.96*Math.sqrt(m[1]*m[1] + m0[1]*m0[1])/sd0[0]} : null; }).filter(Boolean);
+  return {B:B, last:last, sd0:sd0[0], np:np, sp:rows.map(d => ({x:d.y, z:probit(d.p/100) - z0, p:d.p, flag:d.flag}))};
+}
+function figTable(T, rows, note){
+  return `<div class="tablewrap"><table><thead><tr><th>Spring</th><th class="num">${esc(T.metric)}</th><th>Note</th></tr></thead><tbody>${rows.map((d, i) => `<tr><td>${d.y}</td><td class="num">${r1(d.p)}%</td><td>${d.flag ? esc(T.flags[d.flag]) : (i === 0 && note ? esc(note) : "")}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function compareBlock(k, c, T, pid, rows, stopYear){ /* NAEP and ONE state test, each as change since that test's base year. stopYear draws the break that closes the series. */
+  const prog = T.programs[pid], B = prog.baseYear || rows[0].y, cs = changeSeries(c, rows, B), nm = cellName(k);
+  if(!cs || cs.np.length < 2) return `<p class="muted">NAEP has no ${B} result for ${ST}, so change on ${esc(prog.name)} cannot be set beside change on NAEP over the same years.</p>`;
+  const np = cs.np, sp = cs.sp, zs = np.map(d => d.z - d.ci).concat(np.map(d => d.z + d.ci), sp.map(d => d.z));
+  const y0 = Math.floor((Math.min.apply(null, zs) - 0.03)*10)/10, y1 = Math.ceil((Math.max.apply(null, zs) + 0.03)*10)/10, xEnd = cs.last + (stopYear ? 1.1 : 0.6);
   const xt = np.map(d => d.x).concat(sp.map(d => d.x)).filter((y, i, a) => a.indexOf(y) === i).sort();
-  const ch = chart({w:760, h:320, mr:150, x:[B - 0.5, xEnd], y:[y0, y1], yt:ticks(y0, y1, 0.1), xt:xt, yf:t => sg1(t), label:`Change since ${B} in standard deviation units, NAEP and the state test, ${nm}`,
+  const ch = chart({w:760, h:320, mr:150, x:[B - 0.5, xEnd], y:[y0, y1], yt:ticks(y0, y1, 0.1), xt:xt, yf:t => sg1(t), label:`Change since ${B} in standard deviation units, NAEP and ${prog.name}, ${nm}`,
     body:(sx, sy, m) => {
       let s = `<line x1="${m.ml}" x2="${m.w - m.mr}" y1="${sy(0)}" y2="${sy(0)}" stroke="${SLATE}" stroke-width="1"/>`;
-      if(reg){ const xr = sx(reg.year - 0.5); s += `<rect x="${xr}" y="${m.mt}" width="${m.w - m.mr - xr}" height="${m.h - m.mb - m.mt}" fill="#F7E6DE" opacity=".75"/><line x1="${xr}" x2="${xr}" y1="${m.mt}" y2="${m.h - m.mb}" stroke="${BRICK}" stroke-dasharray="4 3" stroke-width="1.5"/><text transform="rotate(-90 ${xr + 17} ${m.h - m.mb - 8})" x="${xr + 17}" y="${m.h - m.mb - 8}" class="ax" style="fill:#7A3418">New test from ${reg.year}: new baseline</text><text class="ax" text-anchor="middle" x="${sx(reg.year)}" y="${m.h - m.mb + 18}">${reg.year}</text>`; }
+      if(stopYear){ const xr = sx(stopYear - 0.5); s += `<rect x="${xr}" y="${m.mt}" width="${m.w - m.mr - xr}" height="${m.h - m.mb - m.mt}" fill="#F7E6DE" opacity=".75"/><line x1="${xr}" x2="${xr}" y1="${m.mt}" y2="${m.h - m.mb}" stroke="${BRICK}" stroke-width="2" stroke-dasharray="4 3"/><text transform="rotate(-90 ${xr + 17} ${m.h - m.mb - 8})" x="${xr + 17}" y="${m.h - m.mb - 8}" class="ax" style="fill:#7A3418">Hard break: new test from ${stopYear}</text>`; }
       np.forEach(d => { if(d.ci){ const x = sx(d.x), a = sy(d.z - d.ci), b = sy(d.z + d.ci); s += `<g stroke="${BLUE}" stroke-width="2" opacity=".45"><line x1="${x}" x2="${x}" y1="${a}" y2="${b}"/><line x1="${x - 5}" x2="${x + 5}" y1="${a}" y2="${a}"/><line x1="${x - 5}" x2="${x + 5}" y1="${b}" y2="${b}"/></g>`; } });
       s += `<path d="${pathOf(np.map(d => [sx(d.x), sy(d.z)]))}" fill="none" stroke="${BLUE}" stroke-width="2.5"/>`;
-      const solid = sp.filter(d => !d.flag), fl = sp.filter(d => d.flag);
+      const solid = sp.filter(d => !d.flag);
       s += `<path d="${pathOf(solid.map(d => [sx(d.x), sy(d.z)]))}" fill="none" stroke="${BRICK}" stroke-width="2.5"/>`;
-      fl.forEach(d => { const p = solid[solid.length - 1]; s += `<line x1="${sx(p.x)}" y1="${sy(p.z)}" x2="${sx(d.x)}" y2="${sy(d.z)}" stroke="${BRICK}" stroke-width="2" stroke-dasharray="3 4"/>`; });
       np.forEach(d => { s += dot(sx(d.x), sy(d.z), 5, BLUE, "#fff", `NAEP ${d.x}: ${sg2(d.z)} SD` + (d.ci ? ` (95% interval ${sg2(d.z - d.ci)} to ${sg2(d.z + d.ci)})` : " (base year)"), 2); });
-      sp.forEach(d => { s += dot(sx(d.x), sy(d.z), 5, d.flag ? "#fff" : BRICK, d.flag ? BRICK : "#fff", `${esc(prog.name)} ${d.x}: ${r1(d.p)}% at or above Proficient, ${sg2(d.z)} SD since ${B}` + (d.flag ? "<br>" + esc(T.flags[d.flag]) : ""), 2); });
-      const ln = np[np.length - 1], ls = sp[sp.length - 1];
+      sp.forEach(d => { s += dot(sx(d.x), sy(d.z), 5, d.flag ? "#fff" : BRICK, d.flag ? BRICK : "#fff", `${esc(prog.name)} ${d.x}: ${r1(d.p)}% at or above Proficient, ${sg2(d.z)} SD since ${B}` + (d.flag ? "<br>" + esc(T.flags[d.flag]) + " Not connected to the line." : ""), 2); });
+      const ln = np[np.length - 1], ls = solid[solid.length - 1];
       return s + endLabels([{y:sy(ln.z), text:"NAEP", color:BLUE}, {y:sy(ls.z), text:prog.short, color:BRICK}], m.w - m.mr + 8, 17); }});
-  const zAt = (arr, y) => arr.filter(d => d.x === y)[0];
-  const n1 = zAt(np, P), s1 = zAt(sp, P), s2 = zAt(sp, L), mP = at(c, "ST", "mn", P), mL = at(c, "ST", "mn", L);
-  const d2 = (mL[0] - mP[0])/sd0[0], ci2 = 1.96*Math.sqrt(mL[1]*mL[1] + mP[1]*mP[1])/sd0[0], same1 = s1 && Math.abs(s1.z - n1.z) <= n1.ci;
-  let rows = `<tr><td>${B} to ${P}</td><td class="num">${sg2(n1.z)} <span class="muted">(&plusmn;${r2(n1.ci)})</span></td><td class="num">${s1 ? sg2(s1.z) : ""}</td><td>${s1 ? chip(same1 ? "Consistent" : "Diverging", same1 ? "ok" : "sig") : ""}</td><td>${s1 ? "The state-test change falls " + (same1 ? "inside" : "outside") + " NAEP’s margin of error." : ""}</td></tr>`;
-  if(s1 && s2){ const ds = s2.z - s1.z, same2 = Math.abs(ds - d2) <= ci2;
-    rows += `<tr><td>${P} to ${L}</td><td class="num">${sg2(d2)} <span class="muted">(&plusmn;${r2(ci2)})</span></td><td class="num">${sg2(ds)}</td><td>${s2.flag ? chip("Not comparable", "warn") : chip(same2 ? "Consistent" : "Diverging", same2 ? "ok" : "sig")}</td><td>${s2.flag ? esc(T.flags[s2.flag]) : "The state-test change falls " + (same2 ? "inside" : "outside") + " NAEP’s margin of error."}</td></tr>`; }
-  if(reg && other.length) rows += `<tr><td>${L} to 2026</td><td class="num">Due ${esc(nr.when)}</td><td class="num">${esc(T.programs[other[0].prog].short)} ${other[0].y} to 2026</td><td>${chip("Pending")}</td><td>The first like-for-like pair on the new test.</td></tr>`;
-  const lede = s1 ? `Between ${B} and ${P}, NAEP and ${esc(prog.name)} moved ${same1 ? "together" : "apart"} for ${ST} ${nm}: NAEP changed by ${sg2(n1.z)} standard deviations and the state test by ${sg2(s1.z)}, a difference ${same1 ? "within" : "larger than"} NAEP’s margin of error.` : "";
-  const dt = ser.map(d => `<tr><td>${d.y}</td><td style="white-space:nowrap">${esc(T.programs[d.prog].name)}</td><td class="num">${r1(d.p)}%</td><td>${d.flag ? esc(T.flags[d.flag]) : (reg && d.y === reg.year ? esc(reg.label + ". " + reg.note) : "")}</td></tr>`).join("");
+  let rws = "";
+  for(let i = 1; i < np.length; i++){
+    const a = np[i - 1], b = np[i], sa = zAt(sp, a.x), sb = zAt(sp, b.x), dn = b.z - a.z, ci = i === 1 ? b.ci : 1.96*Math.sqrt(b.m[1]*b.m[1] + a.m[1]*a.m[1])/cs.sd0;
+    const head = `<tr><td>${a.x} to ${b.x}</td><td class="num">${sg2(dn)} <span class="muted">(&plusmn;${r2(ci)})</span></td>`;
+    if(!sa || !sb){ rws += `${head}<td class="num"></td><td>${chip("Not comparable", "warn")}</td><td>The state file has no ${esc(prog.name)} figure for one of these years.</td></tr>`; continue; }
+    const ds = sb.z - sa.z, fl = sb.flag || sa.flag, same = Math.abs(ds - dn) <= ci;
+    rws += `${head}<td class="num">${sg2(ds)}</td><td>${fl ? chip("Not comparable", "warn") : same ? chip("Consistent", "ok") : chip("Outside the margin", "warn")}</td><td>${fl ? esc(T.flags[fl]) : same ? "The state-test change falls inside NAEP’s margin of error." : "The state-test change falls outside NAEP’s margin of error. On one cut score that is a prompt to check with means and standard deviations, not a finding."}</td></tr>`;
+  }
+  const n1 = np[1], s1 = zAt(sp, n1.x), same1 = s1 && Math.abs(s1.z - n1.z) <= n1.ci;
+  const lede = s1 && !s1.flag ? `Between ${B} and ${n1.x}, NAEP and ${esc(prog.name)} ${same1 ? "moved together" : "differed by more than NAEP’s margin of error"} for ${ST} ${nm}: NAEP changed by ${sg2(n1.z)} standard deviations and ${esc(prog.name)} by ${sg2(s1.z)}${same1 ? ", a difference within NAEP’s margin of error" : ""}.` : "";
+  return `${lede ? `<p>${lede}</p>` : ""}
+    <p class="small muted" style="margin-bottom:2px">Change since ${B}, in standard deviations of student scores, each test against its own ${B} result. ${esc(T.subjectMap[k[2]])} on ${esc(prog.name)}, ${subjOf(k)} on NAEP, grade ${k[1]}.</p>${ch}
+    <div class="legend"><span><i style="width:18px;height:3px;background:${BLUE}"></i>NAEP, with 95% interval</span><span><i style="width:18px;height:3px;background:${BRICK}"></i>${esc(prog.name)}</span><span><i style="width:10px;height:10px;border-radius:50%;border:2px solid ${BRICK};background:#fff"></i>Flagged year: tested population changed. Not connected</span></div>
+    <div class="tablewrap"><table><thead><tr><th>Period</th><th class="num">NAEP change (SD)</th><th class="num">${esc(prog.short)} change (SD)</th><th>Reading</th><th>Why</th></tr></thead><tbody>${rws}</tbody></table></div>
+    <p class="small muted">The reading counts NAEP’s sampling error only. State-test results are treated as a full count of students, so this is a screen for large discrepancies and not a formal test. On one cut score the panel never says “diverging”. That word is kept for a comparison of means and standard deviations.</p>`;
+}
+function xprog(){
+  const k = S.cell, c = cell(k), T = C.stateTest || {}, ser = ((T.series && T.series[k]) || []).slice().sort((a, b) => a.y - b.y), nr = C.nextRelease;
+  const tmpl = `<h3>What the state supplies</h3><pre><code>state_test_aggregates.csv
+year, program, grade, subject, n_tested, pct_tested, pct_proficient, mean_scale, sd_scale, flag</code></pre><p class="small muted">Aggregates only: no student records leave the agency. Mean and standard deviation are optional. When they are missing, the comparison works from percent proficient. A flag marks any year whose tested population or test changed.</p><p class="small muted"><b>Where the file comes from.</b> The agency computes these aggregates from its own student file. A script for that step is specified and not yet packaged. Percent tested and the flag are entered by the state.</p>`;
+  const Q1 = "Does the state test tell the same story as NAEP?";
+  if(!ser.length) return card(1, Q1, chip("Needs the state's aggregate file", "warn"), `<div class="note">Awaiting the state's aggregate file. Nothing is drawn until the state supplies it.</div>${tmpl}`);
+  const bad = contract().filter(x => x.blocks && !x.ok);
+  if(bad.length) return card(1, Q1, chip("Blocked by a safeguard", "warn"), `<div class="note brick"><b>Not drawn.</b> The state file breaks a safeguard, so no state-test figure is shown. ${bad.map(x => esc(x.why)).join(" ")}</div>${tmpl}`);
+  const P = T.programs, curId = T.current, cur = P[curId], curRows = ser.filter(d => d.prog === curId), first = curRows[0], L = +c.latest;
+  const breaks = (T.regimes || []).map(r => r.year).sort(), reg = (T.regimes || []).filter(r => r.year === first.y)[0];
+  const hist = Object.keys(P).filter(p => p !== curId).map(p => ({id:p, rows:ser.filter(d => d.prog === p)})).filter(h => h.rows.length);
   const unconf = T.status !== "confirmed" ? `<div class="note brick"><b>State-test figures are unconfirmed.</b> ${esc(T.statusNote)} Sources: ${(T.sources || []).map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join("; ")}.</div>` : "";
-  return card(1, Q1, chip("Needs the state's aggregate file", "warn") + chip("Aggregate script: ReportR, export not yet packaged") + LIVE,
+  let lede, curBody;
+  if(curRows.filter(d => !d.flag).length < 2){
+    const mis = (first.y - L) % 2 !== 0;
+    lede = `${ST}’s current state test is ${esc(cur.name)}. ${first.y} was its first statewide year, so it sets a baseline. One year cannot show change, so there is nothing yet to set beside NAEP.`;
+    curBody = figTable(T, curRows, reg ? reg.note : "") + `<div class="note blue"><b>What comes next.</b> NAEP’s next results, for ${L + 2}, are due ${esc(nr.when)}. ${mis ? `NAEP has no ${first.y} result, so its ${L} to ${L + 2} change can sit beside ${esc(cur.name)}’s change from ${first.y} only with that mismatch stated. The first matching period starts in ${L + 2}.` : `Once ${esc(cur.name)} has a second year, its change from ${first.y} is drawn here beside NAEP’s.`}</div>`;
+  } else {
+    lede = `${ST}’s current state test is ${esc(cur.name)}, with results from ${first.y}. Its change is set beside NAEP’s below, each test against its own past.`;
+    curBody = compareBlock(k, c, T, curId, curRows, null) + figTable(T, curRows, reg ? reg.note : "");
+  }
+  const histHtml = hist.map(h => { const hp = P[h.id], a = h.rows[0].y, b = h.rows[h.rows.length - 1].y, stop = breaks.filter(y => y > b)[0] || b + 1;
+    return `<div class="brk"><span>Hard break: change of test in ${stop}</span></div>
+    <h3 style="margin-top:0">Earlier test, closed: ${esc(hp.name)}, ${a} to ${b}</h3>
+    <p class="small muted">History only. ${esc(hp.name)} and ${esc(cur.name)} are built on different scales, so nothing below carries forward and no figure here is set beside a ${esc(cur.name)} figure.</p>
+    ${compareBlock(k, c, T, h.id, h.rows, stop)}
+    <h3>${esc(hp.name)} figures used</h3>${figTable(T, h.rows, "")}`; }).join("");
+  return card(1, Q1, chip("Needs the state's aggregate file", "warn") + chip("Aggregate script: specified, not yet packaged") + chip("Basis: one cut score, the weakest of three", "warn") + LIVE,
     `<p class="lede">${lede}</p>${unconf}
-    <p class="small muted" style="margin-bottom:2px">Change since ${B}, in standard deviations of student scores. ${esc(T.subjectMap[k[2]])} on the state test, ${subjOf(k)} on NAEP, grade ${k[1]}.</p>${ch}
-    <div class="legend"><span><i style="width:18px;height:3px;background:${BLUE}"></i>NAEP, with 95% interval</span><span><i style="width:18px;height:3px;background:${BRICK}"></i>${esc(prog.name)}</span><span><i style="width:10px;height:10px;border-radius:50%;border:2px solid ${BRICK};background:#fff"></i>Flagged year: population or test changed</span></div>
-    <div class="tablewrap"><table><thead><tr><th>Period</th><th class="num">NAEP change (SD)</th><th class="num">State test change (SD)</th><th>Reading</th><th>Why</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="small muted">The reading counts NAEP’s sampling error only. State-test results are treated as a full count of students, so this is a screen for large discrepancies and not a formal test.</p>
-    ${reg && other.length ? `<div class="note blue"><b>What this sets up for release day.</b> When ${esc(nr.label)} arrive (${esc(nr.when)}), ${ST} will have two years on its new test and NAEP results for ${L} and 2026. That is the first like-for-like comparison since ${P}, and this panel will draw it.</div>` : ""}
-    <h3>How to read it</h3><p>Percent proficient on two tests cannot be set side by side, because each test sets its own bar. Trends can be compared once both are expressed as change in standard-deviation units. NAEP uses its average and standard deviation. For the state test this page uses an inverse-normal transform of percent proficient: the change in the normal deviate of the share of students at or above the cut score. With a single cut score that is the simplest case of the scale-invariant effect size in Ho (2007). It assumes roughly normal scores, the same spread in both years, and a cut score that does not move. Where a state supplies its mean and standard deviation, which ReportR computes, or percentages at several achievement levels, this page will use them in place of the single cut score. That route is specified and not yet built. Some difference between the two tests is to be expected, because they cover different content, are given at different times of year, and carry different stakes. A break is drawn wherever the state marks a change of test or of tested population, and no line crosses it.${k[2] === "R" ? " NAEP reading is compared with the state’s English language arts test, which covers more than reading." : ""}</p>
-    <h3>State-test figures used</h3><div class="tablewrap"><table><thead><tr><th>Spring</th><th>Program</th><th class="num">${esc(T.metric)}</th><th>Note</th></tr></thead><tbody>${dt}</tbody></table></div>${tmpl}`);
+    <h3>Current test: ${esc(cur.name)}</h3>${curBody}
+    ${histHtml}
+    <div class="note"><b>What this panel will not do.</b> A score means something only on its own scale. So the panel never sets a state-test score or percentage beside a NAEP one, never compares ${ST}’s test with another state’s, never carries a line or a change across a change of test, and never converts one test’s results into the other’s. It compares the direction and size of change within each test, in standard deviation units. <a href="#kit">The model</a> lists these safeguards and how each is enforced.</div>
+    <h3>How to read it</h3><p>Percent proficient on two tests cannot be set side by side, because each test sets its own bar. Trends can be compared once both are expressed as change in standard-deviation units. NAEP uses its average and standard deviation. For the state test this page uses an inverse-normal transform of percent proficient: the change in the normal deviate of the share of students at or above the cut score. With a single cut score that is the simplest case of the scale-invariant effect size in Ho (2007). It assumes roughly normal scores, the same spread in both years, and a cut score that does not move. Where a state supplies its mean and standard deviation, or percentages at several achievement levels, this page will use them in place of the single cut score. That route is specified and not yet built. Some difference between the two tests is to be expected, because they cover different content, are given at different times of year, and carry different stakes.${k[2] === "R" ? " NAEP reading is compared with the state’s English language arts test, which covers more than reading." : ""}</p>
+    ${tmpl}`);
 }
 
 /* 2. smallest detectable change */
@@ -622,7 +681,7 @@ V.explain = function(){
     + `<div class="card"><h2>Specified next, not built yet</h2><table><tbody>
       <tr><td><b>Where the state’s proficiency bar sits on the NAEP scale</b></td><td>Uses the NCES state mapping study to show why percent proficient differs between the two tests.</td></tr>
       <tr><td><b>Who was tested</b></td><td>Exclusion and participation rates by year, so a change in who sat the test is not read as a change in achievement.</td></tr>
-      <tr><td><b>Regions and districts on the state test</b></td><td>The same aggregate analysis by region or district, to show where a statewide change is concentrated. ReportR already has a district analysis. Nothing about single schools would be published.</td></tr>
+      <tr><td><b>Regions and districts on the state test</b></td><td>The same aggregate analysis by region or district, to show where a statewide change is concentrated. Nothing about single schools would be published.</td></tr>
       </tbody></table></div>`;
 };
 })();
@@ -631,30 +690,62 @@ V.explain = function(){
 (function(){
 "use strict";
 const K = window.__kit; if(!K) return;
-const {D, C, S, V, facts, sentences, groupSentences, peerSentence, bullet, at, cell, seg, chip, copyBtn, stmt, esc, isP, r0, r1, sg1, Cap, subjOf, cellName, graders, REL, ST, CELLS, VIEWS, $, REPORTR} = K;
+const {D, C, S, V, facts, sentences, groupSentences, peerSentence, bullet, at, cell, seg, chip, copyBtn, stmt, esc, isP, r0, r1, sg1, Cap, subjOf, cellName, graders, REL, ST, CELLS, VIEWS, $, JN, contract} = K;
 
 /* ---------- draft checker: the same rules run on any statement a state adds to its configuration ---------- */
+const T2 = C.stateTest || {}, P2 = T2.programs || {}, rxEsc = s => String(s).toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const progWords = [].concat.apply([], Object.keys(P2).map(p => [P2[p].name, P2[p].short])).filter(Boolean).map(rxEsc).filter((x, i, a) => a.indexOf(x) === i);
+const stWord = new RegExp("\\bstate(wide)? (test|tests|testing|assessment|assessments|exam|exams)\\b|state(’|')s own test|\\bour (own )?(test|tests|assessment|assessments)\\b|\\bsbac\\b" + progWords.map(w => "|\\b" + w + "\\b").join(""));
+const naepWord = /\bnaep\b|nation(’|')?s report card/;
+const otherPlace = new RegExp("\\b(" + Object.keys(JN).filter(j => j !== C.state.code && j !== "NP" && j !== "DS").map(j => rxEsc(JN[j])).join("|") + ")\\b|\\b(other|another|neighbou?ring|nearby|most|all|many|any) states?\\b|\\bstates like\\b|\\bnational average\\b|\\bnationally\\b|\\bnationwide\\b|\\bthe nation\\b|\\bthe country\\b");
+const CMP = /\b(higher|lower|more|fewer|less|above|below|behind|ahead|beats?|trails?|trailed|outperform\w*|out-?scor\w*|stronger|weaker|better|worse|than|versus|vs|gap between|difference between|compared (with|to)|same as|matches|matched|in line with|exceeds?|exceeded|tops|topped|lags?|lagged)\b/;
+const LVL = /(scores?\b|scored|percent|%|proficien|\brates?\b|results?\b|performance|\d)/;
+const THAN = /\b(better|worse|higher|lower|stronger|weaker|larger|smaller|bigger|more|fewer|less)\b[^.]*\bthan\b/;
+const CONV = /\b(equivalent|equates?|equated|equal to|translates?|converts?|converted|conversion|crosswalk|concordan\w*|maps? (on)?to|mapped (on)?to|on the naep scale|naep[- ]equivalent|would (score|be|have scored)|predicts?|predicted|projects?|projected|forecasts?)\b/;
+const UP = /\b(rose|rise|risen|rising|increas\w*|gain\w*|improv\w*|climb\w*|grew|grow\w*|jump\w*|surg\w*|rebound\w*|recover\w*|went up|is up|are up|were up)\b/, DOWN = /\b(fell|fall\w*|drop\w*|declin\w*|decreas\w*|slip\w*|slid\w*|plummet\w*|plung\w*|lost|loss\w*|worsen\w*|sank|sink\w*|went down|is down|are down|were down)\b/;
+const yearsIn = s => { const ys = []; s = s.replace(/\b((?:19|20)\d\d)\s?[-–\/]\s?(\d\d)\b/g, (m, a) => { ys.push(+a + 1); return " "; }); (s.match(/\b(?:19|20)\d\d\b/g) || []).forEach(y => ys.push(+y)); return ys; };
 function checkDraft(txt){
   const f = facts(S.cell), nm = cellName(S.cell), t = " " + String(txt || "").toLowerCase() + " ", out = [];
   if(!t.trim()) return out;
+  const sents = String(txt || "").toLowerCase().split(/[.!?;]\s+/).map(s => " " + s + " "), naepText = sents.filter(s => !stWord.test(s) || naepWord.test(s)).join(" ");
   if(/\brank|\b\d+(st|nd|rd|th)\b\s+(in|among|out of)|\btop\s+(\d+|ten|five|three|states?)|\bbottom\s+(\d+|ten|five)|\bbest in\b|\bworst in\b|\bnear the top\b|\bnumber one\b|#\s?\d/.test(t))
     out.push({w:"Ranking", m:"NAEP tests a sample in each state, so many state-to-state differences are within the margin of error. Say instead: “" + sentences(S.cell).filter(s => s.id === "states")[0].t + "”"});
   if(/grade[\s-]?level/.test(t)) out.push({w:"Grade level", m:"NAEP Proficient is not a grade-level standard. Name the achievement level: “at or above NAEP Proficient” or “below NAEP Basic”."});
   if(/\bbecause\b|\bdue to\b|\bthanks to\b|\bas a result of\b|\bcaused?\b|\bled to\b|\bdrove\b|\bdriven by\b|\bproves?\b|\bcredit(ed)?\b|\bblamed?\b|\bpaid off\b|\bis working\b|\bworked\b/.test(t))
     out.push({w:"Cause", m:"NAEP describes what students know and can do. On its own it cannot show why a score moved. State the result, then describe the initiative separately, with how many tested students it reached (see the exposure check under Explain the results)."});
-  const up = /\b(rose|rise|risen|rising|increas\w*|gain\w*|improv\w*|climb\w*|grew|grow\w*|jump\w*|surg\w*|rebound\w*|recover\w*|went up|is up|are up|were up)\b/.test(t), down = /\b(fell|fall\w*|drop\w*|declin\w*|decreas\w*|slip\w*|slid\w*|plummet\w*|plung\w*|lost|loss\w*|worsen\w*|sank|sink\w*|went down|is down|are down|were down)\b/.test(t);
+  const up = UP.test(naepText), down = DOWN.test(naepText);
   if(up || down){
-    const named = [f.P, f.Q].filter(y => t.indexOf(y) >= 0), chk = named.length ? named : [f.P];
+    const named = [f.P, f.Q].filter(y => naepText.indexOf(y) >= 0), chk = named.length ? named : [f.P];
     chk.forEach(y => { const x = y === f.P ? f.vsP : f.vsQ;
       if(x[0] === "E") out.push({w:"Direction word", m:"For " + nm + ", " + f.L + " was not significantly different from " + y + ". Words like “rose” or “fell” overstate it. Say “not significantly different from " + y + "”."});
       else if((x[0] === "H" && down && !up) || (x[0] === "L" && up && !down)) out.push({w:"Direction mismatch", m:"For " + nm + ", the " + f.L + " score was " + (x[0] === "H" ? "higher" : "lower") + " than in " + y + ". The draft says the opposite."}); });
   }
   if(/\bfail\w*|can(no|’|')t read|can(no|’|')t do math|illitera\w*|innumera\w*/.test(t)) out.push({w:"Failing", m:"Scoring below NAEP Proficient, or below NAEP Basic, does not mean a student failed or cannot read. Describe the level: “performed below NAEP Basic”."});
-  if(/(state test|state assessment|\bmast\b|smarter balanced|\bsbac\b)/.test(t) && /proficien/.test(t)) out.push({w:"Two tests, one word", m:"“Proficient” means different things on NAEP and on the state test. Do not set the two percentages side by side. Compare trends instead, using the first check under Explain the results."});
+  /* scale rules: a score means something only on its own scale. Each sentence is read on its own. */
+  const NC = "Not comparable · ", seen = {}, flag = (w, m) => { if(!seen[w]){ seen[w] = 1; out.push({w:w, m:m}); } }, brk = (T2.regimes || [])[0];
+  sents.forEach(s => { if(!stWord.test(s)) return;
+    const na = naepWord.test(s), cmp = CMP.test(s), two = (s.match(/\d+(\.\d+)?\s?(%|percent)/g) || []).length >= 2, ys = yearsIn(s), named = Object.keys(P2).filter(p => new RegExp("\\b" + rxEsc(P2[p].name) + "\\b").test(s));
+    if(na && !/standard deviation/.test(s) && ((cmp && LVL.test(s)) || two || THAN.test(s))) flag(NC + "Two tests, two yardsticks", "A score means something only on its own scale. A state-test score or percentage cannot be set beside a NAEP one. Compare the direction of change within each test, never the levels, using the first check under Explain the results.");
+    if(cmp && otherPlace.test(s)) flag(NC + "One scale at a time", "Each state’s test is built on its own scale, so its results cannot be set beside another state’s test or a national figure. NAEP is the common yardstick across states. Say instead: “" + sentences(S.cell).filter(x => x.id === "states")[0].t + "”");
+    (T2.regimes || []).forEach(rg => { if(ys.some(y => y < rg.year) && ys.some(y => y >= rg.year)) flag(NC + "A change of test is a break", ST + " changed tests in " + rg.year + ". A change of test, scale or cut score is a break, and no sentence crosses it. Report " + rg.year + " as a new baseline."); });
+    if(named.length > 1 && (cmp || UP.test(s) || DOWN.test(s))) flag(NC + "A change of test is a break", (brk ? ST + " changed tests in " + brk.year + ". " : "") + "A change of test, scale or cut score is a break, and no sentence crosses it. Results on two tests cannot be set side by side.");
+    if(na && CONV.test(s) && !/mapping stud|nces (state )?mapping|mapping of state/.test(s)) flag(NC + "No conversions, no forecasts", "This site does not convert a state-test result into a NAEP result or the reverse, and does not predict one from the other. The NCES mapping study is the one bridge between a state’s standard and the NAEP scale. It places a standard on the NAEP scale. It does not convert scores.");
+  });
+  if(stWord.test(t) && /proficien/.test(t) && !seen[NC + "Two tests, two yardsticks"]) out.push({w:"Two tests, two yardsticks", m:"“Proficient” means different things on NAEP and on the state test. Do not set the two percentages side by side. Compare the direction of change within each test instead, using the first check under Explain the results."});
   return out;
 }
 const flagsHtml = txt => { const fl = checkDraft(txt); return fl.length ? fl.map(x => '<div class="flag"><b>' + esc(x.w) + '</b>' + esc(x.m) + '</div>').join("") : '<div class="pass">No wording problems found. A person should still review the draft.</div>'; };
-const exampleDraft = () => { const f = facts(S.cell); return ST + " ranked near the top in " + cellName(S.cell) + ", and scores " + (f.vsP[1] < 0 ? "fell" : "rose") + " since " + f.P + " because of our new curriculum. Only " + r0(f.ap[0]) + "% of students are at grade level."; };
+const exampleDraft = () => { const f = facts(S.cell), cur = P2[T2.current], pr = (C.peers || [])[0], rg = (T2.regimes || [])[0];
+  return ST + " ranked near the top in " + cellName(S.cell) + ", and scores " + (f.vsP[1] < 0 ? "fell" : "rose") + " since " + f.P + " because of our new curriculum. Only " + r0(f.ap[0]) + "% of students are at grade level." + (cur && pr && rg ? " Our " + cur.name + " results are higher than " + JN[pr.members[0]] + "’s, and " + cur.name + " proficiency rose from " + (rg.year - 1) + " to " + rg.year + "." : ""); };
+function stmtCheck(){ /* state-written statements run through the same rules before anything is shown */
+  const st = (C.statements || []).map(s => typeof s === "string" ? s : s && s.text).filter(Boolean), bad = st.filter(s => checkDraft(s).length);
+  return {id:"statements", label:"State-written statements pass the wording checks", ok:!bad.length, blocks:false, why:st.length ? (bad.length ? bad.length + " of " + st.length + " statements are rejected and are not shown." : "All " + st.length + " statements pass.") : "The state file holds no statements yet. Any added later run through the draft checker, including its rules on test scales."};
+}
+function contractCard(){
+  const cs = contract().concat([stmtCheck()]), ok = cs.filter(x => x.ok).length;
+  return '<div class="card"><div class="eyebrow">State-side contract</div><h2>Safeguards on state-test figures: ' + ok + ' of ' + cs.length + ' checks pass</h2><p class="muted">A score means something only on its own scale. Each state test is built on its own scale, so its results cannot be set beside NAEP’s, beside another state’s test, or beside a different test the same state used before. The kit runs these checks on the state file every time the page loads. A failed check marked “blocks” stops the state-test panel from drawing.</p><div class="tablewrap"><table><thead><tr><th>Check</th><th>Result</th><th>What the kit found</th></tr></thead><tbody>'
+    + cs.map(x => '<tr><td>' + esc(x.label) + (x.blocks ? ' <span class="muted small">(blocks)</span>' : '') + '</td><td>' + (x.ok ? chip("Pass", "ok") : chip("Fail", "sig")) + '</td><td>' + esc(x.why) + '</td></tr>').join("") + '</tbody></table></div></div>';
+}
 
 V.language = function(){
   const k = S.cell, f = facts(k), ss = sentences(k), nm = cellName(k);
@@ -670,8 +761,13 @@ V.language = function(){
   av.push({no:"“Only " + r0(f.ap[0]) + " percent of " + graders(k) + " are at grade level.”", yes:"“" + r0(f.ap[0]) + " percent performed at or above NAEP Proficient.”", why:"NAEP Proficient is not a grade-level standard. It marks competency over challenging subject matter."});
   av.push({no:"“Scores " + (f.vsP[0] === "E" ? "held steady" : "changed") + " because of our new program.”", yes:"State the result. Describe the program separately, with how many tested students it reached.", why:"NAEP shows what students know and can do. On its own it cannot show why a score moved."});
   av.push({no:"“NAEP says one percentage is proficient, but our state test says another.”", yes:"Compare the trends, not the percentages, using the first check under Explain the results.", why:"Each test sets its own bar for Proficient."});
+  const curP = P2[T2.current], rg0 = (T2.regimes || [])[0], pr0 = (C.peers || [])[0], ps0 = pr0 && peerSentence(k, pr0);
+  if(curP && ps0) av.push({no:"“Our " + curP.name + " results are stronger than " + JN[pr0.members[0]] + "’s.”", yes:"“" + ps0.t + "”", why:"Each state’s test is built on its own scale. NAEP is the common yardstick across states."});
+  if(curP && rg0) av.push({no:"“State-test proficiency rose between " + (rg0.year - 1) + " and " + rg0.year + ".”", yes:"“" + rg0.year + " was the first statewide year of " + curP.name + ", so it sets a new baseline.”", why:"A change of test, scale or cut score is a break. No sentence crosses it."});
+  const stS = (C.statements || []).map(x => typeof x === "string" ? x : x && x.text).filter(Boolean);
+  const stateCard = stS.length ? '<div class="card"><h2>Statements from the state</h2>' + stS.map(x => { const fl = checkDraft(x); return fl.length ? '<div class="flag"><b>Rejected, not published</b>' + esc(x) + ' (' + fl.map(y => esc(y.w)).join("; ") + ')</div>' : stmt({use:"State statement", t:x, ev:"Written by the state. It passed the wording checks."}); }).join("") + '</div>' : '';
   const draft = S.draft == null ? exampleDraft() : S.draft;
-  return '<div class="card"><div class="eyebrow">Suggested language for the state</div><h2>What ' + ST + ' can say about ' + nm + '</h2><p class="muted">Every sentence is assembled from the data pack. A verb such as “higher” or “lower” appears only when the NAEP test behind it is statistically significant. Otherwise the sentence says “not significantly different”.</p><div style="margin:8px 0 6px">' + seg("fmt", [["statements","Statements"],["press","Press paragraph"],["briefing","Briefing bullets"]]) + '</div>' + body + '</div>'
+  return '<div class="card"><div class="eyebrow">Suggested language for the state</div><h2>What ' + ST + ' can say about ' + nm + '</h2><p class="muted">Every sentence is assembled from the data pack. A verb such as “higher” or “lower” appears only when the NAEP test behind it is statistically significant. Otherwise the sentence says “not significantly different”.</p><div style="margin:8px 0 6px">' + seg("fmt", [["statements","Statements"],["press","Press paragraph"],["briefing","Briefing bullets"]]) + '</div>' + body + '</div>' + stateCard
     + '<div class="card"><h2>Say this, not that</h2>' + av.map(a => '<div class="avoid"><div class="no"><span class="k">Avoid</span>' + esc(a.no) + '</div><div class="yes"><span class="k">Use</span>' + esc(a.yes) + '</div><div class="why">' + esc(a.why) + '</div></div>').join("") + '</div>'
     + '<div class="card"><div class="eyebrow">Draft checker</div><h2>Check a draft before it goes out</h2><p class="muted">Paste a sentence from a press release, a board memo or a social post. The checker reads it against the ' + nm + ' results. The example below is a draft with typical problems.</p><textarea id="draft" aria-label="Draft text to check">' + esc(draft) + '</textarea><div id="flags">' + flagsHtml(draft) + '</div><p class="small muted">The same checks run on every statement a state adds to its configuration file, so state-written text cannot contradict the tests.</p></div>';
 };
@@ -697,7 +793,7 @@ V.methods = function(){
     + '<dt>Size of the pull</dt><dd>' + A.calls + ' calls for one state, ' + A.failed + ' failed. About nine minutes in a browser.' + ((D.patches || []).length ? ' Then ' + D.patches[0].calls + ' further calls replaced the state-to-state tests with adjusted ones.' : '') + '</dd>'
     + '<dt>Precision</dt><dd>' + esc(D.precision) + '</dd>'
     + '<dt>State-supplied figures</dt><dd>' + (C.stateTest && C.stateTest.status !== "confirmed" ? "State-test figures are marked unconfirmed. " + esc(C.stateTest.statusNote) : "Confirmed by the state.") + '</dd></dl></div>'
-    + conformance()
+    + conformance() + contractCard()
     + '<div class="card"><h2>Rules the site cannot break</h2><table><tbody>'
     + '<tr><td><b>Verbs follow tests</b></td><td>“Higher” and “lower” appear only when the significance test from the NAEP Data Service says so. Otherwise the wording is “not significantly different”. The site does not recompute those tests.</td></tr>'
     + '<tr><td><b>No ranks</b></td><td>States are counted as higher, lower or not significantly different. They are never ranked.</td></tr>'
@@ -705,6 +801,7 @@ V.methods = function(){
     + '<tr><td><b>Rounding</b></td><td>Scores and percentages are shown as whole numbers in text. Differences are computed from unrounded values, so a difference can look one point off from the rounded scores beside it.</td></tr>'
     + '<tr><td><b>Missing is shown as missing</b></td><td>‡ marks a group with too few sampled students to report. A blank year means the state did not take part. Nothing is estimated to fill a gap.</td></tr>'
     + '<tr><td><b>Intervals</b></td><td>Bands and whiskers show 95% intervals: the estimate plus or minus 1.96 standard errors.</td></tr>'
+    + '<tr><td><b>Each test keeps its own scale</b></td><td>A state-test result is never set beside a NAEP result, another state’s test, or an earlier test the state used. Only change within one test is compared, and a change of test is a hard break. The checks above enforce it.</td></tr>'
     + '<tr><td><b>State figures are labeled</b></td><td>Anything a state supplies carries its source and a status, and is drawn apart from NAEP figures.</td></tr>'
     + '<tr><td><b>Achievement levels</b></td><td>NAEP Basic, NAEP Proficient and NAEP Advanced are set by the National Assessment Governing Board. NAEP Proficient is not a grade-level standard.</td></tr>'
     + '</tbody></table></div>'
@@ -712,23 +809,31 @@ V.methods = function(){
 };
 
 V.kit = function(){
-  const A = D.api, cfg = {schema:C.schema, state:C.state, peers:C.peers, stateTest:{status:C.stateTest.status, baseYear:C.stateTest.baseYear, programs:C.stateTest.programs, regimes:C.stateTest.regimes, series:"(four grade and subject series)"}, initiatives:C.initiatives, statements:C.statements, nextRelease:{label:C.nextRelease.label, when:C.nextRelease.when}};
+  const A = D.api, cfg = {schema:C.schema, state:C.state, peers:C.peers, stateTest:{status:C.stateTest.status, current:C.stateTest.current, programs:C.stateTest.programs, regimes:C.stateTest.regimes, series:"(four grade and subject series)"}, initiatives:C.initiatives, statements:C.statements, nextRelease:{label:C.nextRelease.label, when:C.nextRelease.when}};
   return '<div class="card" style="background:#1B2A4A;color:#fff;border-color:#1B2A4A"><div class="eyebrow" style="color:#C9D3E6">The model</div><h2 style="color:#fff;font-size:27px">A state edition of NAEP that an agency can deploy itself</h2><p style="color:#D5DCEB;max-width:800px">Three static files on any web server. No build step, no database, no login. The analysis and the wording rules are locked. The state’s voice lives in one labeled file. ' + ST + ' is the worked example; another state is a different data pack and a different configuration file.</p></div>'
-    + '<div class="card"><h2>Built on the two uses of state NAEP</h2><p>People use state results to compare the state with the nation and to compare the state with its own past. Every canned analysis is one of those two comparisons, or the two combined. Everything else on the site exists to explain them or to say them correctly.</p><div class="grid3">'
+    + '<div class="card"><h2>Organized around two comparisons</h2><p>This is a working view, not a settled finding: state NAEP results are often read in two ways, against the nation and against the state’s own past. The prototype is organized around those two comparisons and the two combined. Other uses may matter as much, and the layout can change as that view is tested.</p><div class="grid3">'
     + '<div class="tier"><div class="eyebrow">Tier 1 &middot; automatic</div><h3>Canned analyses from NAEP</h3><p class="small">Pulled from the NAEP Data Service: levels, trends, percentiles, student groups, gaps, every state comparison, and the significance test behind each. No state input needed.</p></div>'
-    + '<div class="tier"><div class="eyebrow">Tier 2 &middot; state aggregates</div><h3>Procedures that explain results</h3><p class="small">Analyses the state runs inside the agency on its own test results: trends across programs, composition, cohorts, exposure to initiatives. ' + REPORTR + ', an open-source R package, is the working basis for the state-test side. Only aggregates go into the state file, so no student records leave the agency.</p></div>'
+    + '<div class="tier"><div class="eyebrow">Tier 2 &middot; state aggregates</div><h3>Procedures that explain results</h3><p class="small">Analyses the state runs inside the agency on its own test results: trends across programs, composition, cohorts, exposure to initiatives. The aggregate scripts for these are specified and not yet packaged. Only aggregates go into the state file, so no student records leave the agency.</p></div>'
     + '<div class="tier"><div class="eyebrow">Tier 3 &middot; state voice</div><h3>Suggested language and context</h3><p class="small">Generated sentences the state can use as they are, plus the state’s own statements, comparison sets and initiatives. State text passes the same wording checks before it publishes.</p></div></div></div>'
     + '<div class="card"><h2>How a state deploys it</h2><div class="steps">'
     + '<div><b>Get the data pack</b>Built centrally and delivered under embargo, or pulled by the state after release: a few hundred calls, under ten minutes, in a browser.</div>'
     + '<div><b>Fill in the state file</b>Name, comparison sets, state test and its changes, initiatives, contact. One file.</div>'
-    + '<div><b>Run the aggregate analysis</b>Optional. ' + REPORTR + ' computes the state-test tables from the agency’s own student file. Only aggregates go into the state file.</div>'
+    + '<div><b>Run the aggregate analysis</b>Optional. An aggregate script turns the agency’s own student file into the state-test tables. It is specified and not yet packaged. Only aggregates go into the state file.</div>'
     + '<div><b>Check</b>The conformance check tests every statement against the data and lists anything it rejects.</div>'
     + '<div><b>Publish</b>Copy three files to the agency’s own site. On release day, swap the data pack.</div></div>'
     + '<div class="tablewrap"><table><thead><tr><th>Locked for every state</th><th>Owned by the state</th></tr></thead><tbody>'
     + '<tr><td>NAEP figures and their significance tests</td><td>Comparison sets (neighbors, peers the state chooses)</td></tr>'
     + '<tr><td>Wording rules: verbs follow tests, no ranks, no causal claims</td><td>State-test aggregates, with source and status</td></tr>'
     + '<tr><td>How missing and suppressed results are shown</td><td>Initiatives, with start year and grades served</td></tr>'
-    + '<tr><td>Chart forms, intervals and the methods page</td><td>Its own statements, branding and contact details</td></tr></tbody></table></div></div>'
+    + '<tr><td>Chart forms, intervals and the methods page</td><td>Its own statements, branding and contact details</td></tr>'
+    + '<tr><td>The five safeguards that keep each test on its own scale</td><td>Which test is current, and where each change of test falls</td></tr></tbody></table></div></div>'
+    + '<div class="card"><div class="eyebrow">Safeguards for state-test results</div><h2>A score means something only on its own scale</h2><p>Every state test is built on a different scale, with its own standards, and NAEP on another. None of them can be compared directly. So the kit allows one kind of statement about a state test: how it changed against its own past. Five rules hold that line, and each one is enforced by the kit and not left to the reader.</p><div class="tablewrap"><table><thead><tr><th>Rule</th><th>What it means</th><th>How the kit enforces it</th></tr></thead><tbody>'
+    + '<tr><td><b>Two tests, two yardsticks</b></td><td>A state-test score or percentage is never set beside a NAEP one. Compare the direction of change within each test, never the levels.</td><td>The state-test panel draws change only, each test against its own base year. The draft checker marks a sentence that sets the two side by side “Not comparable”.</td></tr>'
+    + '<tr><td><b>One scale at a time</b></td><td>One state’s test is never set beside another state’s. NAEP is the common yardstick across states.</td><td>The state file has no place for another state’s test results. Comparison sets hold NAEP jurisdictions only. The draft checker marks the sentence “Not comparable”.</td></tr>'
+    + '<tr><td><b>A change of test is a break</b></td><td>A change of test, scale or cut score is a break. No line and no sentence crosses it. The state has one current test, and an earlier test appears only as closed history.</td><td>Change is computed only within one test. A flagged year is drawn unconnected. An undeclared change of test blocks the panel. The draft checker rejects a sentence that spans the break.</td></tr>'
+    + '<tr><td><b>Strongest basis first</b></td><td>Sizes of change are compared only in standard deviation units, from a mean and standard deviation or from several cut scores. One percent-proficient figure is the weakest route and is labeled as such.</td><td>The panel names its basis and never says “diverging” on one cut score. ' + ST + ' is on one cut score today. The two stronger routes are specified and not yet built.</td></tr>'
+    + '<tr><td><b>No conversions, no forecasts</b></td><td>The NCES mapping study is the one bridge between a state’s standard and the NAEP scale. It places a standard on the NAEP scale. It does not convert scores.</td><td>The kit holds no conversion and no prediction. The draft checker rejects a sentence that makes one.</td></tr>'
+    + '</tbody></table></div><p class="small muted">The results of these checks for ' + ST + ' are listed under <a href="#methods">Methods and data</a>. The same rules run on any statement a state adds to its file.</p></div>'
     + '<div class="card"><h2>How the pages map to the draft reporting structure</h2><p class="muted">The draft recommendation for NAEP reporting opens every edition with two headline reports and follows them with seven supporting reports. This prototype is its state edition.</p><div class="tablewrap"><table><thead><tr><th>Report</th><th>Question</th><th>Where it lives in this prototype</th></tr></thead><tbody>'
     + '<tr><td>1 &middot; Headline</td><td>Where do we stand?</td><td>Answer card on the <a href="#overview">Overview</a>, <a href="#states">Among the states</a></td></tr>'
     + '<tr><td>2 &middot; Headline</td><td>Is it changing?</td><td><a href="#trends">Trends</a></td></tr>'
@@ -747,10 +852,10 @@ V.kit = function(){
     + '<tr><td>Language engine and draft checker</td><td>Verbs chosen by significance tests</td></tr>'
     + '<tr><td>Five explain-the-results checks</td><td>Computed in the page</td></tr>'
     + '<tr><td>Conformance check</td><td>Matches the NCES snapshots for all four combinations</td></tr>'
-    + '<tr><td>Companion R package for the state-test side</td><td>' + REPORTR + ': number tested, mean, standard deviation and percent proficient by year, grade and subject</td></tr></tbody></table></div>'
+    + '<tr><td>State-test safeguards</td><td>Checked on the state file at load, and in the draft checker</td></tr></tbody></table></div>'
     + '<div class="card" style="margin-bottom:0"><h2>Not built yet</h2><table><tbody>'
     + '<tr><td>Setup tool</td><td>Pick a state, pull, fill in, check, export</td></tr>'
-    + '<tr><td>Export from ReportR into the state file</td><td>Then the mean-and-SD route, percentiles and small-group suppression</td></tr>'
+    + '<tr><td>Aggregate scripts for the state file</td><td>Specified, not yet packaged. Then the mean-and-SD route and small-group suppression</td></tr>'
     + '<tr><td>A second state</td><td>To prove the swap</td></tr>'
     + '<tr><td>State confirmation of state-test figures</td><td>Currently marked unconfirmed</td></tr>'
     + '<tr><td>Deployment guide and model specification</td><td></td></tr></tbody></table></div></div>'
@@ -766,7 +871,8 @@ V.kit = function(){
 function frame(){
   const c0 = cell("G8M"), d = new Date(D.pulled);
   $("proto").innerHTML = "<b>Prototype</b>" + esc(C.site.banner.replace(/^Prototype\.\s*/, ""));
-  $("mast").innerHTML = '<div class="eyebrow">State NAEP Microsite Kit &middot; ' + esc(C.site.publisher) + '</div><h1>' + esc(C.site.title) + '</h1><p>Reading and mathematics, grades 4 and 8, through ' + c0.latest + '. Next: ' + esc(C.nextRelease.label) + ', ' + esc(C.nextRelease.when) + '.</p>';
+  const hm = C.site.home, hub = hm && /^(\.\.?\/|\/|https:\/\/)[^\s"'<>]*$/.test(hm.href || "") ? '<a class="home" href="' + esc(hm.href) + '">&larr; ' + esc(hm.label || "Back") + '</a>' : '';
+  $("mast").innerHTML = hub + '<div class="eyebrow">State NAEP Microsite Kit &middot; ' + esc(C.site.publisher) + '</div><h1>' + esc(C.site.title) + '</h1><p>Reading and mathematics, grades 4 and 8, through ' + c0.latest + '. Next: ' + esc(C.nextRelease.label) + ', ' + esc(C.nextRelease.when) + '.</p>';
   $("foot").innerHTML = 'Data: NAEP Data Service, National Center for Education Statistics, retrieved ' + (isNaN(d) ? esc(D.pulled) : d.toISOString().slice(0, 10)) + '. Significance tests are taken from the service and are not recomputed. State-test figures are from the sources named under Explain the results and are unconfirmed. ' + esc(C.site.banner);
 }
 function render(){

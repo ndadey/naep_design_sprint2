@@ -56,9 +56,8 @@ Last updated December 16, 2026.
   the builder, not by outside readers.
 - State Leader Console: the three states are fictional and their values are
   illustrative. Only the national anchors and NAEP cut scores are real.
-- State NAEP Microsite Kit: Montana's state-test figures were read by machine
-  from state reports and are marked unconfirmed. At phone width, four views
-  (Overview, Groups, Explain and Methods) are wider than the screen.
+- State NAEP Microsite Kit: Montana's state-test figures were transcribed from
+  state reports and are marked unconfirmed.
 - Ask NAEP, by the rules: its figures were copied by hand from the NAEP Data
   Service for the demo. The page says to check before citing.
 - The checks on each page were run by its builder. No outside reader has
@@ -71,5 +70,4 @@ page and checks for script errors, failed requests, sideways scroll and broken
 hub links, then page-specific checks: every Answer Card state renders, Texas
 and Maryland read as described above, the console chart labels stay inside the
 frame in every state and subject view, and the Front Door answers a set of
-questions as expected. On December 16, 2026, 125 of 126 checks passed. The one
-failure is the State NAEP Microsite Kit's sideways scroll at phone width.
+questions as expected. On December 16, 2026, all 126 checks passed.
