@@ -59,10 +59,10 @@ Last updated December 16, 2026.
 
 **New pages**
 
-- `state-kit/`, `montana/`, `maine/`, `chatbot/`, `reporting-structure.html` and `deck/`.
-- The public `maine/` page leaves out one note from its private draft: an open
-  question about a Maine Department of Education release that has not been
-  put to the Department yet.
+- `state-kit/`, `montana/`, `maine/`, `maine/brief/`, `chatbot/`, `reporting-structure.html` and `deck/`.
+- The public `maine/` page and the brief in `maine/brief/` each leave out one
+  note from their private drafts: an open question about a Maine Department of
+  Education release that has not been put to the Department yet.
 
 ## Known limits
 
@@ -90,5 +90,5 @@ and Maryland read as described above, the console chart labels stay inside the
 frame in every state and subject view, and the Front Door answers a set of
 questions as expected. The run also checks that each page shows its mock-up
 notice in the first screen, says it is not official, has one notice strip and not
-two, and keeps the notice in print view. On December 16, 2026, all 328 checks
-passed across the 18 pages.
+two, and keeps the notice in print view. On December 16, 2026, all 345 checks
+passed across the 19 pages.
