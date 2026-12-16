@@ -33,6 +33,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tabs a{flex:none;padding:13px 13px 11px;text-decoration:none;color:var(--slate);font-weight:600;font-size:13.5px;border-bottom:3px solid transparent;white-space:nowrap}
 .tabs a:hover{color:var(--ink)}
 .tabs a.on{color:var(--ink);border-bottom-color:var(--gold)}
+/* the Overview's lead: the four-test summary covers all four tests, so it sits above the grade and subject switch */
+.lead{padding:18px 0 0}
+.lead[hidden]{display:none}
 .bar{background:var(--paper);padding:14px 0 0}
 .bar .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 .seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:8px;overflow:hidden;background:#fff}
@@ -149,6 +152,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 36px;font-size:12.5px;col
 <div class="proto" role="note"><div class="wrap" id="proto"><b>Mock-up</b>Not an official report.</div></div>
 <header class="mast"><div class="wrap" id="mast"></div></header>
 <nav class="tabs" aria-label="Sections"><div class="wrap" id="tabs"></div></nav>
+<div class="lead" hidden><div class="wrap" id="lead"></div></div>
 <div class="bar"><div class="wrap" id="bar"></div></div>
 <main><div class="wrap" id="view"></div></main>
 <footer><div class="wrap" id="foot"></div></footer>
@@ -864,15 +868,23 @@ function answerCard(k){ /* one worded answer per grade and subject: the Answer C
     + '<p class="small muted">This card starts from two questions a reader might bring to state NAEP results: how the state compares with the nation, and how it compares with its own past. That starting point is a working view, and other questions may matter as much. The card answers both in words. It carries forward the Answer Card concept from the June prototypes, one synthesized answer in place of a chart to decode, with two changes. Trend is part of the answer, and every comparison with other states is a significance test. A set of economically similar states can be added to the configuration file, where it gets the same tests. <a href="#language">See all suggested language</a>.</p></details></div>';
 }
 
+/* The Overview's lead: the four-test summary (mock-up). It draws itself, in its own shadow tree. It covers all four tests,
+   so it sits above the grade and subject switch, where its figure cannot be read as one grade and subject.
+   Wide screens get the full card. A phone gets the short strip first, and the button under it swaps in the full card (S.ftFull).
+   The key says when the lead has to be redrawn: a change of grade or subject leaves it alone. */
+K.overviewLead = function(){
+  const on = (function(){ try { return !!(window.FourTestInit && window.FourTestInit()); } catch(e){ return false; } })();
+  if(!on) return { key:"", html:"" };
+  const phone = !!window.matchMedia && window.matchMedia(K.PHONE).matches;
+  return { key:"overview:" + (phone ? "phone" : "wide"),
+    html:'<naep-four-test id="ft4" role="region" aria-label="Four-test summary" view="' + (phone && !S.ftFull ? "strip" : "card") + '"></naep-four-test>'
+      + (phone ? '<button type="button" class="ftmore" data-ft aria-controls="ft4" aria-expanded="' + (S.ftFull ? "true" : "false") + '">' + (S.ftFull ? K.FT_LABEL.less : K.FT_LABEL.more) + '</button>' : "") };
+};
+
 V.overview = function(){
   const k = S.cell, f = facts(k), nr = C.nextRelease;
-  /* the four-test summary (mock-up) opens the page: one figure, then the four tests, then one test. It draws itself, in its own shadow tree.
-     Wide screens get the full card. A phone gets the short strip first, and the button under it swaps in the full card (S.ftFull). */
-  const ftOn = (function(){ try { return !!(window.FourTestInit && window.FourTestInit()); } catch(e){ return false; } })();
-  const ftPhone = ftOn && !!window.matchMedia && window.matchMedia(K.PHONE).matches;
-  let h = '<naep-four-test id="ft4" role="region" aria-label="Four-test summary" view="' + (ftPhone && !S.ftFull ? "strip" : "card") + '"></naep-four-test>'
-    + (ftPhone ? '<button type="button" class="ftmore" data-ft aria-controls="ft4" aria-expanded="' + (S.ftFull ? "true" : "false") + '">' + (S.ftFull ? K.FT_LABEL.less : K.FT_LABEL.more) + '</button>' : "")
-    + answerCard(k) + tiles();
+  /* the page reads: one figure across the four tests (the lead, above the switch), then one test (the answer card), then the four tests (the tiles) */
+  let h = answerCard(k) + tiles();
   h += '<div class="legend" style="margin:-6px 0 14px"><span><i style="width:18px;height:3px;background:' + BLUE + '"></i>' + ST + '</span><span><i style="width:18px;height:2px;background:' + GOLD + '"></i>Nation (public schools)</span><span>Average scores, 2003 to ' + f.L + '. Dark chips mark statistically significant changes. Select a tile to see its answer card.</span></div>';
   h += '<div class="card"><h2>Start from a question</h2><div class="qlist">'
     + '<a href="#trends">Did scores go up or down?<span>Trends since 2003, with the changes that are statistically significant</span></a>'
@@ -1392,6 +1404,10 @@ function render(){
   const v = V[S.view] ? S.view : "overview";
   $("tabs").innerHTML = VIEWS.map(x => '<a href="#' + x[0] + '" class="' + (x[0] === v ? "on" : "") + '"' + (x[0] === v ? ' aria-current="page"' : "") + '>' + x[1] + '</a>').join("");
   S.grade = S.cell[1]; S.subj = S.cell[2];
+  const lead = $("lead");
+  if(lead){ let L = { key:"", html:"" };
+    if(v === "overview" && K.overviewLead){ try { L = K.overviewLead(); } catch(err){ L = { key:"", html:"" }; } }
+    if((lead.getAttribute("data-key") || "") !== L.key){ lead.innerHTML = L.html; lead.setAttribute("data-key", L.key); lead.parentNode.hidden = !L.html; } }
   $("bar").innerHTML = v === "kit" ? "" : seg("grade", [["4","Grade 4"],["8","Grade 8"]], "Grade") + seg("subj", [["M","Mathematics"],["R","Reading"]], "Subject");
   try { $("view").innerHTML = V[v](); }
   catch(err){ $("view").innerHTML = '<div class="card"><h2>This page could not be drawn</h2><p class="mono small">' + esc(err && err.stack || err) + '</p></div>'; window.__kitError = String(err && err.stack || err); }
