@@ -1,368 +1,86 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>State report suite for NAEP: one set of results for every reader (mock-up)</title>
-<meta name="description" content="Mock-up: a concept prototype for discussion, not an official publication. A suite of reports a state could build around a NAEP release: one shared core, three layers of depth, and a packet for each audience. Montana is the worked example.">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moved to the example state microsite · Next Gen NAEP mock-ups</title>
+<meta name="robots" content="noindex">
+<script>
+/* Since December 17, 2026 the state report and its Montana example live on the example state microsite.
+   This address forwards to the same page there. Only what follows ? and # comes from the address asked for. */
+location.replace("https://ndadey.github.io/naep_example_state_microsite/framework.html" + location.search + location.hash);
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=https://ndadey.github.io/naep_example_state_microsite/framework.html"></noscript>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="montana/assets/site.css">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* This page sits above the Montana example and borrows its stylesheet, so that the live examples below look
-   exactly as they do on the Montana pages. Only what this page adds is styled here. */
-html { color-scheme: light; }
-#mockup-banner { background: #DBA02B; color: #16213A; font: 500 13.5px/1.45 var(--body); margin: 0; text-align: left; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-#mockup-banner .mb-in { max-width: var(--wrap); margin: 0 auto; padding: 9px 20px 10px; }
-#mockup-banner b { display: inline-block; font: 700 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; background: #16213A; color: #fff; border-radius: 4px; padding: 5px 7px 4px; margin-right: 6px; vertical-align: 1px; }
-
-.rs-mast { background: var(--navy); color: #fff; border-bottom: 3px solid var(--gold); padding: 22px 0 34px; }
-.rs-mast a { color: #fff; }
-.rs-up { font: 500 12.5px/1.4 var(--mono); letter-spacing: .05em; text-transform: uppercase; margin: 0 0 26px; }
-.rs-up a { text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.5); padding-bottom: 2px; }
-.rs-up a:hover { border-bottom-color: #fff; }
-.rs-mast .eyebrow { color: #C9D2E3; }
-.rs-mast h1 { font-size: clamp(32px, 5vw, 50px); max-width: 18ch; }
-.rs-mast .lede { font-size: 18.5px; line-height: 1.55; color: #E3E8F2; max-width: 64ch; margin: 16px 0 0; }
-
-.rs-sec { margin: 46px 0 0; }
-.rs-sec > h2 { font-size: clamp(23px, 3vw, 30px); margin: 0 0 8px; }
-.rs-sec > p { max-width: 72ch; color: var(--ink2); }
-.rs-sec > p.rs-lead { font-size: 17.5px; color: var(--ink); }
-
-/* The picture: results flow one way, from the evidence to the core to the packets. */
-.rs-flow { margin: 18px 0 6px; }
-.rs-flow-row { display: grid; grid-template-columns: minmax(0, .82fr) 40px minmax(0, 1.5fr) 40px minmax(0, 1fr); align-items: stretch; }
-.rs-box { border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); padding: 16px 18px 14px; }
-.rs-box h3 { font: 600 16px/1.3 var(--body); letter-spacing: 0; margin: 0 0 4px; }
-.rs-box p { font-size: 14.5px; color: var(--ink2); margin: 0; }
-.rs-box p.frame-tag { margin: 0 0 8px; line-height: 1.3; }
-.rs-box.src { align-self: center; }
-.rs-core { border: 2px solid var(--navy); }
-.rs-layer { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 4px 10px; align-items: start; border-top: 1px solid var(--grid); padding: 11px 0 9px; }
-.rs-layer:first-of-type { border-top: 0; padding-top: 4px; }
-.rs-layer .n { font: 600 13px/1 var(--mono); color: #fff; background: var(--navy); border-radius: 999px; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; }
-.rs-layer:nth-of-type(2) { margin-left: 14px; } .rs-layer:nth-of-type(3) { margin-left: 28px; }
-.rs-pack ul { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.rs-pack li { font-size: 13.5px; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; }
-.rs-pack p { margin-top: 10px; }
-.rs-arrow { position: relative; align-self: center; height: 2px; background: var(--navy); margin: 0 9px 0 7px; }
-.rs-arrow::after { content: ""; position: absolute; right: -7px; top: -5px; border-left: 9px solid var(--navy); border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
-.rs-flow figcaption { font-size: 13.5px; color: var(--muted); margin-top: 10px; max-width: 80ch; }
-figure.rs-flow { margin-left: 0; margin-right: 0; }
-
-.rs-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
-.rs-two .mini h3 { font-size: 16px; }
-.rs-two .mini ul { margin: 6px 0 2px; padding-left: 18px; }
-.rs-two .mini li { font-size: 14.5px; color: var(--ink2); margin-bottom: 6px; }
-.rs-two .mini li b { color: var(--ink); font-weight: 600; }
-.rs-two .mini.no { border-top: 3px solid var(--navy); } .rs-two .mini.yes { border-top: 3px solid var(--axis); }
-.rs-test { border-left: 4px solid var(--gold); background: var(--card); border-radius: 0 8px 8px 0; padding: 12px 16px; margin-top: 14px; max-width: 80ch; }
-.rs-test p { margin: 0; color: var(--ink); }
-
-/* The live example: three cards, one for each layer, each set a little further in than the one above. */
-.rs-live .view { margin: 14px 0; padding: 22px 26px 18px; }
-.rs-live .view.l2 { margin-left: 18px; } .rs-live .view.l3 { margin-left: 36px; }
-.rs-live .frame-tag b { color: var(--ink); }
-.rs-live .view > h3 { font-size: 21px; margin: 0 0 10px; }
-.rs-live .view .lede-two { font-size: 18px; }
-/* The numbers table has a little less room here than on the Montana results page, so a result chip may wrap. */
-.rs-live table.readings .chip { white-space: normal; border-radius: 12px; text-align: left; }
-.rs-live .note-line { font-size: 14px; color: var(--muted); max-width: 78ch; margin: 12px 0 0; }
-.rs-go { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 0; }
-.rs-go a { font: 600 14.5px/1.2 var(--body); text-decoration: none; padding: 11px 16px; border-radius: 8px; border: 1.5px solid var(--navy); color: var(--navy); background: var(--card); }
-.rs-go a.main { background: var(--navy); color: #fff; }
-.rs-go a:hover { text-decoration: underline; }
-
-table.rs-aud td, table.rs-aud th { font-size: 14px; }
-table.rs-aud td:nth-child(2) { font-style: italic; color: var(--ink2); min-width: 13em; }
-table.rs-aud td:nth-child(3) { min-width: 16em; }
-table.rs-aud .st { font: 600 11.5px/1.2 var(--body); letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; padding: 4px 8px; border-radius: 5px; border: 1.5px solid var(--ink); display: inline-block; }
-table.rs-aud .st.built { background: var(--ink); color: #fff; }
-table.rs-aud .st.tpl { background: #FFF4D6; border-color: #B98512; }
-table.rs-aud .st.part { border-style: dashed; }
-table.rs-aud .st + .st { margin-top: 4px; }
-
-.rs-why > h3 { font: 600 17px/1.3 var(--body); letter-spacing: 0; margin: 20px 0 4px; }
-.rs-why > p { max-width: 74ch; color: var(--ink2); }
-.rs-ties { margin: 10px 0 0; padding-left: 18px; max-width: 76ch; } .rs-ties li { margin-bottom: 7px; color: var(--ink2); } .rs-ties li b { color: var(--ink); font-weight: 600; }
-ol.rs-src { margin: 10px 0 0; padding-left: 22px; max-width: 86ch; font-size: 14.5px; color: var(--ink2); } ol.rs-src li { margin-bottom: 7px; overflow-wrap: anywhere; }
-.rs-foot { border-top: 1px solid var(--line); margin-top: 56px; padding: 22px 0 40px; font-size: 13.5px; color: var(--muted); }
-.rs-foot p { max-width: 84ch; }
-
-@media (max-width: 860px) {
-  .rs-flow-row { grid-template-columns: 1fr; }
-  .rs-arrow { width: 2px; height: 26px; margin: 6px auto 8px; }
-  .rs-arrow::after { right: -5px; top: auto; bottom: -7px; border-top: 9px solid var(--navy); border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 0; }
-  .rs-box.src { align-self: stretch; }
-  .rs-two { grid-template-columns: 1fr; }
-  .rs-live .view { padding: 18px 16px 14px; }
-  .rs-live .view.l2 { margin-left: 8px; } .rs-live .view.l3 { margin-left: 16px; }
-  .rs-layer:nth-of-type(2) { margin-left: 8px; } .rs-layer:nth-of-type(3) { margin-left: 16px; }
-}
-@media print {
-  .rs-mast { background: none; color: #000; border-bottom: 1pt solid #000; padding: 8pt 0 12pt; }
-  .rs-mast a, .rs-mast .lede, .rs-mast .eyebrow { color: #000; }
-  .rs-up, .rs-go { display: none; }
-  .rs-live .view.l2, .rs-live .view.l3 { margin-left: 0; }
-}
+  :root{
+    --paper:#F5F6F8; --card:#FFFFFF; --ink:#16213A; --slate:#566180;
+    --faint:#5F6982; --line:#E4E8EF; --line-strong:#CFD6E2;
+    --blue:#2E5EAA; --gold:#DBA02B; --gold-ink:#8A5D00;
+    --serif:"Fraunces",Georgia,serif;
+    --sans:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+    font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:720px;margin:0 auto;padding:0 24px 90px;}
+  .eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink);margin:54px 0 0;}
+  h1{font-family:var(--serif);font-weight:500;font-size:clamp(28px,5vw,38px);line-height:1.1;letter-spacing:-.015em;margin:10px 0 0;}
+  p{margin:16px 0 0;max-width:64ch;}
+  .lede{font-size:16.5px;color:var(--slate);}
+  a{color:var(--blue);}
+  .go{display:inline-block;margin-top:22px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;
+    font-size:14.5px;border-radius:8px;padding:11px 18px;}
+  .go:hover{background:#22305A;}
+  .moves{list-style:none;margin:26px 0 0;padding:0;display:flex;flex-direction:column;gap:12px;}
+  .moves li{background:var(--card);border:1px solid var(--line-strong);border-radius:9px;padding:16px 18px;}
+  .moves .was{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:0;}
+  .moves .now{margin:6px 0 0;font-size:15px;}
+  .moves .now a{font-weight:600;}
+  .moves .more{margin:6px 0 0;font-size:13.5px;color:var(--slate);}
+  .note{font-size:14px;color:var(--slate);border-left:3px solid var(--gold);padding:2px 0 2px 14px;margin-top:26px;}
+  footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);
+    font-family:var(--mono);font-size:11px;color:var(--faint);line-height:1.7;letter-spacing:.02em;}
+  .sn{position:sticky;top:0;z-index:100;background:#16213A;border-bottom:1px solid rgba(255,255,255,.09);font-family:"Inter",system-ui,sans-serif;}
+  .sn-in{max-width:1080px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+  .sn-brand{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#fff;text-decoration:none;white-space:nowrap;}
+  .sn-brand .st{color:#DBA02B;}
+  .sn-links{display:flex;gap:3px;flex-wrap:wrap;}
+  .sn-links a{font-size:13px;color:#AEB7C7;text-decoration:none;padding:5px 11px;border-radius:6px;}
+  .sn-links a:hover{color:#fff;background:rgba(255,255,255,.08);}
+  @media(max-width:560px){.sn-in{padding:9px 16px;}.sn-links a{padding:5px 9px;font-size:12.5px;}.wrap{padding:0 18px 70px;}.eyebrow{margin-top:38px;}}
+  @media print{.sn{display:none;}}
 </style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<!-- research-nav:start (for this research only, not part of the page. Added by add_research_nav.py when the page is deployed) -->
+<!-- mockup-banner:start (site-wide caveat: same block on every page, see README) -->
 <style>
-#research-nav{all:initial;display:block;box-sizing:border-box;width:100%;background:repeating-linear-gradient(135deg,#F1F0EA 0 12px,#E6E5DC 12px 24px);border-bottom:1px dashed #1F2430;color:#1F2430;font:500 12.5px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
-#research-nav *{all:unset;box-sizing:border-box}
-#research-nav .rn-in{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;max-width:1240px;margin:0 auto;padding:6px 16px}
-#research-nav .rn-tag{font:600 10.5px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;background:#fff;border:1px dashed #1F2430;border-radius:3px;padding:2px 6px;white-space:nowrap}
-#research-nav .rn-note{color:#33384A}
-#research-nav .rn-grp{font-weight:700}
-#research-nav .rn-links{display:inline-flex;flex-wrap:wrap;align-items:center;gap:5px 6px}
-#research-nav a,#research-nav .rn-here{display:inline-block;padding:2px 10px;border:1px solid #6B7080;border-radius:999px;background:#fff;color:#1F2430;white-space:nowrap}
-#research-nav a{cursor:pointer}
-#research-nav a:hover{border-color:#1F2430;text-decoration:underline}
-#research-nav a:focus-visible{outline:2px solid #1F2430;outline-offset:2px}
-#research-nav .rn-here{background:#1F2430;border-color:#1F2430;color:#fff;font-weight:600}
-#research-nav a.rn-all{border-style:dashed;margin-left:auto}
-#research-nav .rn-short{display:none}
-@media (max-width:640px){#research-nav .rn-in{padding:6px 12px;gap:5px 8px}#research-nav .rn-long{display:none}#research-nav .rn-short{display:inline}#research-nav .rn-idea{order:1}#research-nav a.rn-all{order:2}#research-nav .rn-links{order:3;flex-basis:100%}}
-@media print{#research-nav{display:none!important}}
+#mockup-banner{background:#DBA02B;color:#16213A;font:500 13.5px/1.45 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+#mockup-banner .mb-in{max-width:1080px;margin:0 auto;padding:9px 24px 10px;}
+#mockup-banner b{display:inline-block;font:700 11px/1 "IBM Plex Mono",ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;background:#16213A;color:#fff;border-radius:4px;padding:5px 7px 4px;margin-right:6px;vertical-align:1px;}
+@media(max-width:560px){#mockup-banner .mb-in{padding:8px 16px 9px;}}
 </style>
-<div id="research-nav" role="navigation" aria-label="Research navigation. For this research only, not part of the design."><div class="rn-in"><span class="rn-tag">Research navigation</span><span class="rn-note"><span class="rn-long">For this research only, not part of the design.</span><span class="rn-short">Not part of the design.</span></span><span class="rn-idea">Same idea: <span class="rn-grp">A state&rsquo;s own report</span></span><span class="rn-links"><span class="rn-here" aria-current="page">Report suite</span><a href="montana/">Montana example</a><a class="rn-out" href="https://ndadey.github.io/naep_example_state_microsite/" aria-label="State kit, at its own address">State kit <span aria-hidden="true">&#8599;&#xFE0E;</span></a></span><a class="rn-all" href="index.html#g-state">All groups</a></div></div>
-<!-- research-nav:end -->
-<div id="mockup-banner" role="note" aria-label="Mock-up notice"><div class="mb-in"><b>Mock-up</b> A concept prototype for discussion, not an official NCES or NAGB product. Montana is the worked example, and nothing here is a publication of the Montana Office of Public Instruction.</div></div>
-<header class="rs-mast">
-  <div class="wrap">
-    <p class="rs-up"><a href="./">← All prototypes</a></p>
-    <p class="eyebrow">State report suite · a framework, with Montana as the worked example</p>
-    <h1>One set of results for every reader</h1>
-    <p class="lede">On release day a legislator, a reporter, a teacher and a parent compare notes. This page sets out a suite of reports a state could build around a NAEP release so that all of them heard the same thing: one shared core, three layers of depth, and a packet for each audience that repackages the core without rewording it.</p>
-  </div>
-</header>
+<div id="mockup-banner" role="note" aria-label="Mock-up notice"><div class="mb-in"><b>Mock-up</b> A concept prototype for discussion, not an official NCES or NAGB product.</div></div>
+<!-- mockup-banner:end -->
 
-<main id="main">
-<div class="wrap">
+<nav class="sn" aria-label="Mock-ups"><div class="sn-in">
+<a class="sn-brand" href="index.html"><span class="st">★</span>&nbsp; Next Gen NAEP · <span class="st">Mock-ups</span></a>
+<div class="sn-links">
+<a href="index.html">Overview</a>
+<a href="landscape.html">Landscape</a>
+<a href="front-door.html">Front Door</a>
+</div></div></nav>
 
-<section class="rs-sec" id="idea">
-  <h2>The idea in one picture</h2>
-  <figure class="rs-flow">
-    <div class="rs-flow-row">
-      <div class="rs-box src">
-        <p class="frame-tag">Evidence</p>
-        <h3>NAEP results</h3>
-        <p>NCES’s data and its own significance tests, as released.</p>
-      </div>
-      <div class="rs-arrow" aria-hidden="true"></div>
-      <div class="rs-box rs-core">
-        <p class="frame-tag">The shared core · the same for every reader</p>
-        <div class="rs-layer"><span class="n">1</span><div><h3>The sentences</h3><p>Three plain sentences, written once from NCES’s tests.</p></div></div>
-        <div class="rs-layer"><span class="n">2</span><div><h3>Charts and numbers</h3><p>The scores and margins of error behind each sentence.</p></div></div>
-        <div class="rs-layer"><span class="n">3</span><div><h3>Technical tables</h3><p>Every estimate, its standard error and NCES’s test.</p></div></div>
-      </div>
-      <div class="rs-arrow" aria-hidden="true"></div>
-      <div class="rs-box rs-pack">
-        <p class="frame-tag">Packets · repackage, never reword</p>
-        <ul>
-          <li>State leaders</li><li>Legislators</li><li>Press</li><li>Families and the public</li><li>District and school leaders</li><li>Teachers</li><li>Researchers</li>
-        </ul>
-        <p>Each packet chooses the questions, the depth and the format for one audience.</p>
-      </div>
-    </div>
-    <figcaption>Results flow one way. The core is written once and is the same for every reader. A packet draws on the core and never rewrites it.</figcaption>
-  </figure>
-  <div class="rules">
-    <div class="rule"><h3>One core</h3><p>Three sentences state the results, with the numbers behind them. They are written once, from NCES’s own significance tests, and then locked.</p></div>
-    <div class="rule"><h3>Three layers</h3><p>A sentence, then a chart or a table, then the technical tables. Read as far down as you need. A deeper layer shows why the sentence is true. It never says something new.</p></div>
-    <div class="rule"><h3>A packet for each audience</h3><p>A packet arranges the core for one group of readers. It chooses which questions to take up, how deep to go and what to do next. It has no headline of its own.</p></div>
-  </div>
-  <p style="margin-top:18px">Two groups of staff work on the core before anyone reads it. Assessment staff sign off each sentence against the technical tables. Communications staff carry the same sentences into a release, a briefing and a note to districts, using the wording kit.</p>
-</section>
-
-<section class="rs-sec" id="rules">
-  <h2>What a packet may change, and what it may not</h2>
-  <div class="rs-two">
-    <div class="mini yes">
-      <h3>A packet may change</h3>
-      <ul>
-        <li><b>Which questions it takes up.</b> A teacher asks about the classroom. A legislator asks about a law.</li>
-        <li><b>How deep it goes.</b> The public packet stops at the sentence and a few numbers. The researchers’ packet goes on to intervals and study designs.</li>
-        <li><b>The format.</b> A web page, a one-page brief, a note, a slide or a post.</li>
-        <li><b>What it explains.</b> The public packet says what “not significantly different” means.</li>
-        <li><b>What the reader does next.</b></li>
-      </ul>
-    </div>
-    <div class="mini no">
-      <h3>A packet may not change</h3>
-      <ul>
-        <li><b>The wording of a result.</b> Higher, lower and not significantly different mean the same thing in every packet.</li>
-        <li><b>Any number.</b> A packet shows no result that the technical tables lack.</li>
-        <li><b>What leads.</b> Every packet opens with the same three sentences.</li>
-        <li><b>The limits.</b> What NAEP cannot say goes into every packet.</li>
-      </ul>
-    </div>
-  </div>
-  <div class="rs-test"><p><strong>A test for any two packets.</strong> Could a reader quote one against the other? If so, one of them has reworded the core.</p></div>
-</section>
-
-<section class="rs-sec rs-live" id="montana">
-  <h2>See it on Montana</h2>
-  <p class="rs-lead">Everything in this section is drawn live from the Montana example’s own files, by the same code its pages use. Montana was chosen as an example only. No state agency has reviewed it.</p>
-  <div id="live">
-    <div class="view">
-      <p class="frame-tag"><b>Layer 1</b> · The sentences</p>
-      <div data-view="summary"></div>
-      <p class="note-line">These three sentences sit at the top of every page of the Montana example, word for word. They start from two comparisons: the state next to the nation, and the state next to its own past. That starting point is a working view of how NAEP is mostly used. It is not a finding, and a state could choose other sentences.</p>
-    </div>
-    <div class="view l2">
-      <p class="frame-tag"><b>Layer 2</b> · Charts and numbers</p>
-      <div data-view="readings"></div>
-      <p class="note-line">Each cell is one comparison behind the sentences. The packets add charts for one grade and subject at a time.</p>
-    </div>
-    <div class="view l3">
-      <p class="frame-tag"><b>Layer 3</b> · Technical tables</p>
-      <div data-view="signoff" data-brief="1"></div>
-    </div>
-    <div class="view">
-      <p class="frame-tag"><b>One sentence, four formats</b></p>
-      <div data-view="reused"></div>
-      <p class="note-line">The shaded text is the same sentence each time. Yellow marks a blank for an agency to fill in.</p>
-    </div>
-  </div>
-  <noscript><p>The live example needs JavaScript, because every number in it is drawn from the Montana data files and none is typed by hand.</p></noscript>
-  <p class="rs-go"><a class="main" href="montana/index.html">Open the Montana example</a><a href="montana/technical.html">Technical tables</a><a href="montana/comms.html">Wording kit</a></p>
-</section>
-
-<section class="rs-sec" id="audiences">
-  <h2>Nine audiences, one core</h2>
-  <p>The communications plan drafted alongside this suite names nine audiences and the question each one brings. Here the list is a check on the core, not a list of separate reports. Does the suite answer each question without saying anything new?</p>
-  <div class="scroll">
-  <table class="data rs-aud">
-    <thead><tr><th scope="col">Audience</th><th scope="col">Their question</th><th scope="col">What the suite gives them</th><th scope="col">In the Montana example</th><th scope="col">Status</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">State chief and board</th><td>Are we up or down, and against whom?</td><td>Where the state stands, its own test beside NAEP, where attention is most needed, and a briefing memo for the day before.</td><td><a href="montana/state-leaders.html">State leaders</a> · <a href="montana/comms.html#briefing">Briefing memo</a></td><td><span class="st built">Built</span><br><span class="st tpl">Template</span></td></tr>
-      <tr><th scope="row">Legislators and governor’s staff</th><td>Is this good or bad news, and what should we do?</td><td>What can be said in a hearing, when a law can fairly be judged, and a check of claims they may hear.</td><td><a href="montana/legislators.html">Legislators</a></td><td><span class="st built">Built</span></td></tr>
-      <tr><th scope="row">State assessment staff</th><td>Is every claim we are about to make correct, and how does it sit beside our own test?</td><td>Layer 3 itself: a sign-off for each sentence, full tables to copy, and the rules for the state’s own test.</td><td><a href="montana/technical.html">Technical tables</a></td><td><span class="st built">Built</span></td></tr>
-      <tr><th scope="row">Agency communications staff</th><td>What exactly do we say, and what do we avoid?</td><td>Five messages, words to avoid, a release, short formats, hard questions and a timeline, all filled from the core.</td><td><a href="montana/comms.html">Wording kit</a></td><td><span class="st built">Built</span><br><span class="st tpl">Template</span></td></tr>
-      <tr><th scope="row">District and school leaders</th><td>What does this say about my district or school?</td><td>Where NAEP stops, how to read the state test beside it, and questions to put to local data.</td><td><a href="montana/districts.html">Districts</a> · <a href="montana/comms.html#short">District note</a></td><td><span class="st built">Built</span><br><span class="st tpl">Template</span></td></tr>
-      <tr><th scope="row">Teachers and educator associations</th><td>Does this reflect on my classroom?</td><td>Why NAEP has no result for a class, what taking part involved, and what to say when someone asks.</td><td><a href="montana/teachers.html">Teachers</a></td><td><span class="st built">Built</span></td></tr>
-      <tr><th scope="row">Press</th><td>What is the headline, and can I trust it?</td><td>Headlines the data supports, verbs the data has earned, and a kit with a fact sheet, charts and data.</td><td><a href="montana/press.html">Press</a> · <a href="montana/press-kit.html">Press kit</a></td><td><span class="st built">Built</span></td></tr>
-      <tr><th scope="row">Families and the public</th><td>Is my child’s school doing well?</td><td>The same sentences with their terms explained, and what NAEP cannot say about a child or a school.</td><td><a href="montana/public.html">Public</a></td><td><span class="st built">Built</span></td></tr>
-      <tr><th scope="row">Advocates, community groups and researchers</th><td>How did specific groups of students do, and where are the data?</td><td>Results by student group with tables to copy, and how much weight a comparison can bear.</td><td><a href="montana/researchers.html">Researchers</a> · <a href="montana/technical.html#tables">Student group tables</a></td><td><span class="st part">Partly</span></td></tr>
-    </tbody>
-  </table>
-  </div>
-  <p style="margin-top:12px"><strong>Built</strong> means a working page in the Montana example. <strong>Template</strong> means text with blanks for an agency to fill in. <strong>Partly</strong> means the material is there and no packet was written for advocates and community groups.</p>
-  <p><strong>Not built:</strong> a one-page printed version of each packet, slides for a board meeting, a packet for advocates and community groups, and any translation.</p>
-</section>
-
-<section class="rs-sec rs-why" id="why">
-  <h2>Why one core, and not a report for each audience</h2>
-  <p>An earlier version of the Montana example gave each audience its own page with its own lead. That choice was checked against the research on reporting test results, read at the source. The research supports half of it.</p>
-  <h3>Fit the form to the reader</h3>
-  <p>The measurement literature is clear that a report should be designed for its readers and tried out with them. Zenisky, O’Donnell and Hambleton (2025) write that “There is no one-size-fits-all design for what constitutes a ‘good’ score report.” The 2014 testing standards, as they quote them, ask those responsible for testing programs to “provide interpretations appropriate to the audience”. When Hambleton and Slater (1997) interviewed 59 policy makers and educators about NAEP’s executive summaries, they found that “both groups had considerable difficulty in understanding the results”. They recommended simpler reports, “field testing of all data displays prior to report release” and “adaptation of NAEP Executive Summary reports for specific users”. Zapata-Rivera and Katz (2014) put it more strongly: “Attention to audience when designing a score report supports assessment validity”. Zapata-Rivera and Zwick (2011) collect papers to the same effect.</p>
-  <h3>Keep the message the same</h3>
-  <p>Nothing read for this page supports telling different audiences different things, and the rules for NAEP’s own release point the other way. The Governing Board’s 2017 policy says “The primary audience for initial releases of NAEP results is the American public”, and that “all reports will be written in language appropriate for this diverse array of stakeholders”. The federal directive on statistical releases says “Statistical agencies must ensure that all users have equitable and timely access to data that are disseminated to the public.” That directive binds federal statistical agencies, not states. It is cited here as the standard NAEP’s own release has to meet.</p>
-  <h3>Plain words serve experts too</h3>
-  <p>Loranger (2017), writing for the Nielsen Norman Group, reports that “even highly educated online readers crave succinct information that is easy to scan”. A paper for the Governing Board’s 20th anniversary records that “A readability analysis found that NCES reports are written at a college graduate level” (Stevens, 2009). So the plain sentence is the first layer for every reader, the technical ones included.</p>
-  <div class="notes" style="margin-top:18px">
-    <div class="note">
-      <h3>What the research does not settle</h3>
-      <ul>
-        <li><b>Whether one shared core beats separate versions.</b> No study was found that tests one against the other. The design here is a judgment drawn from the sources below.</li>
-        <li><b>Whether this suite works.</b> It has not been tried with readers from any of the nine audiences. The research asks for exactly that before a release.</li>
-      </ul>
-    </div>
-    <div class="note say">
-      <h3>Why it matters for NAEP</h3>
-      <p class="ok" style="font-family:var(--body);font-size:15px">A National Academies review found the guidance on using NAEP’s achievement levels inconsistent and piecemeal, and warned: “Without appropriate guidance, misuses are likely.” A shared core narrows the room for that. It does not replace guidance.</p>
-    </div>
-  </div>
-</section>
-
-<section class="rs-sec" id="build">
-  <h2>How a state would build it</h2>
-  <p>The steps follow the four stretches of the communications plan.</p>
-  <div class="msgs">
-    <div class="msg"><span class="n">1</span><div class="b"><h3>The month before: set up</h3><p>Copy the suite and edit one file with the state’s own facts: its test, the laws and programs people will ask about, the claims to check, sources and contacts. Name one spokesperson and one data lead.</p></div></div>
-    <div class="msg"><span class="n">2</span><div class="b"><h3>The embargo window: fill in and sign off</h3><p>Put the new results in the data file. The three sentences and every table rewrite themselves. Assessment staff sign off each part of each sentence on the technical tables.</p></div></div>
-    <div class="msg"><span class="n">3</span><div class="b"><h3>The day before: brief</h3><p>The briefing memo goes to the chief and the board. It opens with the same three sentences.</p></div></div>
-    <div class="msg"><span class="n">4</span><div class="b"><h3>Release day: say the same thing everywhere</h3><p>The pages, the release, the talking points and the district note go out together, at the national release or after it.</p></div></div>
-    <div class="msg"><span class="n">5</span><div class="b"><h3>The two weeks after: follow through</h3><p>Correct misreadings in coverage. Hold one session for district leaders.</p></div></div>
-  </div>
-  <p>The <a href="reporting-structure.html">recommended reporting structure</a> proposes a state edition that each state would receive already filled in, under embargo, with the NAEP figures and the headline statements locked. NCES would generate its reports and the Governing Board would approve them. That is a proposal. Today a state would fill the data file itself from what NCES gives it under embargo, and the sources read for this page do not say how early that is.</p>
-  <h3 style="font:600 17px/1.3 var(--body);letter-spacing:0;margin:22px 0 2px">How it fits the other pieces</h3>
-  <ul class="rs-ties">
-    <li><b>The reporting structure.</b> This suite is one way to build its state edition. It was written to the eight reporting rules, with one stated exception: the verdict on the four-test figure is this mock-up’s own calculation, not an NCES test, and the figure has no scale score of its own. Its packets select from the nine standard reports. The conformance check that the structure proposes does not exist yet, so the suite has not been through one. <a href="reporting-structure.html">Read the structure</a>.</li>
-    <li><b>The word “core”.</b> The two pages use it differently. In the structure, the “evidence core” is a proposed frozen record of the data, and it sits where the Evidence box does in the picture above. The shared core on this page corresponds to the structure’s two headline reports, read in three layers. Its three sentences cover the first report and part of the second: change since the last assessment and since 2019.</li>
-    <li><b>The state’s own test.</b> A score means something only on its own scale. Five safeguards keep the state test and NAEP apart, and the technical tables check them. <a href="montana/technical.html#scale">See the check</a>.</li>
-    <li><b>The four-test summary.</b> One figure for all four tests opens the results page and sits one step below the three sentences on every other page. It is this mock-up’s own calculation. <a href="four-test/">How it is built</a>.</li>
-    <li><b>The communications plan.</b> Its nine audiences, five messages, words to avoid, timeline and first six pieces are all in the <a href="montana/comms.html">wording kit</a>.</li>
-  </ul>
-</section>
-
-<section class="rs-sec" id="open">
-  <h2>Open questions</h2>
-  <ul class="rs-ties">
-    <li><b>Is three sentences the right core?</b> They cover average scores for all students. The technical tables show one place where an achievement level moved while the average did not.</li>
-    <li><b>Does the one figure for all four tests belong in the core?</b> For now it opens the results page and sits one step below the sentences on every other page. NCES publishes no combined figure.</li>
-    <li><b>Should the core itself be plainer?</b> “Not significantly different” is NCES’s term. The public packet explains it and does not replace it.</li>
-    <li><b>What happens to the trend sentences in 2026?</b> The 2026 assessments were the first given under new frameworks, and NCES is studying how their scores compare with earlier years.</li>
-    <li><b>Is the starting point right?</b> A state next to the nation and next to its own past is a working view of how NAEP is mostly used. It is not a finding.</li>
-    <li><b>Who has reviewed this?</b> No state agency, and neither NCES nor the Governing Board.</li>
-  </ul>
-</section>
-
-<section class="rs-sec" id="sources">
-  <h2>Sources</h2>
-  <p>Each was read at the source on December 16, 2026, and every quotation above was checked against it word for word.</p>
-  <ol class="rs-src">
-    <li>Zenisky, A. L., O’Donnell, F., and Hambleton, R. K. (2025). Reporting scores and other results. In L. L. Cook and M. J. Pitoniak (Eds.), <i>Educational Measurement</i> (5th ed., pp. 895 to 958). Oxford University Press. <a href="https://ncme.org/wp-content/uploads/2026/01/Educational-Measurement-Fifth-Edition-Chapter-13.pdf" rel="noopener">Chapter 13</a>.</li>
-    <li>Hambleton, R. K., and Slater, S. C. (1997). <i>Are NAEP executive summary reports understandable to policy makers and educators?</i> CSE Technical Report 430. <a href="https://cresst.org/publication/are-naep-executive-summary-reports-understandable-to-policy-makers-and-educators/" rel="noopener">CRESST</a>.</li>
-    <li>Zapata-Rivera, D., and Katz, I. R. (2014). Keeping your audience in mind: applying audience analysis to the design of interactive score reports. <i>Assessment in Education</i>, 21(4). <a href="https://doi.org/10.1080/0969594X.2014.936357" rel="noopener">doi:10.1080/0969594X.2014.936357</a>. Abstract read.</li>
-    <li>Zapata-Rivera, D., and Zwick, R. (Eds.) (2011). <i>Test score reporting: perspectives from the ETS score reporting conference</i>. ETS RR-11-45. <a href="https://www.ets.org/Media/Research/pdf/RR-11-45.pdf" rel="noopener">ETS</a>.</li>
-    <li>National Assessment Governing Board (2017). <a href="https://www.nagb.gov/content/dam/nagb/en/documents/policies/reporting-release-dissemination-of-NAEP-results-policy-statement.pdf" rel="noopener">Policy statement on reporting, release and dissemination of NAEP results</a>, adopted March 4, 2017.</li>
-    <li>Office of Management and Budget (2008). <a href="https://www.bls.gov/bls/statistical-policy-directive-4.pdf" rel="noopener">Statistical Policy Directive No. 4</a>: release and dissemination of statistical products produced by federal statistical agencies, section 6.</li>
-    <li>Loranger, H. (2017). <a href="https://www.nngroup.com/articles/plain-language-experts/" rel="noopener">Plain language is for everyone, even experts</a>. Nielsen Norman Group, October 8, 2017.</li>
-    <li>Stevens, J. H. (2009). <a href="https://www.nagb.gov/content/dam/nagb/en/documents/who-we-are/20-anniversary/stevens-reporting-formatted.pdf" rel="noopener">Getting the word out about the National Assessment: the National Assessment Governing Board and changes in NAEP reporting</a>. A paper for the Governing Board’s 20th anniversary, March 2009, p. 20.</li>
-    <li>National Academies of Sciences, Engineering, and Medicine (2017). <i>Evaluation of the achievement levels for mathematics and reading on the National Assessment of Educational Progress</i>, <a href="https://www.nap.edu/read/23409/chapter/8" rel="noopener">chapter 6</a>, conclusion 6-1.</li>
-    <li>National Center for Education Statistics (2026). <a href="https://nces.ed.gov/learn/blog/whats-horizon-2026-nations-report-card" rel="noopener">Blog post on the 2026 Nation’s Report Card</a>, January 21, 2026, on the new frameworks.</li>
-  </ol>
-</section>
-
-</div>
+<main class="wrap">
+  <p class="eyebrow">This page has moved</p>
+  <h1>The state report suite is now on the example state microsite</h1>
+  <p class="lede">Since December 17, 2026 the state report, with Montana as its worked example, lives at an address of its own, <a href="https://ndadey.github.io/naep_example_state_microsite/" style="overflow-wrap:anywhere">ndadey.github.io/naep_example_state_microsite</a>, together with the board report, the Proficient explainer and an internal part for agency staff.</p>
+  <a class="go" href="https://ndadey.github.io/naep_example_state_microsite/framework.html">Open it there</a>
+  <p>You should have been taken there already. If you were not, the link above goes to the same place.</p>
+  <footer>Mock-up: a concept prototype for the Next Gen NAEP Design Sprint, not an official NCES or NAGB product. <a href="index.html">All mock-ups</a></footer>
 </main>
-
-<footer class="rs-foot">
-  <div class="wrap">
-    <p><strong>Mock-up.</strong> A concept prototype for discussion, not an official NCES or NAGB product. Montana is the worked example, and nothing here is a publication of the Montana Office of Public Instruction. Every figure in the live example comes from the Montana example’s data files: see its <a href="montana/methods.html">methods and sources</a>.</p>
-    <p><a href="./">All prototypes</a> · <a href="montana/index.html">Montana example</a> · <a href="reporting-structure.html">Reporting structure</a></p>
-  </div>
-</footer>
-
-<script src="montana/data/naep-data.js"></script>
-<script src="montana/data/state-config.js"></script>
-<script src="montana/assets/site.js"></script>
-<script src="montana/assets/views.js"></script>
-<script src="montana/assets/views2.js"></script>
-<script src="montana/assets/views3.js"></script>
-<script>
-/* The live example is drawn by the Montana site's own code, which writes its links for pages inside montana/.
-   This page sits one folder up, so those links are pointed into that folder each time the example is drawn. */
-(function () {
-  var box = document.getElementById("live");
-  if (!box) return;
-  function fix() {
-    Array.prototype.forEach.call(box.querySelectorAll("a[href]"), function (a) {
-      var h = a.getAttribute("href");
-      if (/^(https?:|mailto:|#|\.\.\/|montana\/)/.test(h)) return;
-      a.setAttribute("href", "montana/" + h);
-    });
-  }
-  if (window.MutationObserver) new MutationObserver(fix).observe(box, { childList: true, subtree: true });
-  fix();
-})();
-</script>
 </body>
 </html>

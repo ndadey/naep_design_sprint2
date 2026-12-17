@@ -49,8 +49,14 @@ Last updated December 17, 2026.
   address and passes on what follows `?` and `#`, so `state-kit/#trends` still
   opens the Trends view. The kit's card on the hub and its pill in the research
   bar open it at the new address.
-- Still to come: the state report suite, its Montana example and the kit as one
-  state report, at that address.
+- The state report suite, its Montana example and the kit are now one state
+  report, the example state microsite, at that address. It adds the board
+  report, the explainer of NAEP Proficient beside Montana's own Proficient, the
+  legislator handouts, a page on setting it up for another state, and a part
+  marked internal for agency staff. The files there are its builders' own.
+  `report-suite.html` forwards to `framework.html` there, and each page in
+  `montana/` forwards to the same page there, with what follows `?` and `#`
+  passed on. `montana/assets/` and `montana/data/` left this repository.
 - The site as it stood before these steps is commit `59c4012` of this repository.
 
 **Mock-up notices** (December 16, 2026)

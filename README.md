@@ -19,8 +19,8 @@ They are static pages: no build step, no server.
 | `answer-card.html` | Forwards to the Answer Card on `front-door.html`. The card was a page of its own until December 17, 2026 |
 | `state-console.html` | A notice that the State Leader Console was retired on December 17, 2026, with links to the two Montana sections that took over its decisions |
 | `state-kit/` | Forwards to the State NAEP Microsite Kit, worked through for Montana. The kit moved to an address of its own on December 17, 2026: https://ndadey.github.io/naep_example_state_microsite/ (repository `ndadey/naep_example_state_microsite`). What follows `?` and `#` in the address is passed on |
-| `report-suite.html` | The state report suite: one shared core of results, three layers of depth and a packet for each audience. It draws its example from the files in `montana/`, so the two are updated together |
-| `montana/` | Montana on NAEP: the worked example of the suite, and one mock-up with it (twelve pages, `assets/`, `data/`) |
+| `report-suite.html` | Forwards to `framework.html` on the example state microsite, https://ndadey.github.io/naep_example_state_microsite/ (repository `ndadey/naep_example_state_microsite`). The suite was a page of this site until December 17, 2026 |
+| `montana/` | Each page forwards to the same page in `montana/` on the example state microsite, with what follows `?` and `#` passed on. The Montana report, its `assets/` and `data/` moved there on December 17, 2026 |
 | `maine/` | Maine state test and NAEP trends, 2015 to 2025: a worked example of comparing change within each test. The page opens with the one-page brief for legislators (`maine/#brief`), and the full comparison follows (`maine/#full`) |
 | `maine/brief/` | Forwards to the brief at the top of `maine/`. The brief was a page of its own until December 17, 2026 |
 | `chatbot/` | Ask NAEP, by the rules: a rule-based chatbot with no language model |
@@ -46,7 +46,7 @@ idea in different ways, and each group on the hub says how its pages relate.
 | Group | Pages |
 | --- | --- |
 | Where it starts | `landscape.html`, `reporting-structure.html` |
-| A state's own report, one message for every reader | `report-suite.html`, `montana/`, the state kit at https://ndadey.github.io/naep_example_state_microsite/ |
+| A state's own report, one message for every reader | the state kit at https://ndadey.github.io/naep_example_state_microsite/ |
 | A state's own test beside NAEP | `maine/` |
 | Ask a question, check a claim | `front-door.html`, `chatbot/`, `nde-agent/`, `four-test/` |
 | The argument in one deck | `deck/` |
