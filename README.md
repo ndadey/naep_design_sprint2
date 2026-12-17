@@ -20,8 +20,8 @@ They are static pages: no build step, no server.
 | `state-kit/` | State NAEP Microsite Kit, worked through for Montana (`index.html`, `naep-data.js`, `state-config.js`) |
 | `report-suite.html` | The state report suite: one shared core of results, three layers of depth and a packet for each audience. It draws its example from the files in `montana/`, so the two are updated together |
 | `montana/` | Montana on NAEP: the worked example of the suite, and one mock-up with it (twelve pages, `assets/`, `data/`) |
-| `maine/` | Maine state test and NAEP trends, 2015 to 2025: a worked example of comparing change within each test |
-| `maine/brief/` | Maine test trends: a one-page brief for legislators, built from the Maine page |
+| `maine/` | Maine state test and NAEP trends, 2015 to 2025: a worked example of comparing change within each test. The page opens with the one-page brief for legislators (`maine/#brief`), and the full comparison follows (`maine/#full`) |
+| `maine/brief/` | Forwards to the brief at the top of `maine/`. The brief was a page of its own until December 17, 2026 |
 | `chatbot/` | Ask NAEP, by the rules: a rule-based chatbot with no language model |
 | `reporting-structure.html` | A recommended reporting structure for NAEP, draft for discussion |
 | `deck/` | Reporting ideas, an 18-slide deck with five examples from NAEP results, screenshots of the mock-ups, a proposed shift to one shared core and a draft plan for release day, with the mock-up built for each of its nine audiences |
@@ -45,7 +45,7 @@ idea in different ways, and each group on the hub says how its pages relate.
 | --- | --- |
 | Where it starts | `landscape.html`, `reporting-structure.html` |
 | A state's own report, one message for every reader | `report-suite.html`, `montana/`, `state-kit/` |
-| A state's own test beside NAEP | `maine/`, `maine/brief/` |
+| A state's own test beside NAEP | `maine/` |
 | Ask a question, check a claim | `front-door.html`, `chatbot/`, `four-test/` |
 | The argument in one deck | `deck/` |
 

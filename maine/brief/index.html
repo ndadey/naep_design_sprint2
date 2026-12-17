@@ -1,494 +1,86 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Maine test trends: a brief for legislators (mock-up)</title>
-<meta name="description" content="A mock-up of a one-page brief for legislators: Maine's NAEP scores from 2015 to 2024, beside the history of Maine's own state test. Concept work for the Next Gen NAEP Design Sprint, not an official product.">
-<link rel="icon" href="data:,">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Maine brief is now the top of the Maine page · Next Gen NAEP mock-ups</title>
+<meta name="robots" content="noindex">
+<script>
+/* The one-page brief for legislators became the top of the Maine page on December 17, 2026.
+   This address forwards there. It is a redirect, not a frame, so the page's print buttons keep working. */
+location.replace("../#brief");
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=../#brief"></noscript>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* One sheet: the mock-up notice, the answer in two sentences, one figure, three points, the sources.
-   On paper it is one Letter or A4 page. The figure is drawn twice (wide and narrow) and CSS shows one:
-   narrow below 640px, wide above it and always in print. */
-:root {
-  color-scheme: light;
-  --paper: #F5F6F8;
-  --card: #FFFFFF;
-  --ink: #16213A;
-  --ink2: #33405C;
-  --muted: #566180;
-  --line: #DDE2EA;
-  --grid: #E8ECF2;
-  --axis: #B9C1CF;
-  --tint: #EEF1F6;
-  --gold: #DBA02B;
-  --goldtint: #FFF6E2;
-  --link: #1D4F91;
-  --series-1: #257de0;   /* all four NAEP lines: the point is that they fall together */
-  --display: "Fraunces", Georgia, "Times New Roman", serif;
-  --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-}
-*, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 var(--body); -webkit-font-smoothing: antialiased; }
-p, li { text-wrap: pretty; }
-a { color: var(--link); text-underline-offset: 2px; }
-a:hover { text-decoration-thickness: 2px; }
-:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
-
-.top { border-top: 4px solid var(--ink); border-bottom: 3px solid var(--gold); background: var(--ink); height: 10px; }
-.wrap { max-width: 860px; margin: 0 auto; padding: 0 16px 56px; }
-.bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 2px 12px; font-size: 14px; }
-.bar button { font: 500 14px/1.2 var(--body); color: var(--ink); background: var(--card); border: 1px solid var(--axis); border-radius: 8px; padding: 8px 12px; cursor: pointer; }
-.bar button:hover { border-color: var(--ink); }
-
-.sheet { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 40px 56px 36px; }
-/* The notice that this page is a mock-up: first thing on the sheet, above the title, and kept in print.
-   Same look and wording pattern as the Maine comparison page one folder up. */
-.mock { display: flex; gap: 6px 14px; align-items: baseline; margin: 0 0 24px; padding: 11px 14px; background: var(--goldtint); border: 1px solid #EBD3A0; border-left: 5px solid var(--gold); border-radius: 8px; font-size: 14.5px; line-height: 1.5; }
-.mock b { font: 700 12px/1.5 var(--body); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
-@media (max-width: 560px) { .mock { flex-direction: column; } }
-h1 { font: 600 clamp(28px, 4.6vw, 38px)/1.12 var(--display); letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
-.dateline { font-size: 14px; color: var(--muted); margin: 10px 0 0; }
-.lede { font-size: 19px; line-height: 1.5; color: var(--ink2); margin: 14px 0 0; }
-
-.fig { margin: 26px 0 22px; }
-.fig h2 { font: 600 17px/1.3 var(--body); margin: 0; }
-.fig-sub { font-size: 13.5px; color: var(--muted); margin: 3px 0 8px; }
-.plot { position: relative; }
-.plot.narrow { display: none; max-width: 460px; }
-.plot svg { display: block; width: 100%; height: auto; overflow: visible; }
-.plot text { font-family: var(--body); fill: var(--ink); }
-.plot .t2 { fill: var(--muted); }
-.plot .b { font-weight: 600; }
-.plot .grid { stroke: var(--grid); }
-.plot .axis { stroke: var(--axis); }
-.plot .band { fill: var(--muted); fill-opacity: .1; }
-.plot .ln { fill: none; stroke: var(--series-1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.plot .dot { fill: var(--series-1); stroke: var(--card); stroke-width: 2; }
-.plot .lead { stroke: var(--series-1); stroke-width: 1; }
-.plot .box { fill: var(--muted); fill-opacity: .16; stroke: var(--axis); }
-.plot .box.none { fill-opacity: 0; stroke-dasharray: 4 3; }
-.plot .xh { stroke: var(--muted); stroke-width: 1; }
-.plot .hit { fill: transparent; cursor: default; }
-.plot .hit:focus { outline: none; }
-.plot .hit:focus-visible { stroke: var(--gold); stroke-width: 3; }
-.tip { position: absolute; top: 0; left: 0; z-index: 5; pointer-events: none; background: var(--ink); color: #fff; border-radius: 8px; padding: 9px 11px; font-size: 12.5px; line-height: 1.4; width: max-content; max-width: 250px; box-shadow: 0 6px 20px rgba(22,33,58,.22); }
-.tip[hidden] { display: none; }
-.tip .tt { font-weight: 600; }
-.tip .ts { color: #C9D1E0; margin-bottom: 4px; }
-.tip .tr { display: grid; grid-template-columns: 16px 1fr; gap: 0 6px; align-items: baseline; margin-top: 4px; }
-.tip .tk { height: 0; border-top: 3px solid #7fb4f3; border-radius: 2px; align-self: center; }
-.tip .tv { font-weight: 600; }
-.tip .tn { color: #C9D1E0; }
-.keys { display: none; margin: 10px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--ink2); }
-.keys p { margin: 8px 0 2px; font-weight: 600; color: var(--ink); }
-.keys ul, .keys ol { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 2px 16px; }
-.keys .n { font-weight: 600; color: var(--ink); margin-right: 5px; }
-figcaption { font-size: 12.5px; color: var(--muted); margin-top: 10px; }
-details.nums { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
-details.nums summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--link); padding: 4px 0; }
-.tablewrap { overflow-x: auto; margin: 8px 0 4px; }
-table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
-caption { text-align: left; font-weight: 600; font-size: 14px; padding: 8px 0 6px; color: var(--ink); }
-th, td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { font-weight: 600; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
-th.num { text-align: right; }
-td.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
-td.grp { font-weight: 600; white-space: nowrap; }
-.small { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
-
-.points { margin: 0 0 20px; padding-left: 22px; }
-.points li { margin: 0 0 11px; }
-.points li::marker { color: var(--muted); }
-.sources { font-size: 14.5px; line-height: 1.55; color: var(--ink2); border-top: 1px solid var(--line); padding-top: 14px; margin: 0; }
-.sources strong { color: var(--ink); }
-.foot { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
-
-@media (max-width: 799px) {
-  body { background: var(--card); font-size: 16.5px; }
-  .wrap { padding: 0 0 40px; }
-  .bar { padding: 12px 18px 4px; }
-  .sheet { border: 0; border-radius: 0; padding: 14px 18px 24px; }
-  .lede { font-size: 18px; }
-}
-@media (max-width: 639px) {
-  .plot.wide { display: none; }
-  .plot.narrow { display: block; }
-  .keys { display: block; }
-}
-
-@page { margin: 0.5in 0.75in; }
-@media print {
-  body { background: #fff; font-size: 10.5pt; line-height: 1.45; }
-  .top, .bar, .keys, .tip, details.nums { display: none !important; }
-  .wrap { max-width: none; padding: 0; }
-  .sheet { border: 0; border-radius: 0; padding: 0; }
-  .mock { display: block; margin-bottom: 11pt; padding: 6pt 9pt; font-size: 9pt; line-height: 1.4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .mock b { font-size: 8pt; margin-right: 6pt; }
-  .foot { font-size: 8.5pt; margin-top: 7pt; }
-  h1 { font-size: 23pt; }
-  .dateline { font-size: 9.5pt; margin-top: 6pt; }
-  .lede { font-size: 12pt; margin-top: 8pt; }
-  .fig { margin: 12pt 0 10pt; }
-  .fig h2 { font-size: 11.5pt; }
-  .fig-sub { font-size: 9pt; }
-  figcaption { font-size: 8.5pt; margin-top: 5pt; }
-  .plot.wide { display: block !important; }
-  .plot.narrow { display: none !important; }
-  .points { margin-bottom: 10pt; }
-  .points li { margin-bottom: 5pt; }
-  .sources { font-size: 9.5pt; padding-top: 8pt; }
-  .mock, .fig, .points li, .sources, .foot { break-inside: avoid; }
-}
+  :root{
+    --paper:#F5F6F8; --card:#FFFFFF; --ink:#16213A; --slate:#566180;
+    --faint:#5F6982; --line:#E4E8EF; --line-strong:#CFD6E2;
+    --blue:#2E5EAA; --gold:#DBA02B; --gold-ink:#8A5D00;
+    --serif:"Fraunces",Georgia,serif;
+    --sans:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+    font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:720px;margin:0 auto;padding:0 24px 90px;}
+  .eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink);margin:54px 0 0;}
+  h1{font-family:var(--serif);font-weight:500;font-size:clamp(28px,5vw,38px);line-height:1.1;letter-spacing:-.015em;margin:10px 0 0;}
+  p{margin:16px 0 0;max-width:64ch;}
+  .lede{font-size:16.5px;color:var(--slate);}
+  a{color:var(--blue);}
+  .go{display:inline-block;margin-top:22px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;
+    font-size:14.5px;border-radius:8px;padding:11px 18px;}
+  .go:hover{background:#22305A;}
+  .moves{list-style:none;margin:26px 0 0;padding:0;display:flex;flex-direction:column;gap:12px;}
+  .moves li{background:var(--card);border:1px solid var(--line-strong);border-radius:9px;padding:16px 18px;}
+  .moves .was{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:0;}
+  .moves .now{margin:6px 0 0;font-size:15px;}
+  .moves .now a{font-weight:600;}
+  .moves .more{margin:6px 0 0;font-size:13.5px;color:var(--slate);}
+  .note{font-size:14px;color:var(--slate);border-left:3px solid var(--gold);padding:2px 0 2px 14px;margin-top:26px;}
+  footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);
+    font-family:var(--mono);font-size:11px;color:var(--faint);line-height:1.7;letter-spacing:.02em;}
+  .sn{position:sticky;top:0;z-index:100;background:#16213A;border-bottom:1px solid rgba(255,255,255,.09);font-family:"Inter",system-ui,sans-serif;}
+  .sn-in{max-width:1080px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+  .sn-brand{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#fff;text-decoration:none;white-space:nowrap;}
+  .sn-brand .st{color:#DBA02B;}
+  .sn-links{display:flex;gap:3px;flex-wrap:wrap;}
+  .sn-links a{font-size:13px;color:#AEB7C7;text-decoration:none;padding:5px 11px;border-radius:6px;}
+  .sn-links a:hover{color:#fff;background:rgba(255,255,255,.08);}
+  @media(max-width:560px){.sn-in{padding:9px 16px;}.sn-links a{padding:5px 9px;font-size:12.5px;}.wrap{padding:0 18px 70px;}.eyebrow{margin-top:38px;}}
+  @media print{.sn{display:none;}}
 </style>
 </head>
 <body>
-<!-- research-nav:start (for this research only, not part of the page. Added by add_research_nav.py when the page is deployed) -->
+<!-- mockup-banner:start (site-wide caveat: same block on every page, see README) -->
 <style>
-#research-nav{all:initial;display:block;box-sizing:border-box;width:100%;background:repeating-linear-gradient(135deg,#F1F0EA 0 12px,#E6E5DC 12px 24px);border-bottom:1px dashed #1F2430;color:#1F2430;font:500 12.5px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
-#research-nav *{all:unset;box-sizing:border-box}
-#research-nav .rn-in{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;max-width:1240px;margin:0 auto;padding:6px 16px}
-#research-nav .rn-tag{font:600 10.5px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;background:#fff;border:1px dashed #1F2430;border-radius:3px;padding:2px 6px;white-space:nowrap}
-#research-nav .rn-note{color:#33384A}
-#research-nav .rn-grp{font-weight:700}
-#research-nav .rn-links{display:inline-flex;flex-wrap:wrap;align-items:center;gap:5px 6px}
-#research-nav a,#research-nav .rn-here{display:inline-block;padding:2px 10px;border:1px solid #6B7080;border-radius:999px;background:#fff;color:#1F2430;white-space:nowrap}
-#research-nav a{cursor:pointer}
-#research-nav a:hover{border-color:#1F2430;text-decoration:underline}
-#research-nav a:focus-visible{outline:2px solid #1F2430;outline-offset:2px}
-#research-nav .rn-here{background:#1F2430;border-color:#1F2430;color:#fff;font-weight:600}
-#research-nav a.rn-all{border-style:dashed;margin-left:auto}
-#research-nav .rn-short{display:none}
-@media (max-width:640px){#research-nav .rn-in{padding:6px 12px;gap:5px 8px}#research-nav .rn-long{display:none}#research-nav .rn-short{display:inline}#research-nav .rn-idea{order:1}#research-nav a.rn-all{order:2}#research-nav .rn-links{order:3;flex-basis:100%}}
-@media print{#research-nav{display:none!important}}
+#mockup-banner{background:#DBA02B;color:#16213A;font:500 13.5px/1.45 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+#mockup-banner .mb-in{max-width:1080px;margin:0 auto;padding:9px 24px 10px;}
+#mockup-banner b{display:inline-block;font:700 11px/1 "IBM Plex Mono",ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;background:#16213A;color:#fff;border-radius:4px;padding:5px 7px 4px;margin-right:6px;vertical-align:1px;}
+@media(max-width:560px){#mockup-banner .mb-in{padding:8px 16px 9px;}}
 </style>
-<div id="research-nav" role="navigation" aria-label="Research navigation. For this research only, not part of the design."><div class="rn-in"><span class="rn-tag">Research navigation</span><span class="rn-note"><span class="rn-long">For this research only, not part of the design.</span><span class="rn-short">Not part of the design.</span></span><span class="rn-idea">Same idea: <span class="rn-grp">A state test beside NAEP</span></span><span class="rn-links"><a href="../../maine/">Maine trends</a><span class="rn-here" aria-current="page">Maine brief</span></span><a class="rn-all" href="../../index.html#g-statetest">All groups</a></div></div>
-<!-- research-nav:end -->
-<div class="top" aria-hidden="true"></div>
-<div class="wrap">
+<div id="mockup-banner" role="note" aria-label="Mock-up notice"><div class="mb-in"><b>Mock-up</b> A concept prototype for discussion, not an official NCES or NAGB product.</div></div>
+<!-- mockup-banner:end -->
 
-<div class="bar">
-  <a href="../../">All prototypes</a>
-  <button type="button" id="print">Print or save as PDF</button>
-</div>
+<nav class="sn" aria-label="Mock-ups"><div class="sn-in">
+<a class="sn-brand" href="../../index.html"><span class="st">★</span>&nbsp; Next Gen NAEP · <span class="st">Mock-ups</span></a>
+<div class="sn-links">
+<a href="../../index.html">Overview</a>
+<a href="../../landscape.html">Landscape</a>
+<a href="../../front-door.html">Front Door</a>
+</div></div></nav>
 
-<main class="sheet">
-  <p class="mock" id="mockup-banner" role="note"><b>Mock-up</b><span>This page is a concept prototype, built to show how a one-page brief for legislators could report a state’s own test beside NAEP. It is not an official report, and NCES, the National Assessment Governing Board and the Maine Department of Education have not reviewed it. The figures were read from public sources on December 16, 2026.</span></p>
-
-  <header>
-    <h1>Maine test trends: a brief for legislators</h1>
-    <p class="dateline">December 16, 2026</p>
-    <p class="lede">Maine’s scores on NAEP, the Nation’s Report Card, fell from 2015 to 2024. Maine’s own state test changed three times in those years, so it cannot confirm or dispute that.</p>
-  </header>
-
-  <figure class="fig">
-    <h2 id="fig-title">NAEP averages in Maine fell 9 to 14 points from 2015 to 2024</h2>
-    <p class="fig-sub">Change in the average NAEP score since 2015, in points. Maine public schools.</p>
-    <div class="plot wide" id="plot-wide"></div>
-    <div class="plot narrow" id="plot-narrow"></div>
-    <div class="keys" id="keys"></div>
-    <noscript><p class="small">The chart needs JavaScript. In words: from 2015 to 2024 Maine’s average NAEP score fell 14 points in grade 4 reading, 13 in grade 8 reading, 9 in grade 4 math and 12 in grade 8 math. Maine’s own state test changed in 2016, 2021 and 2023, and no test was given in 2020.</p></noscript>
-    <figcaption>NAEP Data Service (Maine public schools) and Maine DOE test notices, read December 16, 2026</figcaption>
-    <details class="nums">
-      <summary>The numbers behind the chart</summary>
-      <div id="tables"></div>
-    </details>
-  </figure>
-
-  <ul class="points">
-    <li><strong>The NAEP drop is too large to be chance.</strong> NAEP tests a sample of students, so each change has a margin of error, here about 3 points. Each drop is at least three times that. Nothing changed significantly from 2022 to 2024.</li>
-    <li><strong>Maine’s own test cannot show ten years.</strong> It changed in 2016, 2021 and 2023. In 2016 the Maine Department of Education said <a href="https://mainedoenews.net/2016/12/07/state-assessment-results-for-2015-16-now-publicly-available/">“direct comparisons should not be made across years.”</a> The same holds between the state test and NAEP: compare direction of change, never scores or percent proficient.</li>
-    <li><strong>The current test has moved little.</strong> From 2023 to 2025 its grade 4 and 8 averages were <a href="https://www.maine.gov/doe/sites/maine.gov.doe/files/inline-files/Assessment%20-%20Maine%20Through%20Year%20Assessment%20Spring%2025%20Technical%20Report%20-%203.31.2026.pdf">flat in math and slightly lower in reading</a>. NAEP’s 2026 results, <a href="https://www.nagb.gov/news-and-events/news-releases/2026/the-2026-nation-s-report-card-to-be-released-on-february-25--202.html">due February 25, 2027</a>, will give the first matching period, 2024 to 2026.</li>
-  </ul>
-
-  <p class="sources"><strong>Full analysis:</strong> <a href="../">Maine state test and NAEP trends</a>. <strong>Sources:</strong> the <a href="https://www.nationsreportcard.gov/api_documentation.aspx">NAEP Data Service</a>; NCES snapshots (<a href="https://nces.ed.gov/nationsreportcard/subject/publications/stt2024/pdf/2024220ME4.pdf">reading 4</a>, <a href="https://nces.ed.gov/nationsreportcard/subject/publications/stt2024/pdf/2024220ME8.pdf">reading 8</a>, <a href="https://nces.ed.gov/nationsreportcard/subject/publications/stt2024/pdf/2024219ME4.pdf">math 4</a>, <a href="https://nces.ed.gov/nationsreportcard/subject/publications/stt2024/pdf/2024219ME8.pdf">math 8</a>); Maine technical reports (<a href="https://apps.web.maine.gov/doe/sites/maine.gov.doe/files/inline-files/Maine%20Through%20Year%20Assessment%20SP23%20Tech%20Report.pdf">2023</a>, <a href="https://www.maine.gov/doe/sites/maine.gov.doe/files/inline-files/Assessment%20-%20Maine%20Through%20Year%20Assessment%20Spring%202024%20Technical%20Report%20-%204.15.2025.pdf">2024</a>); Maine DOE on <a href="https://www.maine.gov/doe/sites/maine.gov.doe/files/inline-files/Assessment%20-%20Understanding%20the%20Difference%20Progress%20of%20Maine%20Through%20Year%20Assessment%20-%2012.5.2025.pdf">how the two tests differ</a> and on testing in <a href="https://www.maine.gov/doe/Testing_Accountability/MECAS/monthly-update/may2020">2020</a> and <a href="https://legislature.maine.gov/doc/8246">2021</a>.</p>
-
-  <p class="foot">Mock-up for discussion. Concept work for the Next Gen NAEP Design Sprint.</p>
+<main class="wrap">
+  <p class="eyebrow">This page has moved</p>
+  <h1>The Maine brief is now the top of the Maine page</h1>
+  <p class="lede">Since December 17, 2026 the one-page brief for legislators opens the Maine page, and the full comparison of Maine&rsquo;s own test and NAEP follows it on the same page. Printing that page still gives the brief alone, on one sheet.</p>
+  <a class="go" href="../#brief">Open the brief on the Maine page</a>
+  <p>You should have been taken there already. If you were not, the link above goes to the same place.</p>
+  <footer>Mock-up: a concept prototype for the Next Gen NAEP Design Sprint, not an official NCES or NAGB product. <a href="../../index.html">All mock-ups</a></footer>
 </main>
-
-</div>
-<script>
-/* The figure is drawn from these rows. Change a number here and the title, the lines,
-   the labels, the tooltips and the table all follow. Averages: NAEP Data Service, Maine public schools. */
-(function () {
-  'use strict';
-  var NAEP = [
-    ['Grade 4 reading', 2015, 223.73], ['Grade 4 reading', 2017, 221.39], ['Grade 4 reading', 2019, 221.24], ['Grade 4 reading', 2022, 212.81], ['Grade 4 reading', 2024, 209.6],
-    ['Grade 8 reading', 2015, 268.39], ['Grade 8 reading', 2017, 268.93], ['Grade 8 reading', 2019, 265.17], ['Grade 8 reading', 2022, 256.71], ['Grade 8 reading', 2024, 255.04],
-    ['Grade 4 math', 2015, 242.24], ['Grade 4 math', 2017, 239.9], ['Grade 4 math', 2019, 240.76], ['Grade 4 math', 2022, 233.07], ['Grade 4 math', 2024, 233.13],
-    ['Grade 8 math', 2015, 284.88], ['Grade 8 math', 2017, 284], ['Grade 8 math', 2019, 282.37], ['Grade 8 math', 2022, 272.54], ['Grade 8 math', 2024, 272.62]
-  ].map(function (r) { return { series: r[0], year: r[1], avg: r[2] }; });
-  var TESTS = [
-    { test: 'Smarter Balanced', first: 2015, last: 2015, given: true },
-    { test: 'eMPowerME', first: 2016, last: 2019, given: true },
-    { test: 'No test', first: 2020, last: 2020, given: false },
-    { test: 'MAP Growth', first: 2021, last: 2022, given: true },
-    { test: 'Maine Through Year', first: 2023, last: 2025, given: true }
-  ];
-
-  var SVG = 'http://www.w3.org/2000/svg';
-  function s(name, attrs, text) {
-    var n = document.createElementNS(SVG, name), k;
-    for (k in attrs) { if (Object.prototype.hasOwnProperty.call(attrs, k)) n.setAttribute(k, attrs[k]); }
-    if (text != null) n.textContent = text;
-    return n;
-  }
-  function h(name, cls, text) {
-    var n = document.createElement(name);
-    if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
-    return n;
-  }
-  function num(a, b) { return a - b; }
-  function fmt(v) { return (v < 0 ? '−' : v > 0 ? '+' : '') + Math.abs(v); }
-  function fmt1(v) { return (v < 0 ? '−' : v > 0 ? '+' : '') + Math.abs(v).toFixed(1); }
-  function span(t) { return t.last > t.first ? t.first + ' to ' + t.last : String(t.first); }
-
-  var names = [], years = [];
-  NAEP.forEach(function (r) {
-    if (names.indexOf(r.series) < 0) names.push(r.series);
-    if (years.indexOf(r.year) < 0) years.push(r.year);
-  });
-  years.sort(num);
-  var series = names.map(function (nm) {
-    var pts = NAEP.filter(function (r) { return r.series === nm; }).sort(function (a, b) { return a.year - b.year; });
-    return { name: nm, pts: pts, base: pts[0], end: pts[pts.length - 1] };
-  });
-  function at(sr, yr) { return sr.pts.filter(function (p) { return p.year === yr; })[0]; }
-  function chg(sr, p) { return p.avg - sr.base.avg; }
-  var baseYr = years[0], endYr = years[years.length - 1];
-  var firstYr = Math.min.apply(null, TESTS.map(function (t) { return t.first; }));
-  var lastYr = Math.max.apply(null, TESTS.map(function (t) { return t.last; }));
-
-  var endChg = series.map(function (sr) { return chg(sr, sr.end); });
-  var low = Math.floor(Math.min.apply(null, endChg) / 5) * 5;
-  var hi = 2, lo = low - 3;
-  var ticks = [], v;
-  for (v = 0; v >= low; v -= 5) ticks.push(v);
-
-  /* The step between two NAEP years with the largest total fall, and its share of each series' whole fall. */
-  var steps = years.slice(1).map(function (b, i) {
-    var a = years[i];
-    return { a: a, b: b, fall: series.reduce(function (t, sr) { return t + at(sr, a).avg - at(sr, b).avg; }, 0) };
-  });
-  var band = steps.reduce(function (m, st) { return st.fall > m.fall ? st : m; });
-  var shares = series.map(function (sr) { return (at(sr, band.a).avg - at(sr, band.b).avg) / (sr.base.avg - sr.end.avg) * 100; });
-  var shareLo = Math.round(Math.min.apply(null, shares)), shareHi = Math.round(Math.max.apply(null, shares));
-
-  var drops = endChg.map(function (c) { return Math.round(-c); });
-  var title = 'NAEP averages in Maine fell ' + Math.min.apply(null, drops) + ' to ' + Math.max.apply(null, drops) +
-    ' points from ' + baseYr + ' to ' + endYr;
-  document.getElementById('fig-title').textContent = title;
-
-  var byEnd = series.slice().sort(function (a, b) { return chg(b, b.end) - chg(a, a.end); });
-  var summary = title + '. ' + byEnd.map(function (sr) {
-    return sr.name + ' ' + fmt(Math.round(chg(sr, sr.end)));
-  }).join(', ') + '. Below the lines, a strip shows Maine’s own state test: ' + TESTS.map(function (t) {
-    return t.test + ' ' + span(t);
-  }).join(', ') + '.';
-
-  function yearLabel(yr) {
-    return yr + '. ' + series.map(function (sr) {
-      var p = at(sr, yr);
-      return sr.name + ': average ' + Math.round(p.avg) + ', ' + fmt(Math.round(chg(sr, p))) + ' points since ' + baseYr;
-    }).join('. ') + '.';
-  }
-
-  function draw(host, o) {
-    var svg = s('svg', { viewBox: '0 0 ' + o.W + ' ' + o.H, role: 'img', 'aria-label': summary, 'font-size': o.font });
-    var unit = (o.right - o.left) / (lastYr - firstYr + 1);
-    function x(yr) { return o.left + (yr - firstYr + 0.5) * unit; }
-    function y(val) { return o.y0 + (hi - val) / (hi - lo) * (o.yb - o.y0); }
-
-    svg.appendChild(s('rect', { 'class': 'band', x: x(band.a), y: o.y0, width: x(band.b) - x(band.a), height: o.yb - o.y0 }));
-    ticks.forEach(function (t) {
-      svg.appendChild(s('line', { 'class': t === 0 ? 'axis' : 'grid', x1: o.left, x2: o.right, y1: y(t), y2: y(t) }));
-      svg.appendChild(s('text', { 'class': 't2', x: o.left - 8, y: y(t) + 4, 'text-anchor': 'end' }, fmt(t)));
-    });
-    svg.appendChild(s('text', { 'class': 't2', x: o.right, y: y(0) - 6, 'text-anchor': 'end' }, baseYr + ' level'));
-    o.xLabels.forEach(function (yr) {
-      svg.appendChild(s('text', { 'class': 't2', x: x(yr), y: o.yb + 18, 'text-anchor': 'middle' }, yr));
-    });
-    svg.appendChild(s('text', { 'class': 't2', x: (x(band.a) + x(band.b)) / 2, y: o.yb - 8, 'text-anchor': 'middle' },
-      shareLo + ' to ' + shareHi + '% of each drop'));
-
-    var xh = s('line', { 'class': 'xh', y1: y(0), y2: o.yb, visibility: 'hidden' });
-    svg.appendChild(xh);
-
-    series.forEach(function (sr) {
-      svg.appendChild(s('polyline', { 'class': 'ln', points: sr.pts.map(function (p) {
-        return x(p.year).toFixed(1) + ',' + y(chg(sr, p)).toFixed(1);
-      }).join(' ') }));
-    });
-    series.forEach(function (sr) {
-      sr.pts.forEach(function (p) {
-        svg.appendChild(s('circle', { 'class': 'dot', cx: x(p.year).toFixed(1), cy: y(chg(sr, p)).toFixed(1), r: 4 }));
-      });
-    });
-
-    /* End labels, spread so that they never touch, each tied to its line by a short leader. */
-    var ends = series.map(function (sr) { return { sr: sr, py: y(chg(sr, sr.end)) }; }).sort(function (a, b) { return a.py - b.py; });
-    var prev = -Infinity, down = ends.map(function (e) { prev = Math.max(e.py, prev + o.gap); return prev; });
-    var next = Infinity, up = ends.map(function (e) { return e.py; }).reverse().map(function (py) {
-      next = Math.min(py, next - o.gap); return next;
-    }).reverse();
-    var xe = x(endYr);
-    ends.forEach(function (e, i) {
-      var ly = (down[i] + up[i]) / 2;
-      svg.appendChild(s('line', { 'class': 'lead', x1: xe + 7, y1: e.py, x2: xe + 16, y2: ly }));
-      var t = s('text', { x: xe + 20, y: ly + 4 });
-      if (o.endNames) t.appendChild(document.createTextNode(e.sr.name + ' '));
-      t.appendChild(s('tspan', { 'class': 'b' }, fmt(Math.round(chg(e.sr, e.sr.end)))));
-      svg.appendChild(t);
-    });
-
-    o.note.forEach(function (line, i) {
-      svg.appendChild(s('text', { 'class': 'b', x: o.left, y: o.noteY + i * (o.font + 3) }, line));
-    });
-    var boxes = TESTS.map(function (t, i) {
-      var xa = x(t.first - 0.42), xb = x(t.last + 0.42), w = xb - xa;
-      var label = o.numbered ? String(i + 1) : t.test;
-      var fits = o.numbered || w > label.length * o.font * 0.56 + 12;
-      svg.appendChild(s('rect', { 'class': 'box' + (t.given ? '' : ' none'), x: xa, y: o.sy, width: w, height: o.sh, rx: 3 }));
-      svg.appendChild(s('text', {
-        x: fits ? (xa + xb) / 2 : xa,
-        y: fits ? o.sy + o.sh / 2 + o.font * 0.35 : o.sy + o.sh + o.font + 2,
-        'text-anchor': fits ? 'middle' : 'start'
-      }, label));
-      return { t: t, xa: xa, w: w };
-    });
-
-    /* Hover and keyboard layer: one target per NAEP year, one per test. */
-    var tip = h('div', 'tip');
-    tip.hidden = true;
-    tip.setAttribute('aria-hidden', 'true');
-    function place(px, py) {
-      var k = svg.getBoundingClientRect().width / o.W;
-      tip.hidden = false;
-      var w = tip.offsetWidth, left = Math.max(0, Math.min(host.clientWidth - w, px * k - w / 2));
-      tip.style.transform = 'translate(' + Math.round(left) + 'px,' + Math.round(py * k) + 'px)';
-    }
-    function hide() { tip.hidden = true; xh.setAttribute('visibility', 'hidden'); }
-    function showYear(yr) {
-      tip.textContent = '';
-      tip.appendChild(h('div', 'tt', String(yr)));
-      tip.appendChild(h('div', 'ts', yr === baseYr ? 'The starting point' : 'Change since ' + baseYr + ', in points'));
-      series.map(function (sr) { return { sr: sr, p: at(sr, yr) }; }).sort(function (a, b) {
-        return chg(b.sr, b.p) - chg(a.sr, a.p);
-      }).forEach(function (r) {
-        var row = h('div', 'tr'), cell = h('span');
-        row.appendChild(h('span', 'tk'));
-        cell.appendChild(h('span', 'tv', fmt(Math.round(chg(r.sr, r.p)))));
-        cell.appendChild(document.createTextNode(' '));
-        cell.appendChild(h('span', 'tn', r.sr.name + ', average ' + Math.round(r.p.avg)));
-        row.appendChild(cell);
-        tip.appendChild(row);
-      });
-      xh.setAttribute('x1', x(yr)); xh.setAttribute('x2', x(yr)); xh.setAttribute('visibility', 'visible');
-      place(x(yr), o.yb + 26);
-    }
-    function showTest(b) {
-      tip.textContent = '';
-      tip.appendChild(h('div', 'tt', b.t.test));
-      tip.appendChild(h('div', 'ts', (b.t.given ? 'Maine’s state test, ' : 'No state test given, ') + span(b.t)));
-      xh.setAttribute('visibility', 'hidden');
-      place(b.xa + b.w / 2, o.sy + o.sh + 8);
-    }
-    function bind(node, show) {
-      node.addEventListener('pointerenter', show);
-      node.addEventListener('pointerdown', show);
-      node.addEventListener('focus', show);
-      node.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') hide(); });
-      node.addEventListener('blur', hide);
-    }
-    years.forEach(function (yr, i) {
-      var xa = i === 0 ? o.left : (x(years[i - 1]) + x(yr)) / 2;
-      var xb = i === years.length - 1 ? Math.min(o.right, x(yr) + unit / 2) : (x(yr) + x(years[i + 1])) / 2;
-      var hit = s('rect', { 'class': 'hit', x: xa, y: o.y0, width: xb - xa, height: o.yb - o.y0, tabindex: 0, 'aria-label': yearLabel(yr) });
-      bind(hit, function () { showYear(yr); });
-      svg.appendChild(hit);
-    });
-    boxes.forEach(function (b) {
-      var hit = s('rect', { 'class': 'hit', x: b.xa, y: o.sy - 3, width: b.w, height: o.sh + 6, rx: 3, tabindex: 0,
-        'aria-label': b.t.test + ', ' + span(b.t) });
-      bind(hit, function () { showTest(b); });
-      svg.appendChild(hit);
-    });
-    document.addEventListener('pointerdown', function (e) {
-      var c = e.target && e.target.getAttribute && e.target.getAttribute('class');
-      if (!host.contains(e.target) || c !== 'hit') hide();
-    });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
-
-    host.appendChild(svg);
-    host.appendChild(tip);
-  }
-
-  var allYears = [];
-  for (v = firstYr; v <= lastYr; v++) allYears.push(v);
-  draw(document.getElementById('plot-wide'), {
-    W: 760, H: 236, left: 46, right: 682, y0: 12, yb: 142, font: 13, gap: 15, xLabels: allYears, endNames: true,
-    note: ['Maine’s own state test in the same years. Each change of test is a break.'], noteY: 184, sy: 192, sh: 22, numbered: false
-  });
-  draw(document.getElementById('plot-narrow'), {
-    W: 350, H: 262, left: 30, right: 342, y0: 12, yb: 172, font: 12, gap: 14, xLabels: years, endNames: false,
-    note: ['Maine’s own state test in the same years.', 'Each change of test is a break.'], noteY: 212, sy: 236, sh: 20, numbered: true
-  });
-
-  /* Keys for the narrow figure, where names do not fit beside the marks. */
-  var keys = document.getElementById('keys');
-  keys.appendChild(h('p', null, 'The four lines in ' + endYr + ', from the top'));
-  var ul = h('ul');
-  byEnd.forEach(function (sr) {
-    var li = h('li');
-    li.appendChild(h('span', 'n', fmt(Math.round(chg(sr, sr.end)))));
-    li.appendChild(document.createTextNode(sr.name));
-    ul.appendChild(li);
-  });
-  keys.appendChild(ul);
-  keys.appendChild(h('p', null, 'The numbered boxes'));
-  var ol = h('ol');
-  TESTS.forEach(function (t, i) {
-    var li = h('li');
-    li.appendChild(h('span', 'n', String(i + 1)));
-    li.appendChild(document.createTextNode(t.test + ', ' + span(t)));
-    ol.appendChild(li);
-  });
-  keys.appendChild(ol);
-
-  /* Table view: the same rows as the figure. */
-  function table(caption, head, rows) {
-    var wrap = h('div', 'tablewrap'), t = h('table'), thead = h('thead'), tr = h('tr'), tbody = h('tbody');
-    t.appendChild(h('caption', null, caption));
-    head.forEach(function (c, i) { var th = h('th', i && c.num ? 'num' : null, c.text); th.scope = 'col'; tr.appendChild(th); });
-    thead.appendChild(tr); t.appendChild(thead);
-    rows.forEach(function (r) {
-      var row = h('tr');
-      r.forEach(function (c, i) { row.appendChild(h('td', i === 0 ? 'grp' : head[i].num ? 'num' : null, c)); });
-      tbody.appendChild(row);
-    });
-    t.appendChild(tbody); wrap.appendChild(t);
-    return wrap;
-  }
-  var tables = document.getElementById('tables');
-  tables.appendChild(table('Average NAEP score, Maine public schools',
-    [{ text: 'Grade and subject' }].concat(years.map(function (yr) { return { text: String(yr), num: true }; }),
-      [{ text: 'Change, ' + baseYr + ' to ' + endYr, num: true }]),
-    series.map(function (sr) {
-      return [sr.name].concat(sr.pts.map(function (p) { return p.avg.toFixed(1); }), [fmt1(chg(sr, sr.end))]);
-    })));
-  tables.appendChild(h('p', 'small', 'Each change is worked out from the unrounded averages. NCES publishes the averages as whole numbers.'));
-  tables.appendChild(table('Maine’s own state test',
-    [{ text: 'Years' }, { text: 'Test' }],
-    TESTS.map(function (t) { return [span(t), t.given ? t.test : 'No test given']; })));
-
-  document.getElementById('print').addEventListener('click', function () { window.print(); });
-})();
-</script>
 </body>
 </html>

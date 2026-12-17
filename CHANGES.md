@@ -37,9 +37,14 @@ Last updated December 17, 2026.
 - The state report suite and its Montana example share one card on the hub, and
   the Front Door moved to the group "Ask a question, check a claim". The shared
   navigation lists the hub, the Landscape and the Front Door.
-- Still to come, each when it is built and tested: the state kit's analyses
-  folded into the state report, and the two Maine pages as one.
-- The site as it stood before this step is commit `59c4012` of this repository.
+- The two Maine pages are one page, `maine/`. It opens with the one-page brief
+  for legislators (`maine/#brief`), and the full comparison follows
+  (`maine/#full`). Printing the page gives the brief alone, on one sheet, and a
+  button in the second part prints the whole page. `maine/brief/` forwards to
+  the brief. The page is its builders' file, copied here unchanged.
+- Still to come: the state report suite, its Montana example and the state kit
+  as one state report, at an address of its own.
+- The site as it stood before these steps is commit `59c4012` of this repository.
 
 **Mock-up notices** (December 16, 2026)
 
@@ -107,8 +112,8 @@ Last updated December 17, 2026.
 - The hub opens with the nation's one-line four-test summary. The block sits
   between the `four-test-strip` comments in `index.html` and is written by the
   four-test build: replace the whole block, and do not edit a figure by hand.
-- The public `maine/` page and the brief in `maine/brief/` each leave out one
-  note from their private drafts: an open question about a Maine Department of
+- The public `maine/` page, the brief at its top included, leaves out one note
+  that the private drafts carry: an open question about a Maine Department of
   Education release that has not been put to the Department yet.
 
 ## Known limits
@@ -204,16 +209,19 @@ or four lines tall, so a page starts about 90 to 120 pixels lower there.
 <!-- groups-note:end -->
 
 <!-- consolidation-note:start -->
-After this step, on December 17, 2026, the checks were run again on the rehearsed live
-address, at laptop and phone width. The site test passed all 454 of its checks
-across 24 pages and the forwarding page. Its new checks: the Answer Card comes
-up for a question about one state, asks which state when a question says "my
-state", and stays out for two states or for another grade and subject. The
-quoted question stays below the site navigation. Every state's card renders on
-the Front Door. `answer-card.html` forwards with scripts on and off and passes a
-state code on. The Console notice links to two Montana sections, and each opens
-at its heading. The link check read 3,048 links and 135 anchors and found none
-broken. The research bar is on 21 pages and passed 1,141 checks, and the hub's
-four-test strip passed its 24. The router's four sets of test questions gave
-the same output as before the merge, line for line.
+After these steps, on December 17, 2026, the checks were run again on the rehearsed live
+address, at laptop and phone width. The site test passed all 459 of its checks across
+23 pages and the two forwarding pages. On the Front Door: the Answer Card comes up for
+a question about one state, asks which state when a question says "my state", and
+stays out for two states or for another grade and subject. The quoted question stays
+below the site navigation. Every state's card renders on the Front Door.
+`answer-card.html` forwards with scripts on and off and passes a state code on. The
+Console notice links to two Montana sections, and each opens at its heading. On the
+Maine page: the brief is on top with the notice in it and the full comparison follows,
+`maine/#brief` and `maine/#full` each open at their part, both print buttons work, and
+`maine/brief/` forwards to the brief with scripts on and off, never inside a frame. The
+link check read 3,042 links and 137 anchors and found none broken. The research bar is
+on 19 pages and passed 1,046 checks, and the hub's four-test strip passed its 24. The
+router's four sets of test questions gave the same output as before the merge, line
+for line.
 <!-- consolidation-note:end -->
