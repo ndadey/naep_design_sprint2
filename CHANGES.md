@@ -124,5 +124,10 @@ that the deck was too wide for a phone once its link showed, which a local
 server could not reveal. The deck was fixed, and all 439 checks now pass there
 too. A link check in the same rehearsal read 2,672 links across the 25 pages at
 both widths: every link that points inside the site leads to a page or a place
-on a page that exists. Links to other sites were counted, not followed. The
-real live address has not been checked yet.
+on a page that exists. Links to other sites were counted, not followed.
+
+On December 17, 2026, the deck grew from 16 slides to 18, and the rehearsal was
+repeated with it in place. All 439 checks passed, the link check read 2,676
+links and found none broken, and each of the 18 slides fits its window at 27
+sizes from a small phone to a projector. The real live address has not been
+checked yet.
