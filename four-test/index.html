@@ -617,17 +617,40 @@ function trendTable(s) {
   s.years.forEach(function (y) { var a = combo(who, "ap", y), b = combo(who, "bb", y); h += "<tr><td>" + y + '</td><td class="num">' + r1(a.v) + " &plusmn;" + r1(a.m) + "</td>" + (vs ? '<td class="num">' + r1(combo("NP", "ap", y).v) + "</td>" : "") + '<td class="num">' + r1(b.v) + " &plusmn;" + r1(b.m) + "</td>" + (vs ? '<td class="num">' + r1(combo("NP", "bb", y).v) + "</td>" : "") + "</tr>"; });
   return h + "</tbody></table></div>";
 }
+/* legend, the two panels, the note and the table: shared by the trend view and the line view, so the two can never drift apart */
+function trendLegend(s) {
+  var sw = function (k) { return '<i class="ln" style="background:' + COLOR[k] + '"></i>'; };
+  return '<div class="legend"><span>' + sw("ap") + esc(s.place.line) + ", at or above NAEP Proficient</span><span>" + sw("bb") + esc(s.place.line) + ", below NAEP Basic</span>" + (s.place.vs ? '<span><i class="ln dash"></i>' + NATION_SHORT + "</span>" : "") + '<span><i class="wash"></i>Margin of error</span></div>';
+}
+function trendPanels(s) {
+  var dom = trendDomain(s);
+  return '<div class="panels"><div class="panel"><h3>At or above NAEP Proficient</h3>' + trendSvg(s, "ap", dom) + '</div><div class="panel"><h3>Below NAEP Basic</h3>' + trendSvg(s, "bb", dom) + "</div></div>";
+}
+function trendNote(s) {
+  return '<p class="small muted">Four-test averages, percent of students, on the same scale in both panels (the scale does not start at zero). ' + s.first + " is the first year in which every state took all four tests. No assessment was given in 2021, so " + PRE + " to " + PRIOR + " spans three years. A break in any one test would break this line.</p>";
+}
+function trendFold(s) { return "<details><summary>Show these numbers as a table</summary>" + trendTable(s) + "</details>"; }
 function trend(id) {
   var s = summary(id), f = s.frame(s.first); if (!f) return "";
-  var A = f.ap, B = f.bb, lead, dom = trendDomain(s);
+  var A = f.ap, B = f.bb, lead;
   var say = function (c, m) { var x = " (" + r0(c.b.v) + " percent then, " + r0(c.a.v) + " now)"; return c.v === "H" || c.v === "L" ? "the share " + m + " is " + (c.v === "H" ? "higher" : "lower") + " than in " + s.first + x : c.v === "E" ? "the share " + m + " is not measurably different from " + s.first + x : "the share " + m + " gets no verdict against " + s.first + x + ", because " + splitText(c); };
   lead = cap(say(A, "at or above NAEP Proficient")) + ". " + cap(say(B, "below NAEP Basic")) + ".";
-  var sw = function (k) { return '<i class="ln" style="background:' + COLOR[k] + '"></i>'; };
-  var legend = '<div class="legend"><span>' + sw("ap") + esc(s.place.line) + ", at or above NAEP Proficient</span><span>" + sw("bb") + esc(s.place.line) + ", below NAEP Basic</span>" + (s.place.vs ? '<span><i class="ln dash"></i>' + NATION_SHORT + "</span>" : "") + '<span><i class="wash"></i>Margin of error</span></div>';
-  return '<section class="card"><div class="fttop"><div class="eyebrow">' + esc(s.place.name) + " &middot; " + s.first + " to " + L + '</div><span class="mocktag">Mock-up</span></div><h2>The same summary over time</h2><p class="lede">' + esc(lead) + "</p>" + legend
-    + '<div class="panels"><div class="panel"><h3>At or above NAEP Proficient</h3>' + trendSvg(s, "ap", dom) + '</div><div class="panel"><h3>Below NAEP Basic</h3>' + trendSvg(s, "bb", dom) + "</div></div>"
-    + '<p class="small muted">Four-test averages, percent of students, on the same scale in both panels (the scale does not start at zero). ' + s.first + " is the first year in which every state took all four tests. No assessment was given in 2021, so " + PRE + " to " + PRIOR + " spans three years. A break in any one test would break this line.</p>"
-    + "<details><summary>Show these numbers as a table</summary>" + trendTable(s) + "</details></section>";
+  return '<section class="card"><div class="fttop"><div class="eyebrow">' + esc(s.place.name) + " &middot; " + s.first + " to " + L + '</div><span class="mocktag">Mock-up</span></div><h2>The same summary over time</h2><p class="lede">' + esc(lead) + "</p>" + trendLegend(s)
+    + trendPanels(s) + trendNote(s) + trendFold(s) + "</section>";
+}
+/* the line chart for a box of its own: the same legend, panels, note and table as the trend view, under a heading of its own and with no sentence of its own,
+   because the sentences on the page above it already say what changed. Drawn only when there are at least two years to join */
+function lineBlock(s) {
+  if (!s.years || s.years.length < 2) return "";
+  return '<div class="ftline"><h3>The four-test average, ' + s.first + " to " + L + "</h3>" + trendLegend(s) + trendPanels(s) + trendNote(s) + trendFold(s) + "</div>";
+}
+/* the line chart alone, in a box of its own: on the kit's Overview it sits right under the Answer card, the second box.
+   It carries its own mock-up label and calculation note, because it may be the only part of the piece a reader sees */
+function line(id) {
+  var s = summary(id); if (!s.ap || !s.bb) return "";
+  var b = lineBlock(s); if (!b) return "";
+  return '<section class="card ftalone" aria-label="' + esc(s.place.name) + ', four-test average over time"><div class="fttop"><div class="eyebrow">' + esc(s.place.name) + ' &middot; NAEP &middot; reading and math, grades 4 and 8</div><span class="mocktag">Mock-up</span></div>' + b
+    + '<p class="small muted">NAEP Proficient is not grade level, and it is not a state’s own standard. The four-test average and its margin of error are this mock-up’s calculation. NCES publishes no combined figure.</p></section>';
 }
 
 /* ---------- every number behind the summary ---------- */
@@ -734,7 +757,7 @@ function bind(root) {
 }
 
 window.FourTest = { CELLS: CELLS, NAME: NAME, L: L, PRIOR: PRIOR, PRE: PRE, STN: STN, val: val, combo: combo, compare: compare, verdict: verdict, summary: summary, answer: answer, frameSentence: frameSentence, stripText: stripText, scoreRoute: scoreRoute, yearCode: yearCode, nationCode: nationCode, changeCode: changeCode, splitText: splitText, countLong: countLong,
-  card: card, strip: strip, trend: trend, details: details, bind: bind, r0: r0, r1: r1, r2: r2, sg1: sg1, sg2: sg2, listAnd: listAnd, cap: cap, esc: esc };
+  card: card, strip: strip, trend: trend, line: line, details: details, bind: bind, r0: r0, r1: r1, r2: r2, sg1: sg1, sg2: sg2, listAnd: listAnd, cap: cap, esc: esc };
 return window.FourTest;
 }
 window.FourTestInit = init;
@@ -864,7 +887,7 @@ document.querySelectorAll("[data-f]").forEach(function (el) { var k = el.getAttr
   var fn = ST.frame("nation"), mnH = CELLS.filter(function (ck) { return F.nationCode(ck, "mn") === "H"; }).length, mnL = CELLS.filter(function (ck) { return F.nationCode(ck, "mn") === "L"; }).length;
   var differ = mnH !== fn.ap.nH || mnL !== fn.ap.nL;
   $("x-where").innerHTML = '<div class="where">'
-    + '<div><div class="eyebrow">State kit</div><h3>The first block of the Overview</h3><p>It sits above the grade and subject switch and the Answer card, so the page reads from one figure, to four tests, to one test. The switch changes everything below it and leaves the summary alone. On a phone the kit shows the one-line version first, with the full card a tap away.</p><p>It needs one script file and two additions to the kit’s data pull: NCES’s test of the state against the nation for the share below NAEP Basic, and NCES’s test of the state’s change against the nation’s change for both shares. In the mock-up those additions travel inside the script file, for ' + esc(STN) + ' only. Everything else is already in the kit’s data pack.</p><p class="small muted">The kit’s rule is that higher and lower come only from NCES’s own tests. The verdict on the average is the one exception, and the card labels it as a calculation.</p></div>'
+    + '<div><div class="eyebrow">State kit</div><h3>The first block of the Overview</h3><p>It sits above the grade and subject switch and the Answer card, so the page reads from one figure, to four tests, to one test. The switch changes the Answer card below it and leaves the summary alone. On a phone the kit shows the one-line version first, with the full card a tap away. Right under the Answer card, a box of its own draws the figure as a line chart since ' + ST.first + ', beside the nation’s public schools. It too stays the same whatever the switch shows, and its label says it covers reading and math in grades 4 and 8.</p><p>It needs one script file and two additions to the kit’s data pull: NCES’s test of the state against the nation for the share below NAEP Basic, and NCES’s test of the state’s change against the nation’s change for both shares. In the mock-up those additions travel inside the script file, for ' + esc(STN) + ' only. Everything else is already in the kit’s data pack.</p><p class="small muted">The kit’s rule is that higher and lower come only from NCES’s own tests. The verdict on the average is the one exception, and the card labels it as a calculation.</p></div>'
     + '<div><div class="eyebrow">Reporting structure &middot; still a proposal</div><h3>The opening line of the two headline reports</h3><p>“Where do we stand?” would open with the figure beside the nation. “Is it changing?” would open with the same figure against the last assessment, ' + PRE + " and the first year. In the evidence core it would be a derived estimate, with a margin of error from NCES.</p><p>No new rule is needed. Earned verbs, NAEP Proficient is not grade level, Breaks are drawn, Absence is stated and Comparisons name their frame already cover it. One line to add: a combined figure never appears without its parts.</p></div>"
     + '<div class="wide"><div class="eyebrow">' + esc(STN) + ' site</div><h3>One line above “The results in plain words”</h3><p>The home page opens with three sentences that count NCES’s tests on average scores. The one-line version below sits above them. Every other page opens with the site’s shared core, which repeats those sentences and keeps this line one tap below them, under “One figure for all four tests”, word for word the same for every audience.</p>' + F.strip("ST")
     + (differ ? "<p>The two will not always count alike. Against the nation, " + esc(STN) + " is higher on " + mnH + " of 4 tests by average score and on " + fn.ap.nH + " of 4 by percent at or above NAEP Proficient, because average scores use every student. Both are right, and the score count should stay beside the figure.</p>" : "") + "</div>"
