@@ -17,7 +17,7 @@ They are static pages: no build step, no server.
 | `front-door.html` | Question-first front door with the Answer Card built in. A question about one state's grade 8 mathematics result (2024, all states and DC) is answered on the page with the card. Every other plain-language question is routed to the right NAEP resource |
 | `answer-card.html` | Forwards to the Answer Card on `front-door.html`. The card was a page of its own until December 17, 2026 |
 | `state-console.html` | A notice that the State Leader Console was retired on December 17, 2026, with links to the two Montana sections that took over its decisions |
-| `state-kit/` | State NAEP Microsite Kit, worked through for Montana (`index.html`, `naep-data.js`, `state-config.js`) |
+| `state-kit/` | Forwards to the State NAEP Microsite Kit, worked through for Montana. The kit moved to an address of its own on December 17, 2026: https://ndadey.github.io/naep_example_state_microsite/ (repository `ndadey/naep_example_state_microsite`). What follows `?` and `#` in the address is passed on |
 | `report-suite.html` | The state report suite: one shared core of results, three layers of depth and a packet for each audience. It draws its example from the files in `montana/`, so the two are updated together |
 | `montana/` | Montana on NAEP: the worked example of the suite, and one mock-up with it (twelve pages, `assets/`, `data/`) |
 | `maine/` | Maine state test and NAEP trends, 2015 to 2025: a worked example of comparing change within each test. The page opens with the one-page brief for legislators (`maine/#brief`), and the full comparison follows (`maine/#full`) |
@@ -44,7 +44,7 @@ idea in different ways, and each group on the hub says how its pages relate.
 | Group | Pages |
 | --- | --- |
 | Where it starts | `landscape.html`, `reporting-structure.html` |
-| A state's own report, one message for every reader | `report-suite.html`, `montana/`, `state-kit/` |
+| A state's own report, one message for every reader | `report-suite.html`, `montana/`, the state kit at https://ndadey.github.io/naep_example_state_microsite/ |
 | A state's own test beside NAEP | `maine/` |
 | Ask a question, check a claim | `front-door.html`, `chatbot/`, `four-test/` |
 | The argument in one deck | `deck/` |
@@ -56,6 +56,9 @@ when a page is put in this repository, between the `research-nav` comments, so t
 do not carry it. Take the block out, with the line break before it, and the file is the builder's own
 again, byte for byte. The bar sits above the page's own mock-up notice, which stays in the first
 screen. The hub and the deck do not carry the bar.
+
+The state kit lives at an address of its own since December 17, 2026. Its pill in the bar carries an
+arrow and opens it there. That site carries no research bar, so the way back from it is its link to the hub.
 <!-- groups:end -->
 
 ## Rules for this repo

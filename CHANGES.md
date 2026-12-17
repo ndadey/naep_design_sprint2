@@ -42,8 +42,15 @@ Last updated December 17, 2026.
   (`maine/#full`). Printing the page gives the brief alone, on one sheet, and a
   button in the second part prints the whole page. `maine/brief/` forwards to
   the brief. The page is its builders' file, copied here unchanged.
-- Still to come: the state report suite, its Montana example and the state kit
-  as one state report, at an address of its own.
+- The State NAEP Microsite Kit moved to an address of its own,
+  https://ndadey.github.io/naep_example_state_microsite/ (repository
+  `ndadey/naep_example_state_microsite`). The files there are its builders' own, and
+  they carry no research bar. `state-kit/` on this site forwards to the new
+  address and passes on what follows `?` and `#`, so `state-kit/#trends` still
+  opens the Trends view. The kit's card on the hub and its pill in the research
+  bar open it at the new address.
+- Still to come: the state report suite, its Montana example and the kit as one
+  state report, at that address.
 - The site as it stood before these steps is commit `59c4012` of this repository.
 
 **Mock-up notices** (December 16, 2026)
@@ -210,18 +217,22 @@ or four lines tall, so a page starts about 90 to 120 pixels lower there.
 
 <!-- consolidation-note:start -->
 After these steps, on December 17, 2026, the checks were run again on the rehearsed live
-address, at laptop and phone width. The site test passed all 459 of its checks across
-23 pages and the two forwarding pages. On the Front Door: the Answer Card comes up for
-a question about one state, asks which state when a question says "my state", and
-stays out for two states or for another grade and subject. The quoted question stays
-below the site navigation. Every state's card renders on the Front Door.
-`answer-card.html` forwards with scripts on and off and passes a state code on. The
-Console notice links to two Montana sections, and each opens at its heading. On the
-Maine page: the brief is on top with the notice in it and the full comparison follows,
-`maine/#brief` and `maine/#full` each open at their part, both print buttons work, and
-`maine/brief/` forwards to the brief with scripts on and off, never inside a frame. The
-link check read 3,042 links and 137 anchors and found none broken. The research bar is
-on 19 pages and passed 1,046 checks, and the hub's four-test strip passed its 24. The
-router's four sets of test questions gave the same output as before the merge, line
-for line.
+address, at laptop and phone width, with the kit's new site rehearsed beside this one.
+The site test passed all 466 of its checks across 22 pages and the three forwarding
+pages. On the Front Door: the Answer Card comes up for a question about one state, asks
+which state when a question says "my state", and stays out for two states or for
+another grade and subject. The quoted question stays below the site navigation. Every
+state's card renders on the Front Door. `answer-card.html` forwards with scripts on and
+off and passes a state code on. The Console notice links to two Montana sections, and
+each opens at its heading. On the Maine page: the brief is on top with the notice in it
+and the full comparison follows, `maine/#brief` and `maine/#full` each open at their
+part, both print buttons work, and `maine/brief/` forwards to the brief with scripts on
+and off, never inside a frame. `state-kit/` forwards to the kit's own address with
+scripts on and off, passes on what follows `?` and `#`, and lands on the view that was
+asked for. The link check read 2,742 links and 137 anchors and found none broken. The
+research bar is on 18 pages and passed 996 checks, and the hub's four-test strip passed
+its 24. At its own address the kit passed 229 checks at laptop, phone and small-phone
+width, its builders' 128 checks of every view and setting, the 27 checks of its
+four-test card, and a link check of 470 links. The router's four sets of test questions
+gave the same output as before the merge, line for line.
 <!-- consolidation-note:end -->
