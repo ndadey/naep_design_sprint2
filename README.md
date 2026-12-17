@@ -66,7 +66,9 @@ screen. The hub and the deck do not carry the bar.
   The shared banner sits between the `mockup-banner` comments at the top of
   `index.html`: paste it as the first thing inside `<body>` and keep
   `id="mockup-banner"`. A page that already carries its own notice does not
-  get a second one.
+  get a second one. On the 23 pages that carry the research bar (see "How the
+  pages are grouped"), the bar is added above the notice when the page is put
+  in this repository, so there the notice is the first thing under the bar.
 - A NAEP number is checked against the NAEP Data Service or an NCES publication
   before it is committed. A number that has not been checked is labelled as
   unchecked on the page that shows it.
