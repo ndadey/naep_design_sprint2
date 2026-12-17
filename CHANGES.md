@@ -146,8 +146,10 @@ the rehearsal.
 On December 17, 2026 the hub was regrouped. Its thirteen cards now sit in five
 groups, by the idea each mock-up tries, and each group says how its pages relate.
 The cards' own wording did not change. The same morning the deck's 18 slides
-were put in a new order so that like content sits together. No slide was added,
-cut or reworded.
+were put in the order of the same groups, and slides 2 to 17 each carry a
+one-line label that names the groups and marks the slide's own. No slide was
+added or cut. In the text only the example numbers and the slide numbers that
+three sentences name changed, to follow the new order.
 
 Twenty-three of the 25 pages now open with a grey striped bar marked Research
 navigation. It links the pages of one group to each other and back to the hub,
