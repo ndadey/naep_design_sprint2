@@ -132,8 +132,12 @@ links and found none broken, and each of the 18 slides fits its window at 27
 sizes from a small phone to a projector.
 
 The site went live on December 17, 2026, when GitHub Pages published commit
-`ac90339`. On the real address all 25 pages are served, each with its mock-up
-notice, and the deck there has 18 slides. The hub was opened in a browser, and
-what was served has the same byte count as the file in this repository. The
-pages that draw their content with scripts have been checked on the rehearsal
-only so far.
+`ac90339`. That morning all 25 pages were opened on the real address in a
+desktop browser. Each page, and each script, style and data file a page loads,
+came back with the same byte count as the file in this repository. Each page
+showed its mock-up notice, and the pages that draw their content with scripts
+drew it. The deck showed 18 slides, its Next and Previous buttons worked, and
+the deck and the chatbot showed their link back to the hub. At phone width (375
+pixels) the hub, the deck and the chatbot fit the screen. Every page was
+checked in its opening view only; the other views of each page were checked in
+the rehearsal.
