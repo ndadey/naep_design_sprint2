@@ -141,3 +141,11 @@ the deck and the chatbot showed their link back to the hub. At phone width (375
 pixels) the hub, the deck and the chatbot fit the screen. Every page was
 checked in its opening view only; the other views of each page were checked in
 the rehearsal.
+
+<!-- groups-note:start -->
+On December 17, 2026 the hub was regrouped. Its thirteen cards now sit in five
+groups, by the idea each mock-up tries, and each group says how its pages relate.
+The cards' own wording did not change. The same morning the deck's 18 slides
+were put in a new order so that like content sits together. No slide was added,
+cut or reworded.
+<!-- groups-note:end -->

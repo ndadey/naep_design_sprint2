@@ -31,6 +31,21 @@ The first five pages started as the June 2026 set in `ndadey/neap_design_sprint1
 The known errors in that set were corrected here in December 2026. `CHANGES.md`
 says what changed, what each number was checked against, and what is still unchecked.
 
+<!-- groups:start -->
+## How the pages are grouped
+
+The hub lists the mock-ups in five groups, by the idea each one tries. Several mock-ups try the same
+idea in different ways, and each group on the hub says how its pages relate.
+
+| Group | Pages |
+| --- | --- |
+| Where it starts | `landscape.html`, `front-door.html`, `reporting-structure.html` |
+| A state's own report, one message for every reader | `report-suite.html`, `montana/`, `state-kit/`, `state-console.html` |
+| A state's own test beside NAEP | `maine/`, `maine/brief/` |
+| Ask a question, check a claim | `answer-card.html`, `chatbot/`, `four-test/` |
+| The argument in one deck | `deck/` |
+<!-- groups:end -->
+
 ## Rules for this repo
 
 - Only working pages go on `main`. GitHub Pages serves `main` from the root.
