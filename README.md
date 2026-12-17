@@ -13,6 +13,7 @@ They are static pages: no build step, no server.
 | Page | What it is |
 | --- | --- |
 | `index.html` | Hub that links every prototype and lists the known limits. It opens with the nation's one-line four-test summary |
+| `share/` | A short page to share: three mock-ups, each with one line on who it is for (the state microsite at its own address, the Explorer with an agent, and the Landscape's 24 questions), and a link to everything else |
 | `landscape.html` | The NAEP Output Landscape, second iteration (use map, four stops, June inventory) |
 | `front-door.html` | Question-first front door with the Answer Card built in. A question about one state's grade 8 mathematics result (2024, all states and DC) is answered on the page with the card. Every other plain-language question is routed to the right NAEP resource |
 | `answer-card.html` | Forwards to the Answer Card on `front-door.html`. The card was a page of its own until December 17, 2026 |
