@@ -148,7 +148,7 @@
     <a href="#g-start">Where it starts<span class="n">2</span></a>
     <a href="#g-state">A state&rsquo;s own report<span class="n">2</span></a>
     <a href="#g-statetest">A state test beside NAEP<span class="n">1</span></a>
-    <a href="#g-ask">Ask and check<span class="n">3</span></a>
+    <a href="#g-ask">Ask and check<span class="n">4</span></a>
     <a href="#g-deck">The deck<span class="n">1</span></a>
   </nav>
   <p class="jump-note">Pages in the same group link to each other through a grey striped bar at the top, marked <b>Research navigation</b>. It is there for this research only and is not part of any design.</p>
@@ -245,9 +245,9 @@
 
     <section class="group" id="g-ask" aria-labelledby="g-ask-h">
       <div class="group-head">
-        <p class="group-kicker">Group 4 of 5 &middot; 3 mock-ups</p>
+        <p class="group-kicker">Group 4 of 5 &middot; 4 mock-ups</p>
         <h2 class="group-title" id="g-ask-h">Ask a question, check a claim</h2>
-        <p class="group-idea">Three short routes to an answer: a front door that reads a question, answers one kind on the page with a card for one state&rsquo;s grade 8 math result and sends the rest to the tools that exist, a chatbot that answers a question or checks a claim by stated rules, and one summary figure across four tests.</p>
+        <p class="group-idea">Four short routes to an answer: a front door that reads a question, answers one kind on the page with a card for one state&rsquo;s grade 8 math result and sends the rest to the tools that exist, a chatbot that answers a question or checks a claim by stated rules, an agent that drives a working copy of the NAEP Data Explorer on live NCES data, and one summary figure across four tests.</p>
       </div>
       <div class="tools">
 
@@ -273,8 +273,19 @@
       <div class="tool-open">Open <span class="ar">&rarr;</span></div>
     </a>
 
-    <a class="tool" href="four-test/" style="--accent:var(--c-four)">
+    <a class="tool" href="nde-agent/" style="--accent:var(--c-console)">
       <div class="tool-num">08</div>
+      <div class="tool-body">
+        <p class="tool-kicker">Live data, rule-based agent</p>
+        <h3 class="tool-title">NAEP Data Explorer with an agent</h3>
+        <p class="tool-desc">A working copy of the NAEP Data Explorer that reads NCES&rsquo;s public data service live, for the nation, any state or a large district. Use it by hand, or ask a question in plain words and let the agent in the corner set the Explorer, run NCES&rsquo;s own significance tests and answer with a receipt you can check.</p>
+        <p class="tool-demo"><b>Demonstrates</b> &nbsp;An agent that only presses the same controls you do. No AI model is running: fixed rules read the question, and NCES&rsquo;s data service supplies every number at the moment you ask. Twelve rules check each sentence, and a finished answer that breaks one is not shown. The Explorer screen is a simplified copy, not NCES&rsquo;s tool.</p>
+      </div>
+      <div class="tool-open">Open <span class="ar">&rarr;</span></div>
+    </a>
+
+    <a class="tool" href="four-test/" style="--accent:var(--c-four)">
+      <div class="tool-num">09</div>
       <div class="tool-body">
         <p class="tool-kicker">One summary</p>
         <h3 class="tool-title">The four-test summary</h3>
@@ -296,7 +307,7 @@
       <div class="tools">
 
     <a class="tool" href="deck/" style="--accent:var(--c-deck)">
-      <div class="tool-num">09</div>
+      <div class="tool-num">10</div>
       <div class="tool-body">
         <p class="tool-kicker">Slide deck</p>
         <h3 class="tool-title">Reporting ideas</h3>
@@ -319,8 +330,9 @@
   <section class="changes" aria-labelledby="chg-h">
     <h2 id="chg-h">What changed since the June version</h2>
     <ul>
-      <li data-item="merged"><b>Fewer pages (December 17, 2026).</b> Mock-ups that tried the same idea are being merged. The Answer Card is now part of the Front Door: ask how one state is doing in grade 8 math and the card comes up on the page. The State Leader Console is retired, and its two decisions, where a state&rsquo;s proficiency bar sits on the NAEP scale and where attention is most needed, are worked through in the Montana pages for legislators and state leaders. The state report suite and its Montana example share one card. The two Maine pages are now one: the one-page brief for legislators opens it, and the full comparison follows. The State NAEP Microsite Kit moved to an address of its own. The old addresses still lead to the right place.</li>
       <li data-item="groups"><b>Grouped by idea.</b> The prototypes are listed in five groups, by the idea each one tries, and each group says how its pages relate. Pages in the same group link to each other through a bar at the top marked Research navigation. The bar is for this research only and is not part of any design.</li>
+      <li data-item="nde-agent"><b>Explorer agent (December 17, 2026).</b> A working copy of the NAEP Data Explorer on live NCES data, for the nation by default, with a rule-based agent that sets it up and answers in plain words. It joins the group &ldquo;Ask a question, check a claim&rdquo;.</li>
+      <li data-item="merged"><b>Fewer pages (December 17, 2026).</b> Mock-ups that tried the same idea are being merged. The Answer Card is now part of the Front Door: ask how one state is doing in grade 8 math and the card comes up on the page. The State Leader Console is retired, and its two decisions, where a state&rsquo;s proficiency bar sits on the NAEP scale and where attention is most needed, are worked through in the Montana pages for legislators and state leaders. The state report suite and its Montana example share one card. The two Maine pages are now one: the one-page brief for legislators opens it, and the full comparison follows. The State NAEP Microsite Kit moved to an address of its own. The old addresses still lead to the right place.</li>
       <li><b>Mock-up notices.</b> Every page now carries a notice at the top that it is a mock-up: a concept prototype for discussion, not an official NCES or NAGB product. Pages that name a state agency say they are not that agency&rsquo;s publication either.</li>
       <li><b>Answer Card.</b> All 51 scores, percentages and significance labels were re-checked against the NAEP Data Service. One label was wrong: Texas now reads &ldquo;significantly below U.S.&rdquo;, as NCES reports it. The rank is gone, replaced by each score&rsquo;s margin of error. The peer comparison carries a margin of error and no longer issues a verdict.</li>
       <li><b>State Console.</b> Its grade 4 reading anchor was corrected to the public-school figure on December 16, and the page was retired on December 17, 2026, as the first item says.</li>

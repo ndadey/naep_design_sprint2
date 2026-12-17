@@ -23,6 +23,7 @@ They are static pages: no build step, no server.
 | `maine/` | Maine state test and NAEP trends, 2015 to 2025: a worked example of comparing change within each test. The page opens with the one-page brief for legislators (`maine/#brief`), and the full comparison follows (`maine/#full`) |
 | `maine/brief/` | Forwards to the brief at the top of `maine/`. The brief was a page of its own until December 17, 2026 |
 | `chatbot/` | Ask NAEP, by the rules: a rule-based chatbot with no language model |
+| `nde-agent/` | A working copy of the NAEP Data Explorer that reads NCES's public NAEP Data Service live from the browser, with a rule-based agent (no AI model) that sets it up and answers. The browser sends NCES only the settings, with no cookies and no referrer |
 | `reporting-structure.html` | A recommended reporting structure for NAEP, draft for discussion |
 | `deck/` | Reporting ideas, an 18-slide deck with five examples from NAEP results, screenshots of the mock-ups, a proposed shift to one shared core and a draft plan for release day, with the mock-up built for each of its nine audiences |
 | `four-test/` | The four-test summary: one figure across the four NAEP tests, with the rules that keep it honest, worked for Montana and the nation |
@@ -46,7 +47,7 @@ idea in different ways, and each group on the hub says how its pages relate.
 | Where it starts | `landscape.html`, `reporting-structure.html` |
 | A state's own report, one message for every reader | `report-suite.html`, `montana/`, the state kit at https://ndadey.github.io/naep_example_state_microsite/ |
 | A state's own test beside NAEP | `maine/` |
-| Ask a question, check a claim | `front-door.html`, `chatbot/`, `four-test/` |
+| Ask a question, check a claim | `front-door.html`, `chatbot/`, `nde-agent/`, `four-test/` |
 | The argument in one deck | `deck/` |
 
 Pages in a group of two or more mock-ups open with a grey striped bar marked **Research navigation**. It
