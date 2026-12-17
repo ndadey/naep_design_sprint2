@@ -44,6 +44,14 @@ idea in different ways, and each group on the hub says how its pages relate.
 | A state's own test beside NAEP | `maine/`, `maine/brief/` |
 | Ask a question, check a claim | `answer-card.html`, `chatbot/`, `four-test/` |
 | The argument in one deck | `deck/` |
+
+Pages in a group of two or more open with a grey striped bar marked **Research navigation**. It links the
+pages of that group to each other and back to the hub. The bar is there for this research only. It is
+not part of any page's design, it would not be deployed, and it is left out of print. A script adds it
+when a page is put in this repository, between the `research-nav` comments, so the builders' own files
+do not carry it. Take the block out, with the line break before it, and the file is the builder's own
+again, byte for byte. The bar sits above the page's own mock-up notice, which stays in the first
+screen. The hub and the deck do not carry the bar.
 <!-- groups:end -->
 
 ## Rules for this repo

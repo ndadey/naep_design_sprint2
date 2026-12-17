@@ -148,4 +148,18 @@ groups, by the idea each mock-up tries, and each group says how its pages relate
 The cards' own wording did not change. The same morning the deck's 18 slides
 were put in a new order so that like content sits together. No slide was added,
 cut or reworded.
+
+Twenty-three of the 25 pages now open with a grey striped bar marked Research
+navigation. It links the pages of one group to each other and back to the hub,
+and it says that it is there for this research only and is not part of the
+design. It would not be part of a deployed report. A script adds the bar when a
+page is put in this repository, so the builders' own files do not carry it, and
+taking it out gives each builder's file back byte for byte. The bar is left out
+of print. The hub and the deck do not carry it. With the bar in place, on the
+rehearsed live address, the site test passed all 439 checks, the link check read
+2,938 links and found none broken, and 1,255 checks of the bar itself passed at
+laptop and phone widths: it sits at the top of each page, nothing in it is cut
+off or overlaps, its links resolve, it marks the page you are on, and each page
+still shows its mock-up notice in the first screen. On a phone the bar is three
+or four lines tall, so a page starts about 90 to 120 pixels lower there.
 <!-- groups-note:end -->
