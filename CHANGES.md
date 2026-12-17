@@ -129,5 +129,11 @@ on a page that exists. Links to other sites were counted, not followed.
 On December 17, 2026, the deck grew from 16 slides to 18, and the rehearsal was
 repeated with it in place. All 439 checks passed, the link check read 2,676
 links and found none broken, and each of the 18 slides fits its window at 27
-sizes from a small phone to a projector. The real live address has not been
-checked yet.
+sizes from a small phone to a projector.
+
+The site went live on December 17, 2026, when GitHub Pages published commit
+`ac90339`. On the real address all 25 pages are served, each with its mock-up
+notice, and the deck there has 18 slides. The hub was opened in a browser, and
+what was served has the same byte count as the file in this repository. The
+pages that draw their content with scripts have been checked on the rehearsal
+only so far.
