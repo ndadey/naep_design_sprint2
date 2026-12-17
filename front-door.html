@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NAEP Front Door — Concept Prototype · Next Gen NAEP</title>
+<title>NAEP Front Door, with the Answer Card — Concept Prototype · Next Gen NAEP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -13,6 +13,7 @@
     --faint:#5F6982; --line:#E4E8EF; --line-strong:#CFD6E2;
     --blue:#2E5EAA; --blue-deep:#1B2A4A; --gold:#DBA02B; --gold-ink:#8A5D00;
     --blue-tint:#DCE6F4; --blue-wash:#F0F5FC;
+    --green:#1F7A52; --red:#B4451F;
     --c-policy:#B4451F; --c-leader:#2E5EAA; --c-research:#5B3FA0;
     --c-educator:#1F7A52; --c-journalist:#8A5D00; --c-parent:#156B77;
     --serif:"Fraunces",Georgia,serif;
@@ -159,6 +160,90 @@
   @media (prefers-reduced-motion:reduce){
     .fade-in{animation:none;}
   }
+
+  /* ---- merged page: the Answer Card, built into the Front Door (December 17, 2026).
+     The card's own styles follow unchanged, each scoped to .ac. ---- */
+  .ac{margin-top:46px;padding-top:28px;border-top:1px solid var(--line);scroll-margin-top:calc(var(--nav-h,51px) + 14px);}
+  #fd-results .ac{margin-top:8px;padding-top:0;border-top:none;}
+  .ac-kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--gold-ink);margin:0 0 9px;}
+  .ac h2{font-family:var(--serif);font-weight:500;font-size:clamp(23px,3.8vw,31px);line-height:1.1;
+    letter-spacing:-.012em;margin:0;max-width:22ch;}
+  .ac .ac-sub{font-size:15px;color:var(--slate);max-width:60ch;margin:12px 0 0;}
+  .ac .ac-note{font-size:14px;color:var(--ink);max-width:64ch;margin:0 0 4px;line-height:1.5;}
+  .ac .ac-note b{font-weight:600;}
+  .ac.is-answer h2,.ac.is-answer .ac-sub{display:none;}
+  .ac.is-answer .picker{margin-top:14px;}
+  .ac .ac-prompt{margin:22px 0 0;background:var(--card);border:1px dashed var(--line-strong);border-radius:9px;
+    padding:20px 22px;font-size:14.5px;color:var(--slate);}
+  .ac .answer-head .headline,.ac .answer-head .note-soft,.ac .block p,.ac .takeaway{max-width:76ch;}
+  .ac details.methods summary{font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;
+    text-transform:uppercase;color:var(--faint);cursor:pointer;}
+  .ac details.methods[open] summary{margin-bottom:10px;}
+  .ac details.methods p{max-width:88ch;}
+  .ac .picker{margin-top:24px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+  .ac .picker label{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em; text-transform:uppercase;color:var(--faint);}
+  .ac select{font-family:var(--sans);font-size:15px;color:var(--ink);background:var(--card); border:2px solid var(--line-strong);border-radius:6px;padding:11px 14px;cursor:pointer; outline:none;min-width:210px;}
+  .ac select:focus{border-color:var(--blue);box-shadow:0 0 0 4px var(--blue-wash);}
+  .ac .quick{margin-top:12px;display:flex;gap:7px;flex-wrap:wrap;align-items:center;}
+  .ac .quick .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.05em; text-transform:uppercase;color:var(--faint);}
+  .ac .chip{font-family:var(--sans);font-size:12.5px;color:var(--slate);background:var(--card); border:1px solid var(--line-strong);border-radius:100px;padding:6px 12px;cursor:pointer; transition:all .14s;}
+  .ac .chip:hover{border-color:var(--blue);color:var(--blue);}
+  .ac .answer{margin-top:26px;background:var(--card);border:1px solid var(--line); border-radius:9px;overflow:hidden;box-shadow:0 1px 3px rgba(22,33,58,.05);}
+  .ac .answer-head{padding:22px 26px 18px;border-bottom:1px solid var(--line); background:linear-gradient(180deg,#FCFCFD,#fff);}
+  .ac .answer-state{font-family:var(--mono);font-size:11px;letter-spacing:.1em; text-transform:uppercase;color:var(--gold-ink);margin:0 0 8px;}
+  .ac .headline{font-family:var(--serif);font-weight:500;font-size:21px;line-height:1.32; letter-spacing:-.008em;margin:0;}
+  .ac .headline b{font-weight:600;}
+  .ac .pill{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:500; padding:2px 9px;border-radius:100px;letter-spacing:.02em;}
+  .ac .pill.higher{background:rgba(31,122,82,.13);color:#17603F;}
+  .ac .pill.same{background:#EEF0F4;color:var(--slate);}
+  .ac .pill.lower{background:rgba(180,69,31,.12);color:#9A3A19;}
+  .ac .block{padding:20px 26px;border-bottom:1px solid var(--line);}
+  .ac .block:last-child{border-bottom:none;}
+  .ac .mock-stamp{margin:0;padding:10px 26px 11px;background:#FBF3DF;font-family:var(--mono);font-size:10.5px; letter-spacing:.08em;text-transform:uppercase;color:#6B4A00;}
+  .ac .block h3{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em; text-transform:uppercase;color:var(--faint);margin:0 0 12px;}
+  .ac .block p{margin:0;font-size:14.5px;color:var(--ink);line-height:1.55;}
+  .ac .block p.muted{color:var(--slate);}
+  .ac .stats{display:flex;gap:10px;flex-wrap:wrap;}
+  .ac .stat{flex:1;min-width:150px;background:#FAFBFC;border:1px solid var(--line); border-radius:7px;padding:13px 15px;}
+  .ac .stat .k{font-family:var(--mono);font-size:10px;letter-spacing:.04em; text-transform:uppercase;color:var(--faint);}
+  .ac .stat .v{font-family:var(--serif);font-size:27px;font-weight:500;margin-top:3px;line-height:1;}
+  .ac .stat .c{font-size:12px;color:var(--slate);margin-top:5px;}
+  .ac .stat .v .pm{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--slate);margin-left:7px;letter-spacing:0;}
+  .ac .chart{margin-top:4px;}
+  .ac .axis-note{font-family:var(--mono);font-size:10px;color:var(--faint); letter-spacing:.02em;margin-bottom:12px;}
+  .ac .bar-row{display:grid;grid-template-columns:118px 1fr 38px;align-items:center; gap:10px;margin-bottom:7px;}
+  .ac .bar-lab{font-size:12.5px;color:var(--slate);text-align:right;white-space:nowrap; overflow:hidden;text-overflow:ellipsis;}
+  .ac .bar-lab.self{color:var(--ink);font-weight:600;}
+  .ac .bar-lab.nation{color:var(--blue-deep);font-weight:600;}
+  .ac .bar-track{position:relative;height:22px;background:#F2F4F7;border-radius:4px;}
+  .ac .bar-fill{position:absolute;left:0;top:0;height:100%;border-radius:4px; background:var(--line-strong);transition:width .5s ease;}
+  .ac .bar-fill.self{background:var(--gold);}
+  .ac .bar-fill.nation{background:transparent;border:2px dashed var(--blue);}
+  .ac .bar-fill.peer{background:#B9C4D6;}
+  .ac .bar-val{font-family:var(--mono);font-size:12px;color:var(--ink);font-weight:500;}
+  .ac .bar-val.self{color:var(--gold-ink);}
+  .ac .takeaway{background:var(--blue-wash);border:1px solid var(--blue-tint); border-radius:7px;padding:14px 16px;margin-top:14px;font-size:14px;color:var(--ink); line-height:1.5;}
+  .ac .takeaway b{color:var(--blue-deep);}
+  .ac .note-soft{font-size:12.5px;color:var(--slate);margin-top:11px;line-height:1.5;}
+  .ac .methods{margin-top:24px;background:var(--card);border:1px solid var(--line); border-left:3px solid var(--gold);border-radius:5px;padding:16px 18px;}
+  .ac .methods h3{font-family:var(--mono);font-size:10.5px;letter-spacing:.07em; text-transform:uppercase;color:var(--faint);margin:0 0 10px;}
+  .ac .methods p{margin:0 0 9px;font-size:12.5px;color:var(--slate);line-height:1.5;}
+  .ac .methods p:last-child{margin-bottom:0;}
+  .ac .methods b{color:var(--ink);font-weight:600;}
+  @media (max-width:560px){
+    .ac .bar-row{grid-template-columns:78px 1fr 34px;gap:7px;}
+    .ac .headline{font-size:19px;}
+    .ac .answer-head,.ac .block{padding-left:18px;padding-right:18px;}
+    .ac .mock-stamp{padding-left:18px;padding-right:18px;}
+    .ac select{min-width:0;width:100%;}
+    .ac .picker label{flex:0 0 100%;}
+  }
+  @media (prefers-reduced-motion:reduce){ .ac .bar-fill{transition:none;} }
+  /* the "Show me" button keeps a height a thumb can hit when it wraps under the question box on a phone
+     (it was 19 pixels tall there: its height came only from the row it shared with the box) */
+  .btn-go{min-height:48px;}
+  @media print{ .ac details.methods:not([open]) > *:not(summary){display:block;} }
 </style>
 </head>
 <body>
@@ -181,7 +266,7 @@
 @media (max-width:640px){#research-nav .rn-in{padding:6px 12px;gap:5px 8px}#research-nav .rn-long{display:none}#research-nav .rn-short{display:inline}#research-nav .rn-idea{order:1}#research-nav a.rn-all{order:2}#research-nav .rn-links{order:3;flex-basis:100%}}
 @media print{#research-nav{display:none!important}}
 </style>
-<div id="research-nav" role="navigation" aria-label="Research navigation. For this research only, not part of the design."><div class="rn-in"><span class="rn-tag">Research navigation</span><span class="rn-note"><span class="rn-long">For this research only, not part of the design.</span><span class="rn-short">Not part of the design.</span></span><span class="rn-idea">Same idea: <span class="rn-grp">Where it starts</span></span><span class="rn-links"><a href="landscape.html">Landscape</a><span class="rn-here" aria-current="page">Front Door</span><a href="reporting-structure.html">Reporting structure</a></span><a class="rn-all" href="index.html#g-start">All groups</a></div></div>
+<div id="research-nav" role="navigation" aria-label="Research navigation. For this research only, not part of the design."><div class="rn-in"><span class="rn-tag">Research navigation</span><span class="rn-note"><span class="rn-long">For this research only, not part of the design.</span><span class="rn-short">Not part of the design.</span></span><span class="rn-idea">Same idea: <span class="rn-grp">Ask and check</span></span><span class="rn-links"><span class="rn-here" aria-current="page">Front Door</span><a href="chatbot/">Ask NAEP chatbot</a><a href="four-test/">Four-test summary</a></span><a class="rn-all" href="index.html#g-ask">All groups</a></div></div>
 <!-- research-nav:end -->
 <!-- mockup-banner:start (site-wide caveat: same block on every page, see README) -->
 <style>
@@ -209,8 +294,6 @@
 <a href="index.html">Overview</a>
 <a href="landscape.html">Landscape</a>
 <a href="front-door.html" class="active" aria-current="page">Front Door</a>
-<a href="answer-card.html">Answer Card</a>
-<a href="state-console.html">State Console</a>
 </div></div></nav>
 <div class="wrap">
 
@@ -221,7 +304,7 @@
 
   <header class="hero">
     <h1>Start with your <em>question.</em></h1>
-    <p class="sub">Tell us what you're trying to find out. We'll show you how we read it and send you straight to the right place &mdash; no need to know which NAEP tool or which website it lives on. When a question asks for something NAEP can't tell you, we'll say so.</p>
+    <p class="sub">Tell us what you're trying to find out. We'll show you how we read it. For one kind of question, how a state's eighth-graders are doing in math, the answer comes back on this page as an <a href="#answer-card">Answer Card</a>. For everything else we send you straight to the right place &mdash; no need to know which NAEP tool or which website it lives on. When a question asks for something NAEP can't tell you, we'll say so.</p>
 
     <div class="searchbox">
       <label class="field">
@@ -255,6 +338,39 @@
 
   <div id="fd-results" aria-live="polite"></div>
 
+  <!-- merged page: the Answer Card. It sits here, and moves into the results when a question asks for it. -->
+  <div id="ac-home">
+  <section class="ac" id="answer-card" aria-labelledby="ac-h">
+    <p class="ac-kicker" id="ac-kicker">One question answered on this page</p>
+    <h2 id="ac-h">How are your state's 8th&#8209;graders doing in math&nbsp;&mdash; really?</h2>
+    <p class="ac-sub">One synthesized answer instead of a chart to decode: where your state stands, whether the gap is larger than sampling error, and &mdash; the part NAEP doesn't offer today &mdash; how it compares with states that have <em>similar child poverty</em>, with the uncertainty shown.</p>
+    <p class="ac-note" id="ac-note" hidden></p>
+
+    <div class="picker">
+      <label for="state-select">Pick a state</label>
+      <select id="state-select" aria-label="Select a state"></select>
+    </div>
+    <div class="quick">
+      <span class="lbl">Try</span>
+      <button class="chip" data-st="MS">Mississippi</button>
+      <button class="chip" data-st="MD">Maryland</button>
+      <button class="chip" data-st="IL">Illinois</button>
+      <button class="chip" data-st="MA">Massachusetts</button>
+      <button class="chip" data-st="NM">New Mexico</button>
+    </div>
+
+    <div id="card" aria-live="polite"></div>
+
+    <details class="methods">
+      <summary>How this card is built</summary>
+      <p><b>Where you stand</b> &mdash; 2024 grade-8 mathematics average scores and achievement-level percentages for public schools come from the NAEP Data Service. The higher / not different / lower label is the Data Service&rsquo;s own significance test of each state against the national public average, run one state at a time, which is the comparison NCES prints in each state&rsquo;s snapshot report. That test allows for each state&rsquo;s students being part of the national sample, so a gap can be significant when it is close to the state&rsquo;s own margin of error. Texas is the one such case here. All 51 scores, percentages and labels were re-checked on December 16, 2026.</p>
+    <p><b>Margin of error</b> &mdash; 1.96 times the published standard error, a 95% interval. The card shows no rank, because most neighbouring states in a ranking are closer together than their margins of error.</p>
+    <p><b>Similar states</b> &mdash; the six states closest in child-poverty rate (U.S. Census ACS 2023, under age 18). That is one reasonable peer definition among several; a fuller model would also use English-learner share, disability rates and racial and ethnic composition. The margin on the peer difference is built from the published standard errors, treating the state samples as independent. It covers sampling error only, so the card also shows how the difference moves with four to eight peers. Differences are computed from unrounded scores, so they can differ slightly from subtracting the rounded numbers shown. The child-poverty rates were transcribed in June 2026 and have not been re-checked.</p>
+    <p><b>Not in this prototype slice</b> &mdash; each state&rsquo;s own trend over time, other subjects and grades, and a multi-factor peer model. A production version would pull live from the NAEP Data Service API rather than use baked-in data.</p>
+    </details>
+  </section>
+  </div>
+
   <section class="browse">
     <h2>Prefer to browse the old way?</h2>
     <p>The familiar subject-by-subject index is still here underneath &mdash; the front door is layered on top of it, not a replacement.</p>
@@ -275,11 +391,227 @@
   <footer>
     Mock-up: a concept prototype for the Next Gen NAEP Design Sprint, not an official NCES or NAGB product. Routing is transparent client-side keyword matching (no server, no AI call), so it runs anywhere as a single static file. It will miss phrasings it has not seen: on three sets of questions written fresh for testing, it sent 43 of 60 to the right place on first try, and when it cannot read a question it says so. A production version would use real natural-language understanding. All 25 destinations link to live NAEP, NCES and Governing Board pages, checked December 16, 2026.<br>
     Revised December 16, 2026: routing now weighs the place as well as the task, no longer defaults to the home page, and adds a caution for questions NAEP cannot answer (a cause, a single school, a district outside TUDA, an untested grade).<br>
-    Spans <a href="https://nces.ed.gov/nationsreportcard/">nces.ed.gov/nationsreportcard</a>, <a href="https://www.nationsreportcard.gov/">nationsreportcard.gov</a> and <a href="https://www.nagb.gov/">nagb.gov</a>.
+    Spans <a href="https://nces.ed.gov/nationsreportcard/">nces.ed.gov/nationsreportcard</a>, <a href="https://www.nationsreportcard.gov/">nationsreportcard.gov</a> and <a href="https://www.nagb.gov/">nagb.gov</a>.<br>
+    The Answer Card. Scores, standard errors &amp; significance: NAEP 2024 Mathematics, Grade 8, public schools (NCES / The Nation's Report Card, NAEP Data Service). Child poverty: U.S. Census Bureau, ACS 1-Year, 2023. National public grade-8 math: 272 in 2024 (281 in 2019, 273 in 2022).<br>
+    Card corrected December 16, 2026: the Texas label now reads &ldquo;significantly below U.S.&rdquo;, as NCES reports it; the rank is replaced by a margin of error; the peer comparison carries a margin of error and no longer issues a verdict.<br>
+    Merged December 17, 2026: the Answer Card was a separate page before that. It now sits on this page, and comes up in the results when a question asks how one state is doing in grade 8 math.
   </footer>
 
 </div>
 
+<script>
+/* ===== merged page: the Answer Card. Data, wording and arithmetic are the June card's, unchanged.
+   Wrapped in a function so its names do not meet the router's, with a small interface at the end. ===== */
+(function(){
+let current = null;
+
+/* ===== data: 50 states + DC, NAEP 2024 grade 8 mathematics, public schools =====
+   Re-checked against the NAEP Data Service on 2026-12-16 (GetAdhocData.aspx):
+   score, % at or above Basic, % at or above Proficient, the unrounded mean and its
+   standard error, and the state-vs-national-public significance test, one state at a time.
+   [abbr, name, score2024, %atAboveBasic, %atAboveProficient, sigVsNation(H/S/L),
+    childPovertyPct, unroundedMean, standardError]
+   Child poverty is ACS 2023 (1-year, under 18), as transcribed in June 2026. */
+const RAW = [
+ ["AL","Alabama",262,50,18,"L",21.1,261.77,1.57],["AK","Alaska",264,54,22,"L",12.1,263.96,1.27],
+ ["AZ","Arizona",270,57,26,"S",15.4,269.66,1.83],["AR","Arkansas",266,54,20,"L",20.9,266.19,1.29],
+ ["CA","California",269,54,25,"L",14.9,268.78,1.57],["CO","Colorado",278,65,32,"H",10.7,278.11,1.66],
+ ["CT","Connecticut",277,63,32,"H",13.3,276.67,1.62],["DE","Delaware",263,51,19,"L",15.2,263.06,1.16],
+ ["DC","District of Columbia",262,46,20,"L",17.1,261.54,0.83],["FL","Florida",267,55,21,"L",15.7,267.24,1.35],
+ ["GA","Georgia",269,56,24,"L",18.4,268.66,1.32],["HI","Hawaii",270,58,23,"L",11.4,270.04,0.96],
+ ["ID","Idaho",278,67,31,"H",11.5,278.10,1.35],["IL","Illinois",277,62,32,"H",14.7,277.42,1.37],
+ ["IN","Indiana",278,67,31,"H",15.4,278.19,1.34],["IA","Iowa",275,65,27,"H",13.6,274.82,1.11],
+ ["KS","Kansas",274,63,26,"S",13.2,274.14,1.40],["KY","Kentucky",271,58,24,"S",21.0,270.81,1.14],
+ ["LA","Louisiana",267,54,21,"L",25.0,266.78,1.58],["ME","Maine",273,61,25,"S",12.6,272.62,1.33],
+ ["MD","Maryland",268,54,25,"L",10.6,268.21,1.50],["MA","Massachusetts",283,68,37,"H",12.6,283.47,1.48],
+ ["MI","Michigan",270,57,24,"S",17.6,269.98,1.26],["MN","Minnesota",282,71,34,"H",10.1,282.09,1.59],
+ ["MS","Mississippi",269,57,22,"L",23.2,269.06,0.99],["MO","Missouri",270,59,23,"S",14.4,270.36,1.24],
+ ["MT","Montana",279,68,32,"H",12.2,279.08,1.28],["NE","Nebraska",280,69,32,"H",11.1,279.88,1.13],
+ ["NV","Nevada",265,52,20,"L",16.1,265.18,1.10],["NH","New Hampshire",280,69,32,"H",8.0,279.75,1.09],
+ ["NJ","New Jersey",282,65,37,"H",12.9,281.69,1.56],["NM","New Mexico",256,42,14,"L",25.3,256.21,1.20],
+ ["NY","New York",271,58,26,"S",18.6,270.85,1.91],["NC","North Carolina",276,62,31,"H",17.6,275.82,1.45],
+ ["ND","North Dakota",280,71,29,"H",8.7,279.76,1.09],["OH","Ohio",279,65,32,"H",17.7,278.81,1.58],
+ ["OK","Oklahoma",264,53,17,"L",20.8,264.45,1.26],["OR","Oregon",268,55,24,"L",13.6,267.94,1.50],
+ ["PA","Pennsylvania",276,63,31,"H",15.7,276.25,1.50],["RI","Rhode Island",270,57,26,"L",13.4,269.83,0.81],
+ ["SC","South Carolina",268,55,24,"L",19.1,268.01,1.37],["SD","South Dakota",281,71,33,"H",14.6,281.10,1.21],
+ ["TN","Tennessee",276,62,31,"S",19.7,275.98,2.13],["TX","Texas",269,56,24,"L",18.4,269.39,1.51],
+ ["UT","Utah",282,70,35,"H",9.5,281.79,1.15],["VT","Vermont",276,64,29,"H",9.0,275.62,0.99],
+ ["VA","Virginia",275,63,29,"S",12.7,274.99,1.55],["WA","Washington",274,59,30,"S",12.2,273.67,1.49],
+ ["WV","West Virginia",261,48,18,"L",20.1,260.77,1.18],["WI","Wisconsin",283,69,37,"H",12.8,282.65,1.33],
+ ["WY","Wyoming",278,68,30,"H",14.8,278.31,0.91]
+];
+const NAT = {score:272, mean:272.23, se:0.38, basic:59, prof:27, y2019:281, y2022:273};
+const K = 6;          // peers shown
+const K_RANGE = [4,5,6,7,8]; // peer-set sizes used for the sensitivity line
+const Z = 1.96;       // 95% margin of error
+
+const STATES = RAW.map(r=>({a:r[0],n:r[1],s:r[2],b:r[3],p:r[4],g:r[5],pov:r[6],m:r[7],se:r[8]}))
+                  .sort((x,y)=>x.n.localeCompare(y.n));
+const BY = {}; STATES.forEach(s=>BY[s.a]=s);
+
+function peersOf(st, k){
+  return STATES.filter(o=>o.a!==st.a)
+    .map(o=>({o,d:Math.abs(o.pov-st.pov)}))
+    .sort((x,y)=> x.d-y.d || x.o.n.localeCompare(y.o.n))
+    .slice(0,k||K).map(x=>x.o);
+}
+function mean(arr){ return arr.reduce((a,b)=>a+b,0)/arr.length; }
+function esc(s){ return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function moeOf(st){ return Z*st.se; }
+function f1(x){ return (Math.round(Math.abs(x)*10)/10).toFixed(1); }
+
+/* State score minus the average of its k nearest peers, with a 95% margin of error.
+   State samples are independent, so the variances add. */
+function peerStats(st, k){
+  const peers = peersOf(st, k);
+  const avg = mean(peers.map(p=>p.m));
+  const seAvg = Math.sqrt(peers.reduce((a,p)=>a+p.se*p.se,0))/peers.length;
+  const diff = st.m - avg;
+  const moe = Z*Math.sqrt(st.se*st.se + seAvg*seAvg);
+  return {peers, avg, diff, moe, clear: Math.abs(diff) > moe};
+}
+
+const SIG = {
+  H:{cls:"higher", word:"above", pill:"significantly above U.S."},
+  S:{cls:"same",   word:null,    pill:"not significantly different from U.S."},
+  L:{cls:"lower",  word:"below", pill:"significantly below U.S."}
+};
+
+function headlineHTML(st){
+  const gap = st.s - NAT.score, gapAbs = Math.abs(gap);
+  const dir = gap>0?"above":gap<0?"below":"even with";
+  const sig = SIG[st.g];
+  const pts = `${gapAbs} point${gapAbs!==1?"s":""}`;
+  let sentence;
+  if(st.g==="S"){
+    sentence = gap===0
+      ? `<b>${esc(st.n)}</b> eighth&#8209;graders scored <b>${st.s}</b> in mathematics in 2024, the same as the U.S. public&#8209;school average of ${NAT.score}.`
+      : `<b>${esc(st.n)}</b> eighth&#8209;graders scored <b>${st.s}</b> in mathematics in 2024 &mdash; ${pts} ${dir} the U.S. public&#8209;school average of ${NAT.score}. Given the margin of error on ${esc(st.n)}&rsquo;s score, that gap is <b>not statistically significant</b>.`;
+  } else {
+    sentence = `<b>${esc(st.n)}</b> eighth&#8209;graders scored <b>${st.s}</b> in mathematics in 2024 &mdash; ${pts} ${sig.word} the U.S. public&#8209;school average of ${NAT.score}, a <b>statistically significant</b> difference.`;
+  }
+  const overlap = (st.g !== "S" && Math.abs(st.m - NAT.mean) <= moeOf(st))
+    ? ` The gap to the nation is about the size of that margin and still counts as significant, because NCES&rsquo;s test allows for ${esc(st.n)}&rsquo;s students being part of the national sample.`
+    : "";
+  return `<p class="answer-state">${esc(st.n)} &middot; Grade 8 Mathematics &middot; 2024</p>
+    <p class="headline">${sentence} &nbsp;<span class="pill ${sig.cls}">${sig.pill}</span></p>
+    <p class="note-soft"><b>How sure is that number?</b> ${esc(st.n)}&rsquo;s ${st.s} is an estimate from a sample of students, with a 95% margin of error of about <b>&plusmn;${f1(moeOf(st))} points</b>.${overlap} This card does not print a rank: states next to each other in a ranking usually differ by less than that margin.</p>`;
+}
+
+function statsHTML(st){
+  const d = st.s - NAT.score;
+  const cmp = d===0 ? "same as U.S." : `${Math.abs(d)} pts ${d>0?"above":"below"} U.S. (${NAT.score})`;
+  return `<div class="stats">
+    <div class="stat"><div class="k">Average scale score</div><div class="v">${st.s}<span class="pm">&plusmn;${f1(moeOf(st))}</span></div>
+      <div class="c">${cmp}</div></div>
+    <div class="stat"><div class="k">At or above Proficient</div><div class="v">${st.p}%</div>
+      <div class="c">U.S. ${NAT.prof}%</div></div>
+    <div class="stat"><div class="k">At or above Basic</div><div class="v">${st.b}%</div>
+      <div class="c">U.S. ${NAT.basic}%</div></div>
+  </div>
+  <p class="note-soft">A note on language: NAEP <b>Proficient</b> signals strong command of challenging material &mdash; it is <b>not</b> the same as performing at grade level. Most coverage gets this wrong.</p>`;
+}
+
+function chartHTML(st, peers){
+  let items = [{n:"U.S. public", s:NAT.score, t:"nation"}, {n:st.n, s:st.s, t:"self"}];
+  peers.forEach(p=>items.push({n:p.n, s:p.s, t:"peer"}));
+  items.sort((a,b)=> b.s-a.s);
+  const scores = items.map(i=>i.s);
+  const lo = Math.floor((Math.min(...scores)-4)/2)*2;
+  const hi = Math.ceil((Math.max(...scores)+4)/2)*2;
+  const span = hi-lo;
+  const rows = items.map(i=>{
+    const w = ((i.s-lo)/span*100).toFixed(1);
+    const c = i.t==="self"?"self":i.t==="nation"?"nation":"";
+    return `<div class="bar-row">
+      <div class="bar-lab ${c}">${esc(i.n)}</div>
+      <div class="bar-track"><div class="bar-fill ${i.t}" style="width:${w}%"></div></div>
+      <div class="bar-val ${i.t==="self"?"self":""}">${i.s}</div>
+    </div>`;
+  }).join("");
+  return `<div class="chart">
+    <div class="axis-note">2024 average scale score &middot; scale ${lo}&ndash;${hi} (truncated; NAEP math scale is 0&ndash;500)</div>
+    ${rows}</div>`;
+}
+
+function peerHTML(st){
+  const ps = peerStats(st, K), peers = ps.peers;
+  const avgR = Math.round(ps.avg);
+  const povs = peers.map(p=>p.pov).concat(st.pov);
+  const povLo = Math.min(...povs).toFixed(1), povHi = Math.max(...povs).toFixed(1);
+  const side = ps.diff<0 ? "lower" : "higher";
+
+  const lead = ps.clear
+    ? `${esc(st.n)}&rsquo;s score is <b>${f1(ps.diff)} points ${side}</b> than the peer average of ${avgR}, with a margin of error of &plusmn;${f1(ps.moe)} points. A gap that size is larger than sampling error alone would produce.`
+    : `${esc(st.n)}&rsquo;s score <b>cannot be told apart</b> from the peer average of ${avgR}: the difference is ${f1(ps.diff)} points ${side}, inside the margin of error of &plusmn;${f1(ps.moe)} points.`;
+
+  /* how much the answer depends on the size of the peer set */
+  const alt = K_RANGE.map(k=>peerStats(st,k));
+  const dMin = Math.min(...alt.map(a=>a.diff)), dMax = Math.max(...alt.map(a=>a.diff));
+  const sgn = x => (x<0?"&minus;":"+") + f1(x);
+  const nClear = alt.filter(a=>a.clear).length;
+  const hold = nClear===alt.length ? "and is larger than its margin of error every time"
+             : nClear===0 ? "and is inside its margin of error every time"
+             : `and is larger than its margin of error for ${nClear} of those ${alt.length} choices`;
+  const sens = `With ${K_RANGE[0]} to ${K_RANGE[K_RANGE.length-1]} peers instead of ${K}, the difference runs from ${sgn(dMin)} to ${sgn(dMax)} points, ${hold}.`;
+
+  const peerList = peers.map(p=>`${esc(p.n)} ${p.pov.toFixed(1)}%`).join(", ");
+
+  return `<p class="muted">The <b>${K} states whose child-poverty rate is closest to ${esc(st.n)}&rsquo;s ${st.pov.toFixed(1)}%</b> (peers range ${povLo}%&ndash;${povHi}%) average <b>${avgR}</b>. ${lead}</p>
+  ${chartHTML(st, peers)}
+  <p class="note-soft">Peers and their child-poverty rates: ${peerList}. ${sens}</p>
+  <div class="takeaway"><b>Read this as a description, not a verdict.</b> The peers are matched on one thing, child poverty. States that match on child poverty still differ in other ways that go with NAEP scores, such as the share of English learners and of students with disabilities, so a different peer set could move this comparison. The margin of error covers sampling error only, and nothing here says why the difference exists.</div>`;
+}
+
+function trendHTML(){
+  const d19 = Math.abs(NAT.score - NAT.y2019);
+  return `<p>Zooming out: nationally, eighth&#8209;grade math (<b>${NAT.score}</b>) sits <b>${d19} points below</b> its 2019 pre&#8209;pandemic level of ${NAT.y2019}, and is not significantly different from 2022 (${NAT.y2022}). Between 2022 and 2024, <b>no state scored significantly higher</b> and four scored lower: Alaska, Florida, Idaho and Nevada.</p>`;
+}
+
+function render(abbr){
+  const st = BY[abbr];
+  if(!st) return;
+  current = abbr;
+  document.getElementById("state-select").value = abbr;
+  document.getElementById("card").innerHTML = `<div class="answer">
+    <div class="answer-head">${headlineHTML(st)}</div>
+    <div class="block"><h3>The numbers</h3>${statsHTML(st)}</div>
+    <div class="block"><h3>Compared with states that have similar child poverty</h3>${peerHTML(st)}</div>
+    <div class="block"><h3>The national backdrop</h3>${trendHTML()}</div>
+    <p class="mock-stamp">Mock-up · not an official NCES or NAGB product</p>
+  </div>`;
+}
+
+/* no state chosen yet: say so instead of showing some other state's card */
+function clear(){
+  current = null;
+  document.getElementById("state-select").value = "";
+  document.getElementById("card").innerHTML = '<p class="ac-prompt">Pick a state above to see its card.</p>';
+}
+const BY_NAME = {}; STATES.forEach(s=>BY_NAME[s.n.toLowerCase()] = s.a);
+
+// init
+const sel = document.getElementById("state-select");
+const ph = document.createElement("option");
+ph.value = ""; ph.textContent = "Choose a state"; sel.appendChild(ph);
+STATES.forEach(s=>{
+  const o = document.createElement("option");
+  o.value = s.a; o.textContent = s.n; sel.appendChild(o);
+});
+sel.addEventListener("change", e=>{ if(e.target.value) render(e.target.value); else clear(); });
+document.querySelectorAll(".ac .chip").forEach(c=>
+  c.addEventListener("click", ()=>render(c.dataset.st)));
+render("MS");
+
+window.AnswerCard = {
+  render: render,
+  clear: clear,
+  current: function(){ return current; },
+  has: function(abbr){ return !!BY[abbr]; },
+  codeFor: function(name){ return BY_NAME[String(name||"").toLowerCase()] || null; }
+};
+})();
+</script>
 <script>
 /* =============================================================================
    NAEP Front Door: transparent, client-side intent matching. No server, no AI call.
@@ -606,6 +938,7 @@ function score(intent, role){
 
 const EXAMPLES = [
   "Is my 8th-grade math improving, and how do we compare to similar states?",
+  "How did Mississippi do in 8th-grade math?",
   "Is our state test easier than NAEP?",
   "Why did reading scores fall?",
   "What kinds of questions are on the 4th-grade science test?",
@@ -615,7 +948,31 @@ const EXAMPLES = [
   "Can I download student-level reading data to run my own analysis?"
 ];
 
-if (typeof module !== "undefined" && module.exports) { module.exports = { parse, score, DEST, TASKS, EXAMPLES, CAUTION }; }
+/* ---------------- merged page: when the Answer Card answers the question ----------------
+   The card covers one slice: one state's grade 8 mathematics result in 2024. It comes up only
+   when the question asks about that slice or names nothing narrower, and only for one state. */
+const CARD_STATES = STATES.filter(s=>s!=="puerto rico");      // the 50 states and D.C. have a card
+function statesNamed(raw){
+  let t = norm(raw); const found=[];
+  STATES.forEach(s=>{ const r = rx(s+"|"); if(r.test(t)){ found.push(s); t = t.replace(new RegExp(r.source,"g")," "); } });
+  return found;
+}
+function cardFor(intent, raw){
+  if(intent.geo.level!=="state") return null;
+  const about = ["RESULTS","COMPARE","TREND"];
+  if(!intent.tasks.length || !intent.tasks.every(tk=>about.indexOf(tk)>=0)) return null;
+  if(intent.tasks.indexOf("RESULTS")<0 && intent.tasks.indexOf("COMPARE")<0) return null;   // the card has no trend line
+  if(intent.subjects.some(s=>s!=="Mathematics")) return null;
+  if(intent.grade && intent.grade!=="Grade 8") return null;
+  if(intent.cautions.some(c=>c!=="cause" && c!=="proficient")) return null;
+  const named = statesNamed(raw);
+  if(named.length>1) return null;                              // the card does not set two named states side by side
+  if(named.length===1) return CARD_STATES.indexOf(named[0])>=0 ? {state:title(named[0])} : null;
+  // no state named: only when the asker means their own state
+  return /(^|[^a-z])(my|our|we)(?![a-z])/.test(norm(raw)) ? {state:null} : null;
+}
+
+if (typeof module !== "undefined" && module.exports) { module.exports = { parse, score, DEST, TASKS, EXAMPLES, CAUTION, cardFor, statesNamed }; }
 
 /* ---------------- rendering (browser only) ---------------- */
 if (typeof document !== "undefined") (function(){
@@ -655,6 +1012,7 @@ function run(q){
   const intent=parse(q);
   const {primary, secondary, fallback}=score(intent, activeRole);
   const res=$("#fd-results");
+  const card = window.AnswerCard ? cardFor(intent, q) : null;
 
   let html = `<div class="res-head">
     <p class="res-q"><span class="qmark">&ldquo;</span>${escapeHTML(q)}<span class="qmark">&rdquo;</span></p>
@@ -666,12 +1024,14 @@ function run(q){
       + intent.cautions.map(c=>`<p>${CAUTION[c]}</p>`).join("") + `</div>`;
   }
 
+  if(card) html += `<div class="res-section-lbl">On this page</div><div id="fd-card-slot"></div>`;
+
   if(fallback){
     html += `<div class="nomatch fade-in"><b>We could not match this to a specific NAEP resource.</b> This prototype reads for a subject, a grade, a place and a task. Try adding one, such as &ldquo;grade 8 math in Ohio&rdquo; or &ldquo;sample reading questions&rdquo;, or pick a role above. These are general starting points${activeRole ? " for your role" : ""}, not an answer to your question.</div>`;
     html += `<div class="res-section-lbl">General starting points</div>`;
     html += primary.concat(secondary).map(p=>cardHTML(p.id,"secondary")).join("");
   } else {
-    html += `<div class="res-section-lbl">Go straight here</div>`;
+    html += `<div class="res-section-lbl">${card ? "For more, go straight here" : "Go straight here"}</div>`;
     html += primary.map(p=>cardHTML(p.id,"primary")).join("");
     if(secondary.length){
       html += `<div class="res-section-lbl">Also useful / next steps</div>`;
@@ -679,9 +1039,49 @@ function run(q){
     }
   }
 
+  placeCard(null);            // the card goes home before the results are rewritten, so it is never thrown away
   res.innerHTML=html;
+  placeCard(card);
   const reduce = window.matchMedia("(prefers-reduced-motion:reduce)").matches;
-  res.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'start'});
+  scrollBelowNav(res, reduce ? 'auto' : 'smooth');
+}
+
+/* ---------------- merged page: scrolling under a sticky nav ----------------
+   The site nav stays at the top of the window, so a plain scroll-to-top hides the first lines of
+   whatever was scrolled to. These put the target just below the nav instead. */
+function navH(){ const n=document.querySelector("nav.sn"); return n ? n.getBoundingClientRect().height : 0; }
+function scrollBelowNav(el, behavior){
+  const y = el.getBoundingClientRect().top + window.scrollY - navH() - 14;
+  window.scrollTo({top: Math.max(0, y), behavior: behavior || "auto"});
+}
+function setNavVar(){ document.documentElement.style.setProperty("--nav-h", navH()+"px"); }
+setNavVar(); window.addEventListener("resize", setNavVar);
+
+/* ---------------- merged page: where the Answer Card sits ----------------
+   At rest it sits below the results, showing one state. When a question asks for it, the same
+   section moves up into the results, under "On this page". The label does not say "answered":
+   the router cannot always tell a question about a trend from one about a result, and the card
+   has no trend, so the card's own note says what it covers. */
+const acSection=$("#answer-card"), acHome=$("#ac-home"), acKicker=$("#ac-kicker"), acNote=$("#ac-note");
+function placeCard(card){
+  if(!acSection) return;
+  if(!card){
+    if(acSection.parentNode!==acHome) acHome.appendChild(acSection);
+    acSection.classList.remove("is-answer");
+    acKicker.textContent="One question answered on this page";
+    acNote.hidden=true; acNote.textContent="";
+    if(window.AnswerCard && !window.AnswerCard.current()) window.AnswerCard.render("MS");
+    return;
+  }
+  $("#fd-card-slot").appendChild(acSection);
+  acSection.classList.add("is-answer");
+  acKicker.textContent="The Answer Card \u00b7 one state, grade 8 mathematics, 2024";
+  const code = card.state ? window.AnswerCard.codeFor(card.state) : null;
+  // say what the card covers every time, so a question about a trend or a rank is not left thinking it was answered
+  const notes=["This card covers one thing: where a state\u2019s eighth-graders stood in mathematics in 2024, and how that compares with states that have similar child poverty. It has no trend over time, no other grade and no other subject. The places below do."];
+  if(code) window.AnswerCard.render(code);
+  else { window.AnswerCard.clear(); notes.unshift("<b>Your question did not name a state.</b> Pick one to see its card."); }
+  acNote.innerHTML=notes.join(" "); acNote.hidden=false;
 }
 
 /* ---------------- wire up ---------------- */
@@ -732,6 +1132,19 @@ if(!reduceMotion){ twTimer=setTimeout(typeOne, 900); }
 // a question can arrive in the address, e.g. front-door.html?q=...
 const preset = new URLSearchParams(location.search).get("q");
 if(preset){ input.value=preset; stopTW(); run(preset); }
+
+// merged page: a state's two-letter code in the address opens its card, e.g. front-door.html#MT
+function cardFromHash(){
+  const h=(location.hash||"").replace(/^#/,""), w=h.toUpperCase();
+  const isState = window.AnswerCard && window.AnswerCard.has(w);
+  if(!isState && h!=="answer-card") return;
+  if(isState) window.AnswerCard.render(w);      // in place: the card stays where it is, at rest or in the results
+  const go=()=>scrollBelowNav(acSection,"auto");
+  go();
+  if(document.fonts && document.fonts.ready){ const y=window.scrollY; document.fonts.ready.then(()=>{ if(Math.abs(window.scrollY-y)<4) go(); }); }
+}
+if(!preset) cardFromHash();
+window.addEventListener("hashchange", cardFromHash);
 })();
 </script>
 </body>

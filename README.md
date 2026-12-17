@@ -14,12 +14,12 @@ They are static pages: no build step, no server.
 | --- | --- |
 | `index.html` | Hub that links every prototype and lists the known limits. It opens with the nation's one-line four-test summary |
 | `landscape.html` | The NAEP Output Landscape, second iteration (use map, four stops, June inventory) |
-| `front-door.html` | Question-first front door: routes a plain-language question to the right NAEP resource |
-| `answer-card.html` | Synthesized answer card for grade 8 mathematics, 2024, all states and DC |
-| `state-console.html` | State Leader Console (fictional states, real national public anchors) |
+| `front-door.html` | Question-first front door with the Answer Card built in. A question about one state's grade 8 mathematics result (2024, all states and DC) is answered on the page with the card. Every other plain-language question is routed to the right NAEP resource |
+| `answer-card.html` | Forwards to the Answer Card on `front-door.html`. The card was a page of its own until December 17, 2026 |
+| `state-console.html` | A notice that the State Leader Console was retired on December 17, 2026, with links to the two Montana sections that took over its decisions |
 | `state-kit/` | State NAEP Microsite Kit, worked through for Montana (`index.html`, `naep-data.js`, `state-config.js`) |
 | `report-suite.html` | The state report suite: one shared core of results, three layers of depth and a packet for each audience. It draws its example from the files in `montana/`, so the two are updated together |
-| `montana/` | Montana on NAEP: the worked example of the suite (twelve pages, `assets/`, `data/`) |
+| `montana/` | Montana on NAEP: the worked example of the suite, and one mock-up with it (twelve pages, `assets/`, `data/`) |
 | `maine/` | Maine state test and NAEP trends, 2015 to 2025: a worked example of comparing change within each test |
 | `maine/brief/` | Maine test trends: a one-page brief for legislators, built from the Maine page |
 | `chatbot/` | Ask NAEP, by the rules: a rule-based chatbot with no language model |
@@ -27,9 +27,13 @@ They are static pages: no build step, no server.
 | `deck/` | Reporting ideas, an 18-slide deck with five examples from NAEP results, screenshots of the mock-ups, a proposed shift to one shared core and a draft plan for release day, with the mock-up built for each of its nine audiences |
 | `four-test/` | The four-test summary: one figure across the four NAEP tests, with the rules that keep it honest, worked for Montana and the nation |
 
-The first five pages started as the June 2026 set in `ndadey/neap_design_sprint1`.
-The known errors in that set were corrected here in December 2026. `CHANGES.md`
-says what changed, what each number was checked against, and what is still unchecked.
+The hub, the Landscape, the Front Door, the Answer Card and the State Leader Console
+started as the June 2026 set in `ndadey/neap_design_sprint1`. The known errors in
+that set were corrected here in December 2026. On December 17, 2026 the Answer Card
+became part of the Front Door and the Console was retired, as the first step of
+merging mock-ups that tried the same idea. The site as it stood before that is
+commit `59c4012` of this repository. `CHANGES.md` says what changed, what each
+number was checked against, and what is still unchecked.
 
 <!-- groups:start -->
 ## How the pages are grouped
@@ -39,14 +43,14 @@ idea in different ways, and each group on the hub says how its pages relate.
 
 | Group | Pages |
 | --- | --- |
-| Where it starts | `landscape.html`, `front-door.html`, `reporting-structure.html` |
-| A state's own report, one message for every reader | `report-suite.html`, `montana/`, `state-kit/`, `state-console.html` |
+| Where it starts | `landscape.html`, `reporting-structure.html` |
+| A state's own report, one message for every reader | `report-suite.html`, `montana/`, `state-kit/` |
 | A state's own test beside NAEP | `maine/`, `maine/brief/` |
-| Ask a question, check a claim | `answer-card.html`, `chatbot/`, `four-test/` |
+| Ask a question, check a claim | `front-door.html`, `chatbot/`, `four-test/` |
 | The argument in one deck | `deck/` |
 
-Pages in a group of two or more open with a grey striped bar marked **Research navigation**. It links the
-pages of that group to each other and back to the hub. The bar is there for this research only. It is
+Pages in a group of two or more mock-ups open with a grey striped bar marked **Research navigation**. It
+links the pages of that group to each other and back to the hub. The bar is there for this research only. It is
 not part of any page's design, it would not be deployed, and it is left out of print. A script adds it
 when a page is put in this repository, between the `research-nav` comments, so the builders' own files
 do not carry it. Take the block out, with the line break before it, and the file is the builder's own
@@ -66,10 +70,12 @@ screen. The hub and the deck do not carry the bar.
   The shared banner sits between the `mockup-banner` comments at the top of
   `index.html`: paste it as the first thing inside `<body>` and keep
   `id="mockup-banner"`. A page that already carries its own notice does not
-  get a second one. On the 23 pages that carry the research bar (see "How the
+  get a second one. On the pages that carry the research bar (see "How the
   pages are grouped"), the bar is added above the notice when the page is put
   in this repository, so there the notice is the first thing under the bar.
 - A NAEP number is checked against the NAEP Data Service or an NCES publication
   before it is committed. A number that has not been checked is labelled as
   unchecked on the page that shows it.
 - Pages are self-contained static HTML with relative links, so they work from any folder.
+- An address that has been public keeps working. When a page is merged into another,
+  its old address forwards to the new place or says where its content went.

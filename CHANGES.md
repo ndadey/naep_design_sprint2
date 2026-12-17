@@ -1,8 +1,45 @@
 # Changes and checks
 
-Last updated December 16, 2026.
+Last updated December 17, 2026.
 
 ## What changed since the June 2026 set
+
+**Fewer pages: alike mock-ups merged** (December 17, 2026)
+
+- The Answer Card is now part of the Front Door (`front-door.html`). A question
+  that names one state and asks about its results brings the card up in the
+  results, under "On this page", above the links to NAEP's own tools. A question
+  about "my state" brings the card up with a prompt to pick the state. At rest
+  the card sits below the question box. The card's data, wording and arithmetic
+  did not change. The router's reading and ranking of questions did not change
+  either: its four sets of test questions give the same destinations as before,
+  question by question.
+- The card stays out when a question names two states or Puerto Rico, or asks
+  about a subject other than mathematics, a grade other than 8, a student group
+  or a district, since the card covers none of those. The router cannot always
+  tell a question about a trend from one about a result, so the card says every
+  time what it covers: one state's grade 8 mathematics result in 2024, with no
+  trend.
+- `answer-card.html` forwards to the card on the Front Door. It passes a
+  two-letter state code on, so `answer-card.html#MT` opens Montana's card.
+- After a question, the Front Door used to scroll its results to the very top of
+  the window, where the site navigation covered the quoted question. It now
+  stops just below the navigation. On a phone its "Show me" button was 19 pixels
+  tall, because its height came only from the row it shared with the question
+  box. It is now 48 pixels tall.
+- The State Leader Console is retired, and `state-console.html` is a short
+  notice. Its two decisions are worked through with Montana's real results:
+  where the proficiency bar sits on the NAEP scale (`montana/legislators.html#bar`)
+  and where attention is most needed (`montana/state-leaders.html#attention`).
+  One panel was not carried over: it set the share of students called proficient
+  on a state's own test beside the share at or above NAEP Proficient and called
+  the difference a gap. The two tests use different scales and different bars.
+- The state report suite and its Montana example share one card on the hub, and
+  the Front Door moved to the group "Ask a question, check a claim". The shared
+  navigation lists the hub, the Landscape and the Front Door.
+- Still to come, each when it is built and tested: the state kit's analyses
+  folded into the state report, and the two Maine pages as one.
+- The site as it stood before this step is commit `59c4012` of this repository.
 
 **Mock-up notices** (December 16, 2026)
 
@@ -19,7 +56,7 @@ Last updated December 16, 2026.
   Office of Public Instruction, and repeats the label in the header that stays
   on screen. The footers of the hub and the three June pages open with "Mock-up".
 
-**Answer Card** (`answer-card.html`)
+**Answer Card** (on `front-door.html` since December 17, 2026)
 
 - All 51 average scores, percentages at or above NAEP Basic and NAEP Proficient,
   and state-versus-nation significance labels for grade 8 mathematics, 2024, were
@@ -36,7 +73,7 @@ Last updated December 16, 2026.
 - The national backdrop names the four states that scored lower than in 2022
   (Alaska, Florida, Idaho and Nevada). No state scored higher.
 
-**State Leader Console** (`state-console.html`)
+**State Leader Console** (corrected December 16, retired December 17, 2026)
 
 - The grade 4 reading national anchor is now the public-school figure, 214 and
   30% at or above NAEP Proficient. The June page used the all-schools figure,
@@ -81,9 +118,9 @@ Last updated December 16, 2026.
   re-checked against the Census Bureau.
 - Front Door: a keyword router. On 60 questions written fresh for testing, it
   sent 43 to the right place on the first try. The questions were written by
-  the builder, not by outside readers.
-- State Leader Console: the three states are fictional and their values are
-  illustrative. Only the national anchors and NAEP cut scores are real.
+  the builder, not by outside readers. It cannot always tell a question about a
+  trend from one about a result, so the Answer Card can come up for a trend
+  question. The card has no trend and says so each time.
 - State NAEP Microsite Kit: Montana's state-test figures were transcribed from
   state reports and are marked unconfirmed.
 - Ask NAEP, by the rules: its figures were copied by hand from the NAEP Data
@@ -143,21 +180,21 @@ checked in its opening view only; the other views of each page were checked in
 the rehearsal.
 
 <!-- groups-note:start -->
-On December 17, 2026 the hub was regrouped. Its thirteen cards now sit in five
-groups, by the idea each mock-up tries, and each group says how its pages relate.
+On the morning of December 17, 2026 the hub was regrouped. Its thirteen cards were
+put in five groups, by the idea each mock-up tries, and each group says how its pages relate.
 The cards' own wording did not change. The same morning the deck's 18 slides
 were put in the order of the same groups, and slides 2 to 17 each carry a
 one-line label that names the groups and marks the slide's own. No slide was
 added or cut. In the text only the example numbers and the slide numbers that
 three sentences name changed, to follow the new order.
 
-Twenty-three of the 25 pages now open with a grey striped bar marked Research
+Twenty-three of the 25 pages were then given a grey striped bar marked Research
 navigation. It links the pages of one group to each other and back to the hub,
 and it says that it is there for this research only and is not part of the
 design. It would not be part of a deployed report. A script adds the bar when a
 page is put in this repository, so the builders' own files do not carry it, and
 taking it out gives each builder's file back byte for byte. The bar is left out
-of print. The hub and the deck do not carry it. With the bar in place, on the
+of print. The hub and the deck do not carry it. With the bar in place, that morning, on the
 rehearsed live address, the site test passed all 439 checks, the link check read
 2,938 links and found none broken, and 1,255 checks of the bar itself passed at
 laptop and phone widths: it sits at the top of each page, nothing in it is cut
@@ -165,3 +202,18 @@ off or overlaps, its links resolve, it marks the page you are on, and each page
 still shows its mock-up notice in the first screen. On a phone the bar is three
 or four lines tall, so a page starts about 90 to 120 pixels lower there.
 <!-- groups-note:end -->
+
+<!-- consolidation-note:start -->
+After this step, on December 17, 2026, the checks were run again on the rehearsed live
+address, at laptop and phone width. The site test passed all 454 of its checks
+across 24 pages and the forwarding page. Its new checks: the Answer Card comes
+up for a question about one state, asks which state when a question says "my
+state", and stays out for two states or for another grade and subject. The
+quoted question stays below the site navigation. Every state's card renders on
+the Front Door. `answer-card.html` forwards with scripts on and off and passes a
+state code on. The Console notice links to two Montana sections, and each opens
+at its heading. The link check read 3,048 links and 135 anchors and found none
+broken. The research bar is on 21 pages and passed 1,141 checks, and the hub's
+four-test strip passed its 24. The router's four sets of test questions gave
+the same output as before the merge, line for line.
+<!-- consolidation-note:end -->

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Next Gen NAEP — Design Sprint 2 Prototypes</title>
-<meta name="description" content="Working concept prototypes for the Next Gen NAEP reporting design sprint: the output landscape, a question-first front door, a synthesized answer card, a state leader console, a state microsite kit, worked Montana and Maine examples, a rule-based chatbot and a recommended reporting structure.">
+<meta name="description" content="Working concept prototypes for the Next Gen NAEP reporting design sprint: the output landscape, a question-first front door with a synthesized answer card, a state report suite with a worked Montana example, a state microsite kit, a worked Maine example, a rule-based chatbot and a recommended reporting structure.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -70,6 +70,8 @@
   .group-title{font-family:var(--serif);font-weight:500;font-size:27px;letter-spacing:-.012em;line-height:1.15;margin:5px 0 0;}
   .group-idea{font-size:14.5px;color:var(--slate);margin:8px 0 0;max-width:70ch;line-height:1.5;}
   .group .tools{margin-top:16px;}
+  .tool-also{margin:-5px 0 2px;padding-left:28px;font-size:13px;color:var(--slate);}
+  .tool-also a{color:var(--blue);font-weight:600;}
   @media (max-width:560px){ .group-title{font-size:22px;} .groups{gap:30px;} }
 
   .fit{margin-top:26px;background:var(--blue-wash);border:1px solid #D5E3F4;border-radius:8px;
@@ -125,8 +127,6 @@
 <a href="index.html" class="active" aria-current="page">Overview</a>
 <a href="landscape.html">Landscape</a>
 <a href="front-door.html">Front Door</a>
-<a href="answer-card.html">Answer Card</a>
-<a href="state-console.html">State Console</a>
 </div></div></nav>
 
 <div class="wrap">
@@ -134,7 +134,7 @@
   <header class="masthead">
     <p class="eyebrow"><span class="st">★</span>&nbsp; Next Gen NAEP · Design Sprint Workshop 2</p>
     <h1>Working prototypes for a more usable NAEP</h1>
-    <p class="lede">Concept prototypes built for the design sprint, grouped below by the idea each one tries. Several of them try the same idea in different ways, so each group says how its pages relate. The Answer Card and State Console numbers were re-checked against the NAEP Data Service in December 2026, and the pages say what was checked and what was not.</p>
+    <p class="lede">Concept prototypes built for the design sprint, grouped below by the idea each one tries. Several of them try the same idea in different ways, so each group says how its pages relate. The Answer Card&rsquo;s numbers were re-checked against the NAEP Data Service in December 2026, and the page that holds it says what was checked and what was not.</p>
   </header>
 
 <!-- four-test-strip:start (the nation's one-line four-test summary. Built by four-test-summary/src/build.js from the NAEP data: replace the whole block, do not edit a figure by hand) -->
@@ -145,8 +145,8 @@
   <!-- groups:start (the cards, grouped by idea. Built by patch_hub_groups.py from site_groups.py) -->
   <nav class="jump" aria-label="Groups on this page">
     <b>Grouped by idea</b>
-    <a href="#g-start">Where it starts<span class="n">3</span></a>
-    <a href="#g-state">A state&rsquo;s own report<span class="n">4</span></a>
+    <a href="#g-start">Where it starts<span class="n">2</span></a>
+    <a href="#g-state">A state&rsquo;s own report<span class="n">2</span></a>
     <a href="#g-statetest">A state test beside NAEP<span class="n">2</span></a>
     <a href="#g-ask">Ask and check<span class="n">3</span></a>
     <a href="#g-deck">The deck<span class="n">1</span></a>
@@ -156,9 +156,9 @@
 
     <section class="group" id="g-start" aria-labelledby="g-start-h">
       <div class="group-head">
-        <p class="group-kicker">Group 1 of 5 &middot; 3 mock-ups</p>
+        <p class="group-kicker">Group 1 of 5 &middot; 2 mock-ups</p>
         <h2 class="group-title" id="g-start-h">Where it starts</h2>
-        <p class="group-idea">Three views of the whole: a map of what NAEP offers today and where it stops, a front door that routes a question to the tools that exist, and a draft structure for NAEP reporting.</p>
+        <p class="group-idea">Two views of the whole: a map of what NAEP offers today and where it stops, and a draft structure for NAEP reporting.</p>
       </div>
       <div class="tools">
 
@@ -173,19 +173,8 @@
       <div class="tool-open">Open <span class="ar">&rarr;</span></div>
     </a>
 
-    <a class="tool" href="front-door.html" style="--accent:var(--c-route)">
-      <div class="tool-num">02</div>
-      <div class="tool-body">
-        <p class="tool-kicker">Findability</p>
-        <h3 class="tool-title">The Question-First Front Door</h3>
-        <p class="tool-desc">A single entry point where you describe what you want to know in plain language. It shows how it read your question and routes you to the right existing NAEP resource, across three separate websites.</p>
-        <p class="tool-demo"><b>Demonstrates</b> &nbsp;Reorganizing around the user&rsquo;s question instead of NAEP&rsquo;s filing system, and saying so when a question asks for something NAEP cannot tell you. It routes; it does not create anything new.</p>
-      </div>
-      <div class="tool-open">Open <span class="ar">&rarr;</span></div>
-    </a>
-
     <a class="tool" href="reporting-structure.html" style="--accent:var(--c-struct)">
-      <div class="tool-num">03</div>
+      <div class="tool-num">02</div>
       <div class="tool-body">
         <p class="tool-kicker">Recommendation</p>
         <h3 class="tool-title">A reporting structure for NAEP</h3>
@@ -200,52 +189,31 @@
 
     <section class="group" id="g-state" aria-labelledby="g-state-h">
       <div class="group-head">
-        <p class="group-kicker">Group 2 of 5 &middot; 4 mock-ups</p>
+        <p class="group-kicker">Group 2 of 5 &middot; 2 mock-ups</p>
         <h2 class="group-title" id="g-state-h">A state&rsquo;s own report, one message for every reader</h2>
-        <p class="group-idea">Four takes on a NAEP report for one state. The suite is the framework and Montana is its worked example. The kit is a template a state agency could publish, also worked through for Montana. The State Leader Console is the earlier June take, built around two decisions.</p>
+        <p class="group-idea">Two takes on a NAEP report for one state. The suite is the framework, with Montana worked through inside it as the example. The kit is a template a state agency could publish, also worked through for Montana.</p>
       </div>
       <div class="tools">
 
     <a class="tool" href="report-suite.html" style="--accent:var(--c-mt)">
-      <div class="tool-num">04</div>
+      <div class="tool-num">03</div>
       <div class="tool-body">
-        <p class="tool-kicker">Framework</p>
-        <h3 class="tool-title">The state report suite</h3>
-        <p class="tool-desc">One set of results for every reader: three shared sentences, three layers of depth and a packet for each audience. Montana is the worked example, and the page draws it live from the Montana pages&rsquo; own files.</p>
-        <p class="tool-demo"><b>Demonstrates</b> &nbsp;What a packet for an audience may change and what it may not. One shared core is offered as a judgment: no study was found that tests it against separate versions, and no reader from any audience has tried the suite.</p>
+        <p class="tool-kicker">Framework and worked example</p>
+        <h3 class="tool-title">The state report suite, with Montana inside</h3>
+        <p class="tool-desc">One set of results for every reader: three shared sentences, three layers of depth and a packet for each audience. Montana is the worked example, and the page draws it live from the Montana pages&rsquo; own files. Those twelve pages all carry the same three sentences of results at the top, then pack them for state leaders, legislators, the press, the public, districts, teachers and researchers, with technical tables and a wording kit for agency staff.</p>
+        <p class="tool-demo"><b>Demonstrates</b> &nbsp;What a packet for an audience may change and what it may not. One shared core is offered as a judgment: no study was found that tests it against separate versions, and no reader from any audience has tried the suite. In the Montana example, MAST is the only current state test, and a MAST result and a NAEP result are never set side by side as levels. Smarter Balanced appears only as closed history behind a marked break. The release, memo and district note in the wording kit are templates with blanks, not documents of any agency.</p>
       </div>
       <div class="tool-open">Open <span class="ar">&rarr;</span></div>
     </a>
-
-    <a class="tool" href="montana/" style="--accent:var(--c-mt)">
-      <div class="tool-num">05</div>
-      <div class="tool-body">
-        <p class="tool-kicker">Worked example</p>
-        <h3 class="tool-title">Montana on NAEP</h3>
-        <p class="tool-desc">The worked example of the state report suite. Its twelve pages all carry the same three sentences of results at the top, then pack them for state leaders, legislators, the press, the public, districts, teachers and researchers, with technical tables and a wording kit for agency staff. It uses the same Montana NAEP data as the kit.</p>
-        <p class="tool-demo"><b>Demonstrates</b> &nbsp;What a fuller state edition could hold. MAST is the only current state test, and a MAST result and a NAEP result are never set side by side as levels. Smarter Balanced appears only as closed history behind a marked break. The release, memo and district note in the wording kit are templates with blanks, not documents of any agency.</p>
-      </div>
-      <div class="tool-open">Open <span class="ar">&rarr;</span></div>
-    </a>
+    <p class="tool-also">Inside this report: <a href="montana/">Montana on NAEP, the worked example</a></p>
 
     <a class="tool" href="state-kit/" style="--accent:var(--c-kit)">
-      <div class="tool-num">06</div>
+      <div class="tool-num">04</div>
       <div class="tool-body">
         <p class="tool-kicker">State edition</p>
         <h3 class="tool-title">The State NAEP Microsite Kit</h3>
         <p class="tool-desc">A model for a NAEP microsite that a state agency could publish itself, worked through for Montana. It is organized around two questions often asked of a state: how it stands against the nation and how it has moved against its own past. It adds a comparison of trends on NAEP and the state&rsquo;s own test, with a change of test marked as a break, suggested language and a methods page. Its Overview opens with the four-test summary for Montana.</p>
         <p class="tool-demo"><b>Demonstrates</b> &nbsp;One page driven by a data file and a state settings file, so another state could swap in its own. Montana&rsquo;s state-test figures are marked unconfirmed on the page until someone checks them against the state&rsquo;s reports.</p>
-      </div>
-      <div class="tool-open">Open <span class="ar">&rarr;</span></div>
-    </a>
-
-    <a class="tool" href="state-console.html" style="--accent:var(--c-console)">
-      <div class="tool-num">07</div>
-      <div class="tool-body">
-        <p class="tool-kicker">Two decisions</p>
-        <h3 class="tool-title">The State Leader Console</h3>
-        <p class="tool-desc">A console built around two decisions a state leader faces: where the state&rsquo;s own &ldquo;proficient&rdquo; bar sits on the NAEP scale, and where to aim initiatives and funding &mdash; fusing standing, trajectory and equity into one priority per subject and grade.</p>
-        <p class="tool-demo"><b>Demonstrates</b> &nbsp;Real 2024 national public anchors and NAEP cut scores, paired with the NCES standard-mapping method and a rule-based triage with no black box. The three states are fictional and their values are illustrative.</p>
       </div>
       <div class="tool-open">Open <span class="ar">&rarr;</span></div>
     </a>
@@ -262,7 +230,7 @@
       <div class="tools">
 
     <a class="tool" href="maine/" style="--accent:var(--c-me)">
-      <div class="tool-num">08</div>
+      <div class="tool-num">05</div>
       <div class="tool-body">
         <p class="tool-kicker">Worked example</p>
         <h3 class="tool-title">Maine: state test and NAEP trends</h3>
@@ -273,7 +241,7 @@
     </a>
 
     <a class="tool" href="maine/brief/" style="--accent:var(--c-me)">
-      <div class="tool-num">09</div>
+      <div class="tool-num">06</div>
       <div class="tool-body">
         <p class="tool-kicker">One-page brief</p>
         <h3 class="tool-title">Maine test trends: a brief for legislators</h3>
@@ -290,23 +258,23 @@
       <div class="group-head">
         <p class="group-kicker">Group 4 of 5 &middot; 3 mock-ups</p>
         <h2 class="group-title" id="g-ask-h">Ask a question, check a claim</h2>
-        <p class="group-idea">Three short routes to an answer: a card that sums up one state&rsquo;s grade 8 math result, a chatbot that answers a question or checks a claim by stated rules, and one summary figure across four tests.</p>
+        <p class="group-idea">Three short routes to an answer: a front door that reads a question, answers one kind on the page with a card for one state&rsquo;s grade 8 math result and sends the rest to the tools that exist, a chatbot that answers a question or checks a claim by stated rules, and one summary figure across four tests.</p>
       </div>
       <div class="tools">
 
-    <a class="tool" href="answer-card.html" style="--accent:var(--c-create)">
-      <div class="tool-num">10</div>
+    <a class="tool" href="front-door.html" style="--accent:var(--c-route)">
+      <div class="tool-num">07</div>
       <div class="tool-body">
-        <p class="tool-kicker">A new resource</p>
-        <h3 class="tool-title">The Synthesized Answer Card</h3>
-        <p class="tool-desc">Pick a state and get a plain-language read on its 8th-grade math results: the score with its margin of error, NCES&rsquo;s own significance call against the nation, and a comparison with states that have similar child poverty, shown with its uncertainty.</p>
-        <p class="tool-demo"><b>Demonstrates</b> &nbsp;Going past routing to a synthesized answer built from real released data &mdash; the rung where NAEP starts producing something new rather than pointing at a chart.</p>
+        <p class="tool-kicker">Ask a question</p>
+        <h3 class="tool-title">The Question-First Front Door, with the Answer Card</h3>
+        <p class="tool-desc">A single entry point where you describe what you want to know in plain language. It shows how it read your question. Ask how one state&rsquo;s eighth-graders are doing in math and the answer comes back on the page as an Answer Card: the score with its margin of error, NCES&rsquo;s own significance call against the nation, and a comparison with states that have similar child poverty, shown with its uncertainty. Every other question is routed to the right existing NAEP resource, across three separate websites.</p>
+        <p class="tool-demo"><b>Demonstrates</b> &nbsp;Reorganizing around the user&rsquo;s question instead of NAEP&rsquo;s filing system, saying so when a question asks for something NAEP cannot tell you, and going one step past routing: a synthesized answer built from real released data. The Answer Card was a page of its own until December 17, 2026.</p>
       </div>
       <div class="tool-open">Open <span class="ar">&rarr;</span></div>
     </a>
 
     <a class="tool" href="chatbot/" style="--accent:var(--c-chat)">
-      <div class="tool-num">11</div>
+      <div class="tool-num">08</div>
       <div class="tool-body">
         <p class="tool-kicker">Rule-based answers</p>
         <h3 class="tool-title">Ask NAEP, by the rules</h3>
@@ -317,7 +285,7 @@
     </a>
 
     <a class="tool" href="four-test/" style="--accent:var(--c-four)">
-      <div class="tool-num">12</div>
+      <div class="tool-num">09</div>
       <div class="tool-body">
         <p class="tool-kicker">One summary</p>
         <h3 class="tool-title">The four-test summary</h3>
@@ -339,7 +307,7 @@
       <div class="tools">
 
     <a class="tool" href="deck/" style="--accent:var(--c-deck)">
-      <div class="tool-num">13</div>
+      <div class="tool-num">10</div>
       <div class="tool-body">
         <p class="tool-kicker">Slide deck</p>
         <h3 class="tool-title">Reporting ideas</h3>
@@ -356,17 +324,18 @@
 <!-- groups:end -->
 
   <div class="fit">
-    <b>How they fit together.</b> The <b>Landscape</b> sets out a working view of the problem: NAEP is mostly used to say how the nation and each state are doing, and its outputs stop short of the next questions people ask. That view is a starting point to test. The <b>Front Door</b> tackles findability by letting people start from their question. The <b>Answer Card</b> turns real data into a synthesized answer for the public, and the <b>State Leader Console</b> reframes NAEP around the decisions a state faces, on a shared, source-tagged footing. Both raise the sharpest question for the sprint: how far past pure description is NAEP willing to go? The December additions take that question further: the <b>State Microsite Kit</b> is a template a state could publish, the <b>state report suite</b> proposes one set of results for every reader, with <b>Montana on NAEP</b> as its worked example, the <b>Maine</b> page compares trends on a state&rsquo;s own test and on NAEP, <b>Ask NAEP, by the rules</b> shows guardrails working as stated rules, the <b>reporting structure</b> proposes how the pieces would fit into one system, the <b>four-test summary</b> tries out one opening figure for those reports, and the <b>deck</b> lays out the argument.
+    <b>How they fit together.</b> The <b>Landscape</b> sets out a working view of the problem: NAEP is mostly used to say how the nation and each state are doing, and its outputs stop short of the next questions people ask. That view is a starting point to test. The <b>Front Door</b> tackles findability by letting people start from their question, and the <b>Answer Card</b> built into it turns real data into a synthesized answer for the public. That raises the sharpest question for the sprint: how far past pure description is NAEP willing to go? The December additions take that question further: the <b>state report suite</b> proposes one set of results for every reader, with <b>Montana on NAEP</b> worked through inside it, the <b>State Microsite Kit</b> is a template a state could publish, the <b>Maine</b> page compares trends on a state&rsquo;s own test and on NAEP, <b>Ask NAEP, by the rules</b> shows guardrails working as stated rules, the <b>reporting structure</b> proposes how the pieces would fit into one system, the <b>four-test summary</b> tries out one opening figure for those reports, and the <b>deck</b> lays out the argument.
   </div>
 
   <section class="changes" aria-labelledby="chg-h">
     <h2 id="chg-h">What changed since the June version</h2>
     <ul>
+      <li data-item="merged"><b>Fewer pages (December 17, 2026).</b> Mock-ups that tried the same idea are being merged. The Answer Card is now part of the Front Door: ask how one state is doing in grade 8 math and the card comes up on the page. The State Leader Console is retired, and its two decisions, where a state&rsquo;s proficiency bar sits on the NAEP scale and where attention is most needed, are worked through in the Montana pages for legislators and state leaders. The state report suite and its Montana example share one card. The old addresses still lead to the right place.</li>
       <li data-item="groups"><b>Grouped by idea.</b> The prototypes are listed in five groups, by the idea each one tries, and each group says how its pages relate. Pages in the same group link to each other through a bar at the top marked Research navigation. The bar is for this research only and is not part of any design.</li>
       <li><b>Mock-up notices.</b> Every page now carries a notice at the top that it is a mock-up: a concept prototype for discussion, not an official NCES or NAGB product. Pages that name a state agency say they are not that agency&rsquo;s publication either.</li>
       <li><b>Answer Card.</b> All 51 scores, percentages and significance labels were re-checked against the NAEP Data Service. One label was wrong: Texas now reads &ldquo;significantly below U.S.&rdquo;, as NCES reports it. The rank is gone, replaced by each score&rsquo;s margin of error. The peer comparison carries a margin of error and no longer issues a verdict.</li>
-      <li><b>State Console.</b> The grade 4 reading anchor is now the public-school figure, 214 and 30% (it was the all-schools figure, 215 and 31%). The chart keeps its labels inside the frame and redraws for phone screens.</li>
-      <li><b>Front Door.</b> Routing weighs the place as well as the task and no longer defaults to the home page. It adds a caution when a question asks for a cause, a single school, a district outside TUDA or an untested grade, and it says so when it cannot read a question.</li>
+      <li><b>State Console.</b> Its grade 4 reading anchor was corrected to the public-school figure on December 16, and the page was retired on December 17, 2026, as the first item says.</li>
+      <li><b>Front Door.</b> Routing weighs the place as well as the task and no longer defaults to the home page. It adds a caution when a question asks for a cause, a single school, a district outside TUDA or an untested grade, and it says so when it cannot read a question. Since December 17 it answers one kind of question on the page, with the Answer Card.</li>
       <li><b>Landscape.</b> Replaced by the second iteration, which adds the use map and the four stops and fixes contrast and the phone layout.</li>
       <li><b>New.</b> The State NAEP Microsite Kit, the state report suite with Montana on NAEP as its worked example, the Maine trends page and its one-page brief for legislators, Ask NAEP by the rules, the recommended reporting structure, the reporting ideas deck, and the four-test summary, whose one-line version for the nation opens this page.</li>
     </ul>
@@ -376,8 +345,7 @@
     <h2 id="lim-h">Known limits</h2>
     <ul>
       <li><b>Answer Card.</b> The child poverty rates that pick each state&rsquo;s peers were transcribed in June 2026 and have not been re-checked against the Census Bureau.</li>
-      <li><b>Front Door.</b> It is a keyword router. On 60 questions written fresh for testing, it sent 43 to the right place on the first try.</li>
-      <li><b>State Console.</b> The three states are fictional and their values are illustrative.</li>
+      <li><b>Front Door.</b> It is a keyword router. On 60 questions written fresh for testing, it sent 43 to the right place on the first try. It cannot always tell a question about a trend from one about a result, so the Answer Card can come up for a trend question. The card has no trend and says so each time.</li>
       <li><b>State Microsite Kit.</b> Montana&rsquo;s state-test figures were transcribed from state reports and are not confirmed by the state.</li>
       <li><b>State report suite.</b> One shared core for every reader is a judgment, not a tested result. No reader from any of its audiences has tried the suite, and no state agency, NCES or the Governing Board has reviewed it.</li>
       <li><b>Four-test summary.</b> The average, its margin of error and its higher or lower are calculated for this mock-up. NCES publishes no combined figure, and the margin rests on a cautious assumption in place of NCES&rsquo;s replicate weights.</li>
@@ -387,7 +355,7 @@
   </main>
 
   <footer>
-    Mock-ups: concept prototypes for the Next Gen NAEP Design Sprint, not official NCES or NAGB products. The Answer Card uses real data: NAEP 2024 Mathematics, Grade 8 (NCES / The Nation's Report Card) and child poverty from the U.S. Census Bureau, ACS 1-Year, 2023. The State Leader Console pairs real 2024 national public anchors with illustrative state values. The State NAEP Microsite Kit and Montana on NAEP use Montana and national NAEP results through 2024, pulled from the NAEP Data Service on December 16, 2026. First built June 2026; corrected, extended and redeployed December 16, 2026. Source: <a href="https://github.com/ndadey/naep_design_sprint2">github.com/ndadey/naep_design_sprint2</a>.
+    Mock-ups: concept prototypes for the Next Gen NAEP Design Sprint, not official NCES or NAGB products. The Answer Card uses real data: NAEP 2024 Mathematics, Grade 8 (NCES / The Nation's Report Card) and child poverty from the U.S. Census Bureau, ACS 1-Year, 2023. The State NAEP Microsite Kit and Montana on NAEP use Montana and national NAEP results through 2024, pulled from the NAEP Data Service on December 16, 2026. First built June 2026; corrected, extended and redeployed December 16, 2026; alike pages merged from December 17, 2026. Source: <a href="https://github.com/ndadey/naep_design_sprint2">github.com/ndadey/naep_design_sprint2</a>.
   </footer>
 
 </div>
